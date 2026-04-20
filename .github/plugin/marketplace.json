@@ -21,10 +21,10 @@
       "source": "plugins/documentation"
     },
     {
-      "name": "git",
-      "description": "Personal Git and GitLab workflows for commits, branch submission, and glab usage.",
-      "version": "0.1.0",
-      "source": "plugins/git"
+      "name": "git-workflow",
+      "description": "Personal Git and GitLab workflows for rebasing, amending, committing, merge request submission, ready-MR merging, and glab usage.",
+      "version": "0.2.0",
+      "source": "plugins/git-workflow"
     }
   ]
 }
