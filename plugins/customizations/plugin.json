@@ -1,0 +1,17 @@
+{
+  "name": "customizations",
+  "description": "Personal workflows for packaging, promoting, and maintaining GitHub Copilot customizations.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Gregoire Giraud"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "copilot",
+    "plugins",
+    "marketplace",
+    "customizations"
+  ],
+  "category": "developer-tools",
+  "skills": "skills/"
+}

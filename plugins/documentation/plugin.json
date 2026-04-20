@@ -1,0 +1,16 @@
+{
+  "name": "documentation",
+  "description": "Documentation-first agent for creating, updating, and restructuring technical documentation aligned with the real codebase.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Gregoire Giraud"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "documentation",
+    "markdown",
+    "architecture"
+  ],
+  "category": "documentation",
+  "agents": "agents/"
+}

@@ -1,0 +1,30 @@
+{
+  "name": "custom-copilot",
+  "owner": {
+    "name": "Gregoire Giraud"
+  },
+  "metadata": {
+    "description": "Personal marketplace for GitHub Copilot plugins and reusable workflows.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "customizations",
+      "description": "Personal workflows for packaging, promoting, and maintaining GitHub Copilot customizations.",
+      "version": "0.1.0",
+      "source": "plugins/customizations"
+    },
+    {
+      "name": "documentation",
+      "description": "Documentation-first agent for creating and maintaining project documentation aligned with the codebase.",
+      "version": "0.1.0",
+      "source": "plugins/documentation"
+    },
+    {
+      "name": "git",
+      "description": "Personal Git and GitLab workflows for commits, branch submission, and glab usage.",
+      "version": "0.1.0",
+      "source": "plugins/git"
+    }
+  ]
+}
