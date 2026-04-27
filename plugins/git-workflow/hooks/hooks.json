@@ -3,7 +3,7 @@
     "sessionStart": [
       {
         "type": "command",
-        "command": "bash {{pluginPath}}/hooks/bash/git-repo-status.sh",
+        "command": "bash -lc 'set -u; for candidate in \"$PWD/plugins/git-workflow/hooks/bash/git-repo-status.sh\" \"$PWD/custom-copilot/plugins/git-workflow/hooks/bash/git-repo-status.sh\"; do if [[ -f \"$candidate\" ]]; then exec bash \"$candidate\"; fi; done; for root in \"${XDG_CONFIG_HOME:-$HOME/.config}/Code/agentPlugins\" \"$HOME/Library/Application Support/Code/agentPlugins\"; do [[ -d \"$root\" ]] || continue; script=\"$(find \"$root\" -path \"*/plugins/git-workflow/hooks/bash/git-repo-status.sh\" -print -quit 2>/dev/null)\"; if [[ -n \"$script\" ]]; then exec bash \"$script\"; fi; done; printf \"%s\\n\" \"{\\\"continue\\\":true}\"'",
         "timeout": 5
       }
     ]

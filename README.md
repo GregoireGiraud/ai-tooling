@@ -29,14 +29,16 @@ custom-copilot/
 └── plugins/
     ├── customizations/
     ├── documentation/
-    └── git/
+    └── git-workflow/
 ```
 
 ## Current Plugins
 
-- `customizations`: personal workflows for packaging, promoting, and maintaining GitHub Copilot customizations
-- `documentation`: documentation-first agent for creating and maintaining project docs aligned with the codebase
-- `git`: personal Git and GitLab workflows for commits, branch submission, and `glab` usage
+| Plugin           | Version | Description                                                                                           |
+| ---------------- | ------- | ----------------------------------------------------------------------------------------------------- |
+| `customizations` | 0.1.0   | Personal workflows for packaging, promoting, and maintaining GitHub Copilot customizations            |
+| `documentation`  | 0.1.0   | Documentation-first agent for creating and maintaining project docs aligned with the codebase         |
+| `git-workflow`   | 0.3.0   | Personal Git and GitLab workflows for rebasing, amending, committing, MR submission, and `glab` usage |
 
 ## Usage
 
@@ -65,7 +67,7 @@ For remote usage, use the GitLab repository instead:
 {
     "chat.plugins.enabled": true,
     "chat.plugins.marketplaces": [
-        "https://gitlab.com/GregoireGiraud/custom-copilot.git",
+        "git@gitlab.com:GregoireGiraud/custom-copilot.git",
         "github/copilot-plugins",
         "github/awesome-copilot"
     ]
@@ -82,7 +84,7 @@ Run:
 make gitlab-marketplace
 copilot plugin install customizations@custom-copilot
 copilot plugin install documentation@custom-copilot
-copilot plugin install git@custom-copilot
+copilot plugin install git-workflow@custom-copilot
 ```
 
 For local development, use:
@@ -91,7 +93,7 @@ For local development, use:
 make local-marketplace
 copilot plugin install customizations@custom-copilot
 copilot plugin install documentation@custom-copilot
-copilot plugin install git@custom-copilot
+copilot plugin install git-workflow@custom-copilot
 ```
 
 ## Local Vs Remote
@@ -119,7 +121,7 @@ or:
 
 ```bash
 copilot plugin marketplace remove custom-copilot
-copilot plugin marketplace add https://gitlab.com/GregoireGiraud/custom-copilot.git
+copilot plugin marketplace add git-workflow@gitlab.com:GregoireGiraud/custom-copilot.git
 ```
 
 or simply:
@@ -136,3 +138,14 @@ If you ever want both registered at the same time, the local working copy would 
 
 - repository instruction files are valid source material for promotion but are not shipped as first-class plugin components
 - plugin names should stay short and capability-driven so marketplace install names remain obvious
+
+## Troubleshooting Plugin Resync
+
+Sometimes plugin changes don't sync immediately in VS Code. If you experience stale behavior or the agent doesn't see recent updates, clear the cached plugin:
+
+```bash
+alias clear_custom_copilot="rm -rf ~/.config/Code/agentPlugins/gitlab.com/GregoireGiraud/custom-copilot"
+clear_custom_copilot
+```
+
+VS Code will re-download and reinstall the plugin on next restart or when invoked again.

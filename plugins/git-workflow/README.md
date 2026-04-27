@@ -1,28 +1,34 @@
 # Git Workflow
 
+**Version: 0.3.1** | [custom-copilot marketplace](../..)
+
 The `git-workflow` plugin packages personal Git and GitLab workflows as reusable Copilot skills.
 
 ## Components
 
-- `skills/amend-and-force-push/SKILL.md`
-- `skills/branch-commit-and-create-pr/SKILL.md`
-- `skills/git-commit/SKILL.md`
-- `skills/glab/SKILL.md`
-- `skills/glab/references/commands-detailed.md`
-- `skills/glab/references/quick-reference.md`
-- `skills/glab/references/troubleshooting.md`
-- `skills/merge-ready-prs/SKILL.md`
-- `skills/rebase/SKILL.md`
-
-## Use When
-
-- amending a pushed single-commit branch and force-pushing review updates
-- rebasing a branch onto its base before or after review iterations
-- creating conventional commits from real diffs
-- preparing a branch, commit, push, and merge request workflow for a ticket
-- merging only genuinely ready GitLab merge requests and then refreshing the next candidate
-- using `glab` to work with merge requests, issues, and CI from the terminal
+| Name                                                                       | Type  | Description                                                      |
+| -------------------------------------------------------------------------- | ----- | ---------------------------------------------------------------- |
+| [amend-and-force-push](skills/amend-and-force-push/SKILL.md)               | Skill | Update pushed commits with review feedback                       |
+| [branch-commit-and-create-pr](skills/branch-commit-and-create-pr/SKILL.md) | Skill | Prepare a branch, commit, and open merge request for a ticket    |
+| [git-commit](skills/git-commit/SKILL.md)                                   | Skill | Create conventional commits from diffs                           |
+| [rebase](skills/rebase/SKILL.md)                                           | Skill | Sync branch with base (with conflict handling)                   |
+| [merge-ready-prs](skills/merge-ready-prs/SKILL.md)                         | Skill | Merge genuinely ready GitLab MRs                                 |
+| [glab](skills/glab/SKILL.md)                                               | Skill | GitLab CLI integration with quick references and troubleshooting |
+| [git-repo-status](hooks/bash/git-repo-status.sh)                           | Hook  | Display current branch & repo status on session start (v0.3.0+)  |
 
 ## Scope
 
 This plugin groups personal repository workflow helpers in one place so they can be reused across projects instead of being copied around manually. The skill folders are promoted directly from the source-of-truth set in `.copilot/skills`.
+
+## Changelog
+
+### v0.3.1
+- session-start hook resolves the bundled script from the installed plugin cache instead of assuming the source repo path
+- git status hook script should be committed with the executable bit so fresh installs stay runnable
+
+### v0.3.0
+- Git repository status hook displays current branch & status on session start
+
+### v0.2.0
+- Core Git workflow skills (amend, commit, rebase, merge-ready-prs)
+- glab CLI integration with quick references

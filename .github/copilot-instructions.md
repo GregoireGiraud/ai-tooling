@@ -20,3 +20,20 @@ This repository is the personal marketplace for reusable GitHub Copilot plugins.
 - prefer small capability-driven plugins over a single dump plugin
 - keep personal preferences explicit when they are part of the plugin contract
 - remove accidental repo-specific assumptions unless the plugin is intentionally bound to that environment
+
+## Documentation 
+
+You should document each sub readme of each plugin with the following sections:
+
+**Header:**
+```
+# [Plugin Name]
+**Version: X.Y.Z** | [custom-copilot marketplace](../..)
+One-line description.
+```
+
+**Components Table:**
+```
+| Name | Type | Description |
+| [name](path/file.md) | Skill/Agent/Hook | What it does in one sentence |
+```
