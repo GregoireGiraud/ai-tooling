@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "command": "bash {{pluginPath}}/hooks/bash/git-repo-status.sh",
+        "timeout": 5
+      }
+    ]
+  }
+}
