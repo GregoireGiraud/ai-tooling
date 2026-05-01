@@ -1,0 +1,7 @@
+framework:
+  http_client:
+    scoped_clients:
+      endOfLifeClient:
+        base_uri: 'https://endoflife.date/api/v1/'
+        headers:
+          Accept: 'application/json'

@@ -1,0 +1,17 @@
+{
+    "name": "symfony",
+    "description": "Personal Symfony application patterns and best practices as reusable skills.",
+    "version": "0.1.0",
+    "author": {
+        "name": "Gregoire Giraud"
+    },
+    "license": "UNLICENSED",
+    "keywords": [
+        "symfony",
+        "patterns",
+        "best-practices",
+        "architecture"
+    ],
+    "category": "developer-tools",
+    "skills": "skills/"
+}

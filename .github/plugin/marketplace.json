@@ -25,6 +25,12 @@
       "description": "Personal Git and GitLab workflows for rebasing, amending, committing, merge request submission, ready-MR merging, and glab usage.",
       "version": "0.3.1",
       "source": "plugins/git-workflow"
+    },
+    {
+      "name": "symfony",
+      "description": "Personal Symfony application patterns and best practices as reusable skills.",
+      "version": "0.1.0",
+      "source": "plugins/symfony"
     }
   ]
 }

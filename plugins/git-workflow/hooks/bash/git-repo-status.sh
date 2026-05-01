@@ -167,7 +167,7 @@ else
         repo_targets=("${unique_repos[@]}")
     fi
 
-    if (( ${#repo_targets[@]} == 0 || ${#repo_targets[@]} > 5 )); then
+    if (( ${#repo_targets[@]} == 0 || ${#repo_targets[@]} > 10 )); then
         emit_continue
         exit 0
     fi
