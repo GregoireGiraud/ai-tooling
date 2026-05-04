@@ -12,6 +12,8 @@
         "best-practices",
         "architecture"
     ],
+    "homepage": "https://github.com/GregoireGiraud/custom-copilot",
+    "repository": "https://github.com/GregoireGiraud/custom-copilot",
     "category": "developer-tools",
     "skills": "skills/"
 }
