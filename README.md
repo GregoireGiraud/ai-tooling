@@ -141,11 +141,16 @@ If you ever want both registered at the same time, the local working copy would 
 
 ## Troubleshooting Plugin Resync
 
-Sometimes plugin changes don't sync immediately in VS Code. If you experience stale behavior or the agent doesn't see recent updates, clear the cached plugin:
+Sometimes plugin changes don't sync immediately in VS Code. Depending on how VS Code is installed, the cache is usually under either `~/.vscode/agent-plugins/<host>/<group>/<repo>` or `~/.config/Code/agentPlugins/<host>/<group>/<repo>`.
+
+If you experience stale behavior or the agent doesn't see recent updates, keep one alias to clear both possible cache locations and one alias to pull the default branch of the local marketplace clone:
 
 ```bash
-alias clear_custom_copilot="rm -rf ~/.config/Code/agentPlugins/gitlab.com/GregoireGiraud/custom-copilot"
-clear_custom_copilot
+alias clear_custom_copilot_cache='rm -rf ~/.vscode/agent-plugins/gitlab.com/GregoireGiraud/custom-copilot ~/.config/Code/agentPlugins/gitlab.com/GregoireGiraud/custom-copilot'
+alias pull_custom_copilot_default='git -C /home/ggiraud/Documents/www/custom-copilot pull origin main'
+
+clear_custom_copilot_cache
+pull_custom_copilot_default
 ```
 
 VS Code will re-download and reinstall the plugin on next restart or when invoked again.

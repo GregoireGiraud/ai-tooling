@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.3.1** | [custom-copilot marketplace](../..)
+**Version: 0.4.0** | [custom-copilot marketplace](../..)
 
 The `git-workflow` plugin packages personal Git and GitLab workflows as reusable Copilot skills.
 
@@ -13,6 +13,7 @@ The `git-workflow` plugin packages personal Git and GitLab workflows as reusable
 | [git-commit](skills/git-commit/SKILL.md)                                   | Skill | Create conventional commits from diffs                           |
 | [rebase](skills/rebase/SKILL.md)                                           | Skill | Sync branch with base (with conflict handling)                   |
 | [merge-ready-prs](skills/merge-ready-prs/SKILL.md)                         | Skill | Merge genuinely ready GitLab MRs                                 |
+| [get-mr-comments](skills/get-mr-comments/SKILL.md)                         | Skill | List and summarize GitLab MR review comments                     |
 | [glab](skills/glab/SKILL.md)                                               | Skill | GitLab CLI integration with quick references and troubleshooting |
 | [git-repo-status](hooks/bash/git-repo-status.sh)                           | Hook  | Display current branch & repo status on session start (v0.3.0+)  |
 
@@ -21,6 +22,9 @@ The `git-workflow` plugin packages personal Git and GitLab workflows as reusable
 This plugin groups personal repository workflow helpers in one place so they can be reused across projects instead of being copied around manually. The skill folders are promoted directly from the source-of-truth set in `.copilot/skills`.
 
 ## Changelog
+
+### v0.4.0
+- Add the `get-mr-comments` skill for retrieving threaded and unresolved GitLab MR review comments with `glab` and `jq`
 
 ### v0.3.1
 - session-start hook resolves the bundled script from the installed plugin cache instead of assuming the source repo path
