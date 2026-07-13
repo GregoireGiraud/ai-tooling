@@ -1,0 +1,17 @@
+{
+  "name": "review",
+  "description": "Opinionated code review skills for structural simplicity, maintainability, and aggressive code-quality audits.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Gregoire Giraud"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "copilot",
+    "review",
+    "code-quality",
+    "maintainability"
+  ],
+  "category": "developer-tools",
+  "skills": "skills/"
+}

@@ -27,6 +27,12 @@
       "source": "plugins/git-workflow"
     },
     {
+      "name": "review",
+      "description": "Opinionated code review skills for structural simplicity, maintainability, and aggressive code-quality audits.",
+      "version": "0.1.0",
+      "source": "plugins/review"
+    },
+    {
       "name": "symfony",
       "description": "Personal Symfony application patterns and best practices as reusable skills.",
       "version": "0.1.0",
