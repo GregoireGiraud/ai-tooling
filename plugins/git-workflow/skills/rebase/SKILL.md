@@ -44,7 +44,7 @@ Optional input:
 
 ## Clarify First If Needed
 
-If the user invokes this skill with ambiguous context, use ask-questions tool:
+If the user invokes this skill with ambiguous context, ask for clarification before proceeding:
 
 Ask for:
 1. The base branch to rebase onto (if not `origin/develop`)

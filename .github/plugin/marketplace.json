@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "Personal marketplace for GitHub Copilot plugins and reusable workflows.",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "customizations",
       "description": "Personal workflows for packaging, promoting, and maintaining GitHub Copilot customizations.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "plugins/customizations"
     },
     {
@@ -23,7 +23,7 @@
     {
       "name": "git-workflow",
       "description": "Personal Git and GitLab workflows for rebasing, amending, committing, merge request submission, ready-MR merging, and glab usage.",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "source": "plugins/git-workflow"
     },
     {

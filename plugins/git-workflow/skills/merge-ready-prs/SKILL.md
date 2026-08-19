@@ -69,7 +69,7 @@ By the end of this workflow, the agent should have:
 - identified all open merge requests in the current GitLab repository
 - classified each merge request as ready or blocked, with explicit reasons
 - prioritized the merge request tied to the current local branch
-- used the ask-questions tool if multiple ready candidates exist
+- asked the user to choose if multiple ready candidates exist
 - merged the selected ready merge request with `glab`
 - rebased the next remaining candidate onto its target branch using the `rebase` skill
 - re-validated CI, mergeability, approvals, and unresolved review threads after the rebase
@@ -274,7 +274,7 @@ Sort ready candidates in this order:
 
 If exactly one ready candidate exists, proceed with it.
 
-If multiple ready candidates exist, use the ask-questions tool to let the user choose the first merge. The question should include:
+If multiple ready candidates exist, ask the user to choose the first merge. The question should include:
 - MR number
 - title
 - source branch
@@ -303,7 +303,7 @@ Rules:
 - if the MR contains several clean, meaningful commits, use a normal merge by default
 - if commit subjects are noisy or low quality, such as `wip`, `fixup`, `tmp`, or otherwise unclear, ask the user whether to squash before merging
 
-If the history is messy, use the ask-questions tool and present:
+If the history is messy, ask the user to choose and present:
 - normal merge
 - squash merge
 
@@ -410,7 +410,7 @@ Stop immediately and report the blocker if any of these occur:
 
 ### Several Clean MRs Exist
 
-- use the ask-questions tool
+- ask the user to choose
 - present only ready candidates
 - recommend the current local branch when it is one of the ready options
 

@@ -35,13 +35,13 @@ Unless the user says otherwise:
 - register the plugin in the marketplace manifest automatically once the promoted plugin structure is coherent
 - keep personal conventions when they are intentional, but strip accidental repo coupling
 
-## AskQuestion-First Rule
+## Clarification-First Rule
 
 Do not guess what should be promoted.
 
-Before editing files in `custom-copilot`, use the ask-questions tool to confirm the promotion contract. The questions should be short, explicit, and aimed at reducing ambiguity.
+Before editing files in custom-copilot, ask the user to confirm the promotion contract when it is ambiguous. Keep the questions short and explicit, using the host's native question flow when available.
 
-If any selected source file is an instruction file such as `copilot-instructions.md`, `*.instructions.md`, or an `AGENTS.md` file that behaves as repo-level guidance, pause and warn that these files work as repository-scoped instructions but do not ship as first-class plugin components. Then use ask-questions to determine whether the goal is:
+If any selected source file is an instruction file such as copilot-instructions.md, *.instructions.md, or an AGENTS.md file that behaves as repo-level guidance, pause and warn that these files work as repository-scoped instructions but do not ship as first-class plugin components. Then ask the user to determine whether the goal is:
 
 - to keep the behavior as repo-scoped instructions only
 - to rewrite it into a portable plugin-native component for personal reuse
@@ -84,11 +84,12 @@ Inspect the current repository for candidate assets such as:
 - `.copilot/instructions/**`
 - `.copilot/agents/**`
 - `.copilot/skills/**`
+- `.agents/skills/**`
 - `.copilot/hooks/**`
 - `.github/copilot-instructions.md`
-- `.github/instructions/**`
+- nested AGENTS.md files
 - `.github/agents/**`
-- `.github/skills/**`
+- `.github/skills/**` (legacy location)
 - `.github/hooks/**`
 - nearby or repo-level `AGENTS.md`
 

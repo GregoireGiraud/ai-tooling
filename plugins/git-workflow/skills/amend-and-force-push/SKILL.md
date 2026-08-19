@@ -41,7 +41,7 @@ Optional input:
 
 ## Clarify First If Needed
 
-If the user invokes this skill without context or with ambiguous conditions, use the ask-questions tool before doing any git operations.
+If the user invokes this skill without context or with ambiguous conditions, ask for clarification before doing any Git operations.
 
 Ask for clarification if:
 1. The current branch doesn't exist on the remote (haven't pushed yet)

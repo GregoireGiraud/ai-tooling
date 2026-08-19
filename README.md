@@ -32,6 +32,12 @@ custom-copilot/
     └── git-workflow/
 ```
 
+## Portable Skills and Codex
+
+The repository exposes reusable skills through the portable Agent Skills layout at .agents/skills/. The root .codex-plugin/plugin.json packages those skills for Codex, while the plugin-local skills/ directory contains thin links to the same portable skill surface. Existing Copilot plugins remain self-contained under plugins/.
+
+The Codex manifest is intentionally at the repository root because custom-copilot is also a monorepo containing the existing Copilot marketplace payloads.
+
 ## Current Plugins
 
 | Plugin           | Version | Description                                                                                           |

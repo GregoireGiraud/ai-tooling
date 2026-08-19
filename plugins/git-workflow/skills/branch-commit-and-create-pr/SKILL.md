@@ -50,7 +50,7 @@ Optional input:
 
 ## Clarify First If Needed
 
-If the user invokes this skill without a ticket id or with ambiguous context, use the ask-questions tool before doing any git operations.
+If the user invokes this skill without a ticket id or with ambiguous context, ask for clarification before doing any Git operations.
 
 Ask for:
 1. the Linear ticket id
