@@ -1,6 +1,6 @@
 # customizations
 
-**Version: 0.1.1** | [custom-copilot marketplace](../..)
+**Version: 0.1.2** | [custom-copilot marketplace](../..)
 
 The `customizations` plugin packages personal workflows for turning tested Copilot customizations into reusable plugins inside `custom-copilot`.
 

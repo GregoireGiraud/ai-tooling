@@ -1,6 +1,6 @@
 {
   "name": "custom-copilot",
-  "version": "0.1.0",
+  "version": "0.2.0+codex.local-20260821-164101",
   "description": "Personal cross-client development workflows and portable Agent Skills.",
   "author": {
     "name": "Gregoire Giraud"

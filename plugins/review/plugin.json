@@ -1,7 +1,7 @@
 {
   "name": "review",
   "description": "Opinionated code review skills for structural simplicity, maintainability, and aggressive code-quality audits.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Gregoire Giraud"
   },

@@ -4,38 +4,38 @@
     "name": "Gregoire Giraud"
   },
   "metadata": {
-    "description": "Personal marketplace for GitHub Copilot plugins and reusable workflows.",
-    "version": "0.2.0"
+    "description": "Personal marketplace for GitHub Copilot and Codex plugins with portable Agent Skills.",
+    "version": "0.3.0"
   },
   "plugins": [
     {
       "name": "customizations",
       "description": "Personal workflows for packaging, promoting, and maintaining GitHub Copilot customizations.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "source": "plugins/customizations"
     },
     {
       "name": "documentation",
       "description": "Documentation-first agent for creating and maintaining project documentation aligned with the codebase.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "plugins/documentation"
     },
     {
       "name": "git-workflow",
       "description": "Personal Git and GitLab workflows for rebasing, amending, committing, merge request submission, ready-MR merging, and glab usage.",
-      "version": "0.4.1",
+      "version": "0.4.3",
       "source": "plugins/git-workflow"
     },
     {
       "name": "review",
       "description": "Opinionated code review skills for structural simplicity, maintainability, and aggressive code-quality audits.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "plugins/review"
     },
     {
       "name": "symfony",
       "description": "Personal Symfony application patterns and best practices as reusable skills.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "plugins/symfony"
     }
   ]
