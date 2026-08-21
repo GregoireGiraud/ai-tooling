@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGINS_ROOT = ROOT / "plugins"
 COPILOT_MARKETPLACE = ROOT / ".github" / "plugin" / "marketplace.json"
 CODEX_MARKETPLACE = ROOT / ".agents" / "plugins" / "marketplace.json"
+CODEX_BUNDLE = ROOT / ".codex-plugin" / "plugin.json"
 VERSION_RE = re.compile(r"\*\*Version:\s*([^*]+)\*\*")
 
 
@@ -98,6 +99,13 @@ def main() -> int:
     try:
         copilot_marketplace = load_json(COPILOT_MARKETPLACE)
         codex_marketplace = load_json(CODEX_MARKETPLACE)
+        codex_bundle = load_json(CODEX_BUNDLE)
+        copilot_revision = copilot_marketplace.get("metadata", {}).get("version")
+        codex_revision = codex_bundle.get("version")
+        if not isinstance(copilot_revision, str) or not isinstance(codex_revision, str):
+            raise ValueError("marketplace revision is missing from Copilot metadata or Codex bundle")
+        if codex_revision != copilot_revision:
+            raise ValueError(f"marketplace revisions differ: Copilot={copilot_revision}, Codex={codex_revision}")
         copilot_list = copilot_marketplace.get("plugins")
         codex_list = codex_marketplace.get("plugins")
         if not isinstance(copilot_list, list) or not isinstance(codex_list, list):

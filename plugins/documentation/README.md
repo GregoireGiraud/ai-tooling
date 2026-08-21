@@ -1,6 +1,6 @@
 # documentation
 
-**Version: 0.1.1** | [custom-copilot marketplace](../..)
+**Version: 0.1.1** | [ai-tooling marketplace](../..)
 
 The `documentation` plugin packages a documentation-first workflow as a reusable Copilot agent.
 

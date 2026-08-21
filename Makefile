@@ -1,18 +1,23 @@
-.PHONY: local-marketplace gitlab-marketplace codex-marketplace validate
+.PHONY: copilot-local-marketplace copilot-gitlab-marketplace codex-local-marketplace codex-gitlab-marketplace validate
 
-MARKETPLACE_NAME := custom-copilot
-GITLAB_MARKETPLACE_URL := https://gitlab.com/GregoireGiraud/custom-copilot.git
+MARKETPLACE_NAME := ai-tooling
+GITLAB_MARKETPLACE_URL := https://gitlab.com/GregoireGiraud/ai-tooling.git
 
-local-marketplace:
+copilot-local-marketplace:
 	- copilot plugin marketplace remove $(MARKETPLACE_NAME)
 	copilot plugin marketplace add $(CURDIR)
 
-gitlab-marketplace:
+copilot-gitlab-marketplace:
 	- copilot plugin marketplace remove $(MARKETPLACE_NAME)
 	copilot plugin marketplace add $(GITLAB_MARKETPLACE_URL)
 
-codex-marketplace:
+codex-local-marketplace:
+	- codex plugin marketplace remove $(MARKETPLACE_NAME)
 	codex plugin marketplace add $(CURDIR)
+
+codex-gitlab-marketplace:
+	- codex plugin marketplace remove $(MARKETPLACE_NAME)
+	codex plugin marketplace add $(GITLAB_MARKETPLACE_URL)
 
 validate:
 	python3 scripts/validate-marketplaces.py

@@ -1,6 +1,6 @@
 {
   "name": "symfony",
-  "version": "0.1.1+codex.local-20260821-164101",
+  "version": "0.1.1",
   "description": "Reusable Symfony patterns for isolated external HTTP API integrations.",
   "author": {
     "name": "Gregoire Giraud"

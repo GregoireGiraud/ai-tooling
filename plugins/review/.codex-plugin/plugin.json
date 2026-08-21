@@ -1,6 +1,6 @@
 {
   "name": "review",
-  "version": "0.1.1+codex.local-20260821-164101",
+  "version": "0.1.1",
   "description": "Strict maintainability and structural code-review workflow.",
   "author": {
     "name": "Gregoire Giraud"

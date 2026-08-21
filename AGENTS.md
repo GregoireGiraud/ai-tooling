@@ -1,6 +1,6 @@
-# Custom Copilot - Agent Instructions
+# AI Tooling - Agent Instructions
 
-This repository is the personal marketplace for reusable GitHub Copilot and Codex plugins.
+This repository is the personal marketplace for reusable AI development tooling for GitHub Copilot and Codex.
 
 ## Repository Role
 
@@ -21,9 +21,11 @@ This repository is the personal marketplace for reusable GitHub Copilot and Code
 
 - keep marketplace metadata and plugin manifests synchronized
 - keep the two marketplace catalogs synchronized by plugin name, order, and source path
+- keep the Copilot marketplace revision and aggregate Codex bundle revision equal
 - keep the Copilot and Codex plugin names and base semantic versions equal
 - increment the affected plugin patch version for every published behavior or packaging change
 - update the matching README version and run `make validate` before publishing
+- treat `.github/plugin/marketplace.json` metadata version and `.codex-plugin/plugin.json` version as one shared marketplace revision
 - prefer small capability-driven plugins over a single dump plugin
 - keep personal preferences explicit when they are part of the plugin contract
 - remove accidental repo-specific assumptions unless the plugin is intentionally bound to that environment
@@ -41,7 +43,7 @@ You should document each sub readme of each plugin with the following sections:
 **Header:**
 ```
 # [Plugin Name]
-**Version: X.Y.Z** | [custom-copilot marketplace](../..)
+**Version: X.Y.Z** | [ai-tooling marketplace](../..)
 One-line description.
 ```
 

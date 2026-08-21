@@ -1,13 +1,13 @@
 {
-  "name": "custom-copilot",
-  "version": "0.2.0+codex.local-20260821-164101",
+  "name": "ai-tooling",
+  "version": "0.4.0",
   "description": "Personal cross-client development workflows and portable Agent Skills.",
   "author": {
     "name": "Gregoire Giraud"
   },
   "skills": "./skills/",
   "interface": {
-    "displayName": "Custom Copilot Workflows",
+    "displayName": "AI Tooling",
     "shortDescription": "Portable development workflows for Codex.",
     "longDescription": "Personal development workflows exposed as portable Agent Skills and packaged for Codex.",
     "developerName": "Gregoire Giraud",

@@ -1,6 +1,7 @@
-# Custom Copilot
+# AI Tooling
 
-`custom-copilot` is a personal marketplace for reusable GitHub Copilot and Codex plugins.
+`ai-tooling` is a personal marketplace for AI development tooling: reusable plugins, skills,
+hooks, MCP integrations, and agents for GitHub Copilot and Codex.
 
 The repository keeps one portable workflow source in `SKILL.md` files and supplies thin client
 manifests and marketplaces around it. Editor-specific configuration is optional and is not the
@@ -9,7 +10,7 @@ source of truth.
 ## Repository layout
 
 ```text
-custom-copilot/
+ai-tooling/
 ├── AGENTS.md                          # canonical repository policy
 ├── .github/plugin/marketplace.json    # GitHub Copilot marketplace
 ├── .agents/plugins/marketplace.json   # Codex marketplace
@@ -40,18 +41,18 @@ custom agents remain adapters around those skills.
 Register the local or remote Copilot marketplace, then install the plugins you need:
 
 ```bash
-make local-marketplace
-copilot plugin install customizations@custom-copilot
-copilot plugin install documentation@custom-copilot
-copilot plugin install git-workflow@custom-copilot
-copilot plugin install review@custom-copilot
-copilot plugin install symfony@custom-copilot
+make copilot-local-marketplace
+copilot plugin install customizations@ai-tooling
+copilot plugin install documentation@ai-tooling
+copilot plugin install git-workflow@ai-tooling
+copilot plugin install review@ai-tooling
+copilot plugin install symfony@ai-tooling
 ```
 
 For the remote GitLab marketplace:
 
 ```bash
-make gitlab-marketplace
+make copilot-gitlab-marketplace
 ```
 
 ## Codex
@@ -60,12 +61,12 @@ Codex uses the repo marketplace at `.agents/plugins/marketplace.json`. Register 
 install the matching plugin package:
 
 ```bash
-make codex-marketplace
-codex plugin add customizations@custom-copilot
-codex plugin add documentation@custom-copilot
-codex plugin add git-workflow@custom-copilot
-codex plugin add review@custom-copilot
-codex plugin add symfony@custom-copilot
+make codex-local-marketplace
+codex plugin add customizations@ai-tooling
+codex plugin add documentation@ai-tooling
+codex plugin add git-workflow@ai-tooling
+codex plugin add review@ai-tooling
+codex plugin add symfony@ai-tooling
 ```
 
 Use a new Codex thread after reinstalling a changed plugin so the updated skills are loaded.
@@ -74,10 +75,16 @@ The root `.codex-plugin/plugin.json` and linked `skills/` directory remain an ag
 bundle for development. Marketplace installation uses the individual plugin packages so Codex and
 Copilot expose the same capabilities and versions.
 
+The Copilot marketplace revision in `.github/plugin/marketplace.json` and the version of the
+aggregate Codex bundle in `.codex-plugin/plugin.json` must remain aligned. Both currently use
+revision `0.4.0`.
+
 ## Versioning and validation
 
 When changing a published plugin, increment its patch version in both manifests and its README.
-Keep both marketplace catalogs synchronized and run:
+When changing marketplace packaging, increment the shared marketplace revision in both the Copilot
+marketplace metadata and the aggregate Codex bundle. Keep both marketplace catalogs synchronized
+and run:
 
 ```bash
 make validate
