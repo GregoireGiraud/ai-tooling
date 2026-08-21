@@ -1,6 +1,6 @@
 # Symfony
 
-**Version: 0.1.0** | [custom-copilot marketplace](../..)
+**Version: 0.1.1** | [custom-copilot marketplace](../..)
 
 Personal Symfony application patterns and best practices as reusable skills.
 

@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.4.1** | [custom-copilot marketplace](../..)
+**Version: 0.4.3** | [custom-copilot marketplace](../..)
 
 The `git-workflow` plugin packages personal Git and GitLab workflows as reusable Copilot skills.
 
@@ -15,13 +15,20 @@ The `git-workflow` plugin packages personal Git and GitLab workflows as reusable
 | [merge-ready-prs](skills/merge-ready-prs/SKILL.md)                         | Skill | Merge genuinely ready GitLab MRs                                 |
 | [get-mr-comments](skills/get-mr-comments/SKILL.md)                         | Skill | List and summarize GitLab MR review comments                     |
 | [glab](skills/glab/SKILL.md)                                               | Skill | GitLab CLI integration with quick references and troubleshooting |
-| [git-repo-status](hooks/bash/git-repo-status.sh)                           | Hook  | Display current branch & repo status on session start (v0.3.0+)  |
+| [Codex hook](hooks/hooks.json)                                             | Hook  | Load repository status on Codex session start                     |
+| [Copilot hook](hooks/copilot-hooks.json)                                   | Hook  | Load repository status on Copilot session start                   |
+| [git-repo-status](hooks/bash/git-repo-status.sh)                           | Hook  | Shared status script used by both hook adapters                   |
+| [Linear MCP](.mcp.json)                                                     | MCP   | Connect Git workflows to Linear issues and comments              |
 
 ## Scope
 
 This plugin groups personal repository workflow helpers in one place so they can be reused across projects instead of being copied around manually. The skill folders are exposed through the portable .agents/skills layout and retained inside this plugin for self-contained packaging.
 
 ## Changelog
+
+### v0.4.3
+- Bundle the Linear MCP for Copilot and Codex
+- Add a Codex-compatible session-start Git status hook
 
 ### v0.4.1
 - Keep reusable skill paths portable across Copilot and Codex surfaces and use host-neutral clarification guidance

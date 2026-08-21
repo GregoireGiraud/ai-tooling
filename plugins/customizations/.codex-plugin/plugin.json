@@ -1,0 +1,21 @@
+{
+  "name": "customizations",
+  "version": "0.1.2+codex.local-20260821-164101",
+  "description": "Personal workflows for packaging, promoting, and maintaining reusable Copilot and Codex customizations.",
+  "author": {
+    "name": "Gregoire Giraud"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Custom Copilot Customizations",
+    "shortDescription": "Package reusable agent customizations.",
+    "longDescription": "Promote tested repository instructions, skills, agents, and hooks into reusable personal plugin components.",
+    "developerName": "Gregoire Giraud",
+    "category": "developer-tools",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": "Promote this tested customization into a reusable plugin."
+  }
+}

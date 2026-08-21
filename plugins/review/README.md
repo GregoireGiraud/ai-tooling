@@ -1,6 +1,6 @@
 # review
 
-**Version: 0.1.0** | [custom-copilot marketplace](../..)
+**Version: 0.1.1** | [custom-copilot marketplace](../..)
 
 The `review` plugin packages strongly opinionated code review workflows for structural quality, maintainability, and simplification pressure.
 

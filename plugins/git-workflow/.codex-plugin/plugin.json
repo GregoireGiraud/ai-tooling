@@ -1,0 +1,22 @@
+{
+  "name": "git-workflow",
+  "version": "0.4.3+codex.local-20260821-164101",
+  "description": "Personal Git and GitLab workflows for safe branching, commits, rebases, merge requests, and review operations.",
+  "author": {
+    "name": "Gregoire Giraud"
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Git Workflow",
+    "shortDescription": "Run guarded Git and GitLab workflows.",
+    "longDescription": "Use explicit, reviewable workflows for commits, rebases, branch publication, merge requests, and GitLab review operations.",
+    "developerName": "Gregoire Giraud",
+    "category": "developer-tools",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": "Use the appropriate guarded Git workflow."
+  }
+}
