@@ -17,8 +17,8 @@
     "linear",
     "mcp"
   ],
-  "homepage": "https://github.com/GregoireGiraud/custom-copilot",
-  "repository": "https://github.com/GregoireGiraud/custom-copilot",
+  "homepage": "https://gitlab.com/GregoireGiraud/ai-tooling",
+  "repository": "https://gitlab.com/GregoireGiraud/ai-tooling",
   "category": "developer-tools",
   "skills": "skills/",
   "hooks": "./hooks/copilot-hooks.json",
