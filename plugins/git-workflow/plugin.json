@@ -1,7 +1,7 @@
 {
   "name": "git-workflow",
   "description": "Personal Git and GitLab workflows for rebasing, amending, committing, merge request submission, ready-MR merging, and glab usage.",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "author": {
     "name": "Gregoire Giraud"
   },
@@ -13,14 +13,11 @@
     "commit",
     "merge-request",
     "gitlab",
-    "glab",
-    "linear",
-    "mcp"
+    "glab"
   ],
   "homepage": "https://gitlab.com/GregoireGiraud/ai-tooling",
   "repository": "https://gitlab.com/GregoireGiraud/ai-tooling",
   "category": "developer-tools",
   "skills": "skills/",
-  "hooks": "./hooks/copilot-hooks.json",
-  "mcpServers": "./.mcp.json"
+  "hooks": "./hooks/copilot-hooks.json"
 }

@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.4.3** | [ai-tooling marketplace](../..)
+**Version: 0.4.4** | [ai-tooling marketplace](../..)
 
 The `git-workflow` plugin packages personal Git and GitLab workflows as reusable Copilot skills.
 
@@ -18,7 +18,6 @@ The `git-workflow` plugin packages personal Git and GitLab workflows as reusable
 | [Codex hook](hooks/hooks.json)                                             | Hook  | Load repository status on Codex session start                     |
 | [Copilot hook](hooks/copilot-hooks.json)                                   | Hook  | Load repository status on Copilot session start                   |
 | [git-repo-status](hooks/bash/git-repo-status.sh)                           | Hook  | Shared status script used by both hook adapters                   |
-| [Linear MCP](.mcp.json)                                                     | MCP   | Connect Git workflows to Linear issues and comments              |
 
 ## Scope
 
@@ -29,6 +28,10 @@ This plugin groups personal repository workflow helpers in one place so they can
 ### v0.4.3
 - Bundle the Linear MCP for Copilot and Codex
 - Add a Codex-compatible session-start Git status hook
+
+### v0.4.4
+- Remove the bundled Linear MCP and its default external dependency
+- Support branch and commit workflows without a ticket
 
 ### v0.4.1
 - Keep reusable skill paths portable across Copilot and Codex surfaces and use host-neutral clarification guidance
