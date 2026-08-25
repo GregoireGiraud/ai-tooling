@@ -1,70 +1,187 @@
 ---
 name: branch-commit-and-create-pr
-description: "Handle git workflow after code changes are ready: choose or derive a branch, stage files, create a conventional commit, push, and open a merge request. Supports optional ticket references from Linear, Jira, GitLab, or other trackers."
+description: "Handle git workflow after code changes are ready: checkout branch, stage files, commit, push, and create merge request. Supports optional ticket references from Linear, Jira, GitLab, or other trackers."
 argument-hint: "Optional ticket id or feature request context"
 ---
 
 # Branch, Commit, and Create PR
 
-Use this skill when code changes are complete and ready to be submitted as a merge request.
+Use this skill when code changes are already complete and ready to be submitted as a merge request.
 
-The normal workflow uses a ticket or issue reference when one is available. A missing ticket is an explicit supported exception: derive a concise branch name from the change, omit any ticket reference from the commit, and continue without issue-tracker lookups or comments.
+The normal workflow uses a ticket or issue reference when one is available. If no ticket exists, this is a supported exception: derive a concise branch name from the change, omit the ticket reference from the commit, and continue without issue-tracker lookups or comments.
+
+This skill handles the pure git workflow:
+- Create/checkout a branch named after the ticket or issue id, when one exists
+- Stage changed files intelligently
+- Generate and apply a conventional commit, optionally with a ticket reference
+- Push the branch to the remote
+- Open merge request creation in the browser
+
+**Important**: Code implementation should be complete before invoking this skill. This skill does not modify code—it only orchestrates the git commit and PR workflow.
+
+## Outcomes
+
+By the end of this workflow, the agent should have:
+- identified or confirmed the ticket when one exists
+- created and checked out a branch named after the ticket or change
+- staged the modified files for commit
+- created a conventional commit, linked to a ticket when one exists
+- pushed the branch to the git remote
+- opened merge request creation in the browser with `glab mr create --fill --web`
+
+## Single Bash Command for Entire Workflow
+
+To keep the workflow atomic and easy to diagnose, execute the complete workflow as a single bash
+command using `&&` to chain all operations together. Do not ask the user to validate routine
+commands.
+
+## When to Use
+
+- Code changes are already complete and the user provides an issue reference or feature request context
+- The user wants to finalize work by creating a branch, commit, and MR for already-completed changes
+- The user has modified files and wants a clean git workflow from branch to PR creation
+
+## Inputs
+
+Preferred input:
+- an optional ticket or issue id in the form `PROJ-123` or `proj-123`
+
+Optional input:
+- which files to stage (if not obvious from `git status`)
+- whether to stop before push or before merge request creation
+
+## Clarify First If Needed
+
+If the user invokes this skill without a ticket id, derive a concise feature-based branch name and omit the ticket reference from the commit. Ask for clarification only when the branch name or files to stage are genuinely ambiguous.
+
+Ask for:
+1. the ticket or issue id, when one exists
+2. confirmation that all code changes are complete
+3. which files should be staged (if `git status` shows more than just ticket-related changes)
+
+Normalize ticket ids for commit references:
+- `proj-123` becomes `PROJ-123`
+
+Branch names should use lowercase:
+- `PROJ-123` becomes `proj-123`
 
 ## Workflow
 
-### 1. Inspect and understand the changes
+### 1. Verify Code Changes Are Ready
 
-- Check the current branch, remotes, and worktree status.
-- Stop if the worktree is clean; never create an empty commit.
-- Identify all changed files related to the requested work.
-- If unrelated changes would be included and cannot be separated safely, ask which files to stage.
+Before creating the branch:
+- check that files have been modified in the working tree
+- verify the changes are related to the ticket scope
+- do not proceed if the working tree is clean (no changes to commit)
 
-### 2. Resolve the branch name
+### 2. Execute the Complete Workflow
 
-- With a ticket or issue id, use its lowercase form as the branch name (`PROJ-123` becomes `proj-123`).
-- Without a ticket, derive a concise lowercase kebab-case branch name from the change, such as `remove-linear-mcp` or `update-auth-config`.
-- If the derived name is ambiguous, choose the most specific reasonable name; ask only when proceeding would risk staging the wrong work.
-- If the branch already exists locally, switch to it.
-- If it exists only on the remote, check it out as a tracking branch.
-- Otherwise create it from the current branch.
+Once code changes are verified and ready, execute the remaining operations as a single chained bash command using `&&`. Do not ask the user to validate routine commands.
+1. Create and checkout the branch
+2. Stage all modified files related to the requested work
+3. Create a conventional commit, with an optional ticket reference
+4. Push the branch with upstream configuration
+5. Trigger merge request creation
 
-### 3. Stage and commit
-
-- Stage all and only the files in scope.
-- Generate a conventional commit subject from the staged diff.
-- With a ticket, use `<type>(scope): #TICKET-ID <description>`.
-- Without a ticket, use `<type>(scope): <description>`.
-- Do not require or attempt to fetch an issue from a specific tracker. Ticket systems are optional and may be Linear, Jira, GitLab, or another provider.
-
-### 4. Push and create the merge request
-
-Execute the Git and GitLab commands directly. Do not present the commands for approval and do not ask the user to validate routine commands.
-
-Use the available remote, preferring `origin`, and push with upstream configuration:
+**Command pattern** (substitute `proj-123` with actual ticket id and file paths):
 
 ```bash
-git checkout -b branch-name
-git add path/to/file1 path/to/file2
-git commit -m "<conventional commit subject>"
-git push -u origin branch-name
+git checkout -b branch-name && \
+git add path/to/file1 path/to/file2 && \
+git commit -m "<type>(scope): <description>" && \
+git push -u origin branch-name && \
 glab mr create --fill --web
 ```
 
-Never force-push unless explicitly requested. If a command fails, report the exact failing step and error while preserving the branch and any commit already created.
+**Rules**:
+- use the ticket id in lowercase for the branch when one exists; otherwise derive a concise kebab-case feature name
+- if the branch already exists locally, use `git checkout branch-name` instead of `git checkout -b branch-name`
+- if `origin` is not available, inspect `git remote -v` first and substitute the correct remote
+- generate the conventional commit message from staged changes using `<type>(scope): <description>`, or `<type>(scope): #TICKET-ID <description>` when a ticket exists
+- never force push unless explicitly requested
 
-### 5. Rebase when needed
+### 3-6. Execute the Workflow
 
-After pushing, compare the branch with the repository base branch, normally `origin/develop` or the detected default branch. Rebase automatically when the base has advanced and the branch is not based on it, then push the rebased branch normally when possible. If conflicts occur, stop, report the affected files, and do not create the merge request until they are resolved.
+Execute the workflow in the terminal without breaking it into separate routine approvals.
 
-If the merge request is created by `glab mr create --fill --web`, do not perform issue-tracker comments or status updates. The workflow is complete after the merge request is opened.
+### 7. Post-Push Rebase
 
-## Examples
+After successful push, check if the branch has new commits on the detected base branch since creation. If it is not rebased, invoke the `rebase` skill before creating the MR. If conflicts occur, stop and report them.
 
-- `Use branch-commit-and-create-pr for PROJ-123`
+### 8. Create Merge Request
+
+After rebase decision (or skip), create the MR:
+
+If the command fails at any point:
+- surface the exact error
+- identify which step failed
+- keep the branch and any committed work intact
+- provide guidance on the remaining manual steps
+
+Do not perform issue-tracker comments or status updates. Tracker integrations are optional and must be configured separately by the user.
+
+## Decision Points
+
+### Missing Ticket Id
+
+- derive a concise branch name from the requested change
+- omit the ticket reference from the commit
+- do not perform issue-tracker lookups
+
+### Existing Branch
+
+- if `proj-123` already exists locally, switch to it
+- if it exists only on the remote, check it out as a tracking branch instead of creating a duplicate
+
+### Dirty Working Tree
+
+- inspect whether the existing changes are related to the requested work
+- if unrelated changes would contaminate the work, ask the user how to proceed before branching or committing
+- never discard user changes
+
+### No Changes to Commit
+
+- check that the working tree has modifications related to the ticket
+- if working tree is clean, stop and tell the user to make changes first
+- never create an empty commit
+
+### Verification Scope
+
+This skill does not run tests or verification. Code changes should be verified before invoking this skill.
+
+### Push or MR Failure
+
+- surface the exact command failure
+- keep the branch and commit intact
+- tell the user the remaining manual step or blocker
+
+## Completion Checklist
+
+- [ ] Ticket or issue reference handled when provided
+- [ ] Branch created or reused with the normalized ticket id
+- [ ] Modified files staged for commit
+- [ ] Conventional commit created with ticket reference in the subject
+- [ ] Branch pushed with upstream configured
+- [ ] Rebase handled when the branch is behind its base
+- [ ] `glab mr create --fill --web` launched or exact blocker reported
+
+## Example Prompts
+
+- `Use branch-commit-and-create-pr for PROJ-123` (after I've made changes)
 - `I finished the settings cleanup, now use branch-commit-and-create-pr`
-- `Push my changes for remove-linear-mcp`
+- `Push my changes for remove-linear-mcp` (will branch, commit, push, and create PR)
+
+## Workflow Sequence
+
+New integration with rebase:
+1. Create and commit changes
+2. Push branch
+3. **Offer rebase** — user can sync with latest `origin/develop` before MR
+4. Create MR
+
+This ensures new PRs/MRs are up-to-date and less likely to have merge conflicts.
 
 ## Related Skills
 
-- **`rebase`**: Sync the current branch with the base branch and handle conflicts.
-- **`amend-and-force-push`**: Amend an existing pushed commit and force-push it.
+- **`rebase`**: Fetch, rebase current branch onto origin/develop, handle conflicts. Offered as optional step before MR creation.
+- **`amend-and-force-push`**: For amending existing commits and force-pushing.

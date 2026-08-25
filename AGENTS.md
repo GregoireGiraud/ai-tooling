@@ -56,3 +56,9 @@ One-line description.
 ## Portable skills
 
 Repository-specific skills belong in .agents/skills.
+
+## Git push policy
+
+For this repository, execute routine Git operations such as inspection, branching, staging, and
+committing without asking for command validation. Ask the user for approval immediately before
+each `git push`. This repository-specific policy must not be embedded in reusable plugin skills.

@@ -13,7 +13,7 @@ Create standardized, semantic git commits using the Conventional Commits specifi
 ## Conventional Commit Format
 
 ```
-<type>(scope): #LINEAR-ID <description>
+<type>(scope): [#ISSUE-ID] <description>
 ```
 
 ## Commit Types
@@ -70,7 +70,7 @@ git add -p
 Analyze the diff to determine:
 
 - **Type**: What kind of change is this?
-- **Linear ID**: Optional unique identifier for tracking (e.g. #REP-123)
+- **Issue ID**: Optional identifier from Linear, Jira, GitLab, or another tracker (e.g. #REP-123)
 - **Scope**: What area/module is affected?
 - **Description**: One-line summary of what changed (present tense, imperative mood, <72 chars)
 
@@ -78,7 +78,13 @@ Analyze the diff to determine:
 
 ```bash
 # Single line
-git commit -m "<type>(<scope>): #LINEAR-ID <description>"
+git commit -m "<type>(<scope>): <description>"
+```
+
+When an issue or ticket exists, include its reference in the subject, for example:
+
+```bash
+git commit -m "<type>(<scope>): #ISSUE-ID <description>"
 ```
 
 ## Best Practices
