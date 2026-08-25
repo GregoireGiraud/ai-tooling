@@ -9,7 +9,7 @@ The `git-workflow` plugin packages personal Git and GitLab workflows as reusable
 | Name                                                                       | Type  | Description                                                      |
 | -------------------------------------------------------------------------- | ----- | ---------------------------------------------------------------- |
 | [amend-and-force-push](skills/amend-and-force-push/SKILL.md)               | Skill | Update pushed commits with review feedback                       |
-| [branch-commit-and-create-pr](skills/branch-commit-and-create-pr/SKILL.md) | Skill | Prepare a branch, commit, and open merge request for a ticket    |
+| [branch-commit-and-create-pr](skills/branch-commit-and-create-pr/SKILL.md) | Skill | Prepare a branch, commit, and open a merge request with an optional ticket |
 | [git-commit](skills/git-commit/SKILL.md)                                   | Skill | Create conventional commits from diffs                           |
 | [rebase](skills/rebase/SKILL.md)                                           | Skill | Sync branch with base (with conflict handling)                   |
 | [merge-ready-prs](skills/merge-ready-prs/SKILL.md)                         | Skill | Merge genuinely ready GitLab MRs                                 |
