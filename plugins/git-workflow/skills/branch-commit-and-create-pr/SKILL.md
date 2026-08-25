@@ -81,24 +81,31 @@ Once code changes are verified and ready, execute the remaining operations as a 
 2. Stage all modified files related to the requested work
 3. Create a conventional commit, with an optional ticket reference
 4. Push the branch with upstream configuration
-5. Trigger merge request creation
 
-**Command pattern** (substitute `proj-123` with actual ticket id and file paths):
+**Command pattern without a ticket** (substitute `feature-name` and file paths):
 
 ```bash
-git checkout -b branch-name && \
+git checkout -b feature-name && \
 git add path/to/file1 path/to/file2 && \
 git commit -m "<type>(scope): <description>" && \
-git push -u origin branch-name && \
-glab mr create --fill --web
+git push -u origin feature-name
 ```
 
 **Rules**:
 - use the ticket id in lowercase for the branch when one exists; otherwise derive a concise kebab-case feature name
 - if the branch already exists locally, use `git checkout branch-name` instead of `git checkout -b branch-name`
 - if `origin` is not available, inspect `git remote -v` first and substitute the correct remote
-- generate the conventional commit message from staged changes using `<type>(scope): <description>`, or `<type>(scope): #TICKET-ID <description>` when a ticket exists
+- generate the conventional commit message from staged changes using `<type>(scope): <description>`, or `<type>(scope): #PROJ-123 <description>` (replacing `PROJ-123` with the actual normalized ticket id) when a ticket exists
 - never force push unless explicitly requested
+
+**Command pattern with a ticket** (for example, `PROJ-123`):
+
+```bash
+git checkout -b proj-123 && \
+git add path/to/file1 path/to/file2 && \
+git commit -m "<type>(scope): #PROJ-123 <description>" && \
+git push -u origin proj-123
+```
 
 ### 3-6. Execute the Workflow
 
@@ -106,7 +113,7 @@ Execute the workflow in the terminal without breaking it into separate routine a
 
 ### 7. Post-Push Rebase
 
-After successful push, check if the branch has new commits on the detected base branch since creation. If it is not rebased, invoke the `rebase` skill before creating the MR. If conflicts occur, stop and report them.
+After successful push, check if the branch has new commits on the detected base branch since creation. If it is not rebased, ask whether to invoke the `rebase` skill before creating the MR. If conflicts occur, stop and report them.
 
 ### 8. Create Merge Request
 
@@ -160,7 +167,7 @@ This skill does not run tests or verification. Code changes should be verified b
 - [ ] Ticket or issue reference handled when provided
 - [ ] Branch created or reused with the normalized ticket id
 - [ ] Modified files staged for commit
-- [ ] Conventional commit created with ticket reference in the subject
+- [ ] Conventional commit created with a ticket reference when one exists
 - [ ] Branch pushed with upstream configured
 - [ ] Rebase handled when the branch is behind its base
 - [ ] `glab mr create --fill --web` launched or exact blocker reported
@@ -183,5 +190,5 @@ This ensures new PRs/MRs are up-to-date and less likely to have merge conflicts.
 
 ## Related Skills
 
-- **`rebase`**: Fetch, rebase current branch onto origin/develop, handle conflicts. Offered as optional step before MR creation.
+- **`rebase`**: Fetch, rebase current branch onto origin/develop, handle conflicts. Offered as an optional step before MR creation.
 - **`amend-and-force-push`**: For amending existing commits and force-pushing.
