@@ -1,6 +1,6 @@
 {
   "name": "git-workflow",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Personal Git and GitLab workflows for safe branching, commits, rebases, merge requests, and review operations.",
   "author": {
     "name": "Gregoire Giraud"

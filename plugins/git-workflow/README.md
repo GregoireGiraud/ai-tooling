@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.4.4** | [ai-tooling marketplace](../..)
+**Version: 0.4.5** | [ai-tooling marketplace](../..)
 
 The `git-workflow` plugin packages personal Git and GitLab workflows as reusable Copilot skills.
 

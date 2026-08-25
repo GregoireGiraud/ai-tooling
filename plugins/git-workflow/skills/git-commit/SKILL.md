@@ -13,7 +13,7 @@ Create standardized, semantic git commits using the Conventional Commits specifi
 ## Conventional Commit Format
 
 ```
-<type>(scope): [#PROJ-123] <description>
+<type>(scope): #PROJ-123 <description>
 ```
 
 ## Commit Types
