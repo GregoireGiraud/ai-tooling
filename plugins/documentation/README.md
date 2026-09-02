@@ -9,4 +9,4 @@ The `documentation` plugin packages a documentation-first workflow as a reusable
 | Name                                           | Type  | Description                                         |
 | ---------------------------------------------- | ----- | --------------------------------------------------- |
 | [documentation](skills/documentation/SKILL.md) | Skill | Create and maintain docs aligned with your codebase |
-| [documentation](agents/documentation.agent.md) | Agent | Copilot-specific selectable documentation persona |
+| [documentation](agents/documentation.agent.md) | Agent | Copilot-specific selectable documentation persona   |

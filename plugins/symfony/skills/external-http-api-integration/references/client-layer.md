@@ -3,6 +3,7 @@
 The client is the transport boundary.
 
 Rules:
+
 - always code against an interface
 - concrete client uses Symfony scoped `HttpClientInterface`
 - client returns decoded `array<string, mixed>` or `array<mixed>` payloads
@@ -111,4 +112,5 @@ final readonly class ExampleApiClientStub implements ExampleApiClientInterface
 ```
 
 Concrete public API example:
+
 - See [endoflife.date skeleton](../assets/endoflife-skeleton/README.md) for a real Symfony scoped-client integration with concrete client, stub, and DTO implementations.

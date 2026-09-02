@@ -6,8 +6,8 @@ The `review` plugin packages strongly opinionated code review workflows for stru
 
 ## Components
 
-| Name | Type | Description |
-| ---- | ---- | ----------- |
+| Name                                                                                     | Type  | Description                                                                 |
+| ---------------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------- |
 | [thermo-nuclear-code-quality-review](skills/thermo-nuclear-code-quality-review/SKILL.md) | Skill | Run an especially strict structural and maintainability-focused code review |
 
 ## Opinionation

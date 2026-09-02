@@ -9,6 +9,7 @@ argument-hint: "Optional list of specific files to stage (or leave empty to auto
 Use this skill when you're on an already-pushed branch and want to amend the current commit with new changes, then force-push to update the remote branch while maintaining a single commit history.
 
 This skill handles the amendment workflow:
+
 - Verify you're on a pushed branch
 - Check that local changes exist and are relevant to the branch
 - Stage modified files intelligently
@@ -20,6 +21,7 @@ This skill handles the amendment workflow:
 ## Outcomes
 
 By the end of this workflow, the agent should have:
+
 - confirmed the current branch exists on the remote
 - verified local changes are staged and relevant to the branch
 - amended the HEAD commit with new changes
@@ -36,6 +38,7 @@ By the end of this workflow, the agent should have:
 ## Inputs
 
 Optional input:
+
 - Specific file paths to stage (if you want to be selective)
 - If not provided, auto-detects modified files
 
@@ -44,6 +47,7 @@ Optional input:
 If the user invokes this skill without context or with ambiguous conditions, ask for clarification before doing any Git operations.
 
 Ask for clarification if:
+
 1. The current branch doesn't exist on the remote (haven't pushed yet)
 2. The working tree is clean (no changes to commit)
 3. There are unstaged changes unrelated to the current branch scope
@@ -54,34 +58,40 @@ Ask for clarification if:
 ### 1. Detect Current Branch
 
 Automatically detect the current branch:
+
 ```bash
 git rev-parse --abbrev-ref HEAD
 ```
 
 If detached HEAD or no upstream:
+
 - stop and tell the user to check out a proper branch
 - do not proceed with amend/push
 
 ### 2. Verify Branch is Pushed
 
 Check that the current branch exists on the remote:
+
 ```bash
 git rev-parse --verify origin/$(git rev-parse --abbrev-ref HEAD)
 ```
 
 If branch doesn't exist on remote:
+
 - stop and tell the user the branch hasn't been pushed yet
 - suggest the user push first or use `branch-commit-and-create-pr` workflow instead
 
 ### 3. Check if Already Rebased on Base Branch
 
 Before amending, verify if the branch is already rebased on `origin/develop`:
+
 ```bash
 git fetch origin
 git log --oneline origin/develop..HEAD
 ```
 
 If branch has new commits on base since last rebase:
+
 - inform user that branch is not rebased
 - offer option: "Your branch is not rebased on origin/develop. Would you like to rebase now?"
 - if user says yes, invoke the `rebase` skill and return to this step after successful rebase
@@ -90,17 +100,20 @@ If branch has new commits on base since last rebase:
 ### 4. Verify Local Changes Exist
 
 Check that there are uncommitted or untracked changes:
+
 ```bash
 git status --porcelain
 ```
 
 If working tree is clean:
+
 - stop and tell the user there are no changes to amend
 - do not create empty amendments
 
 ### 5. Show Proposed Changes
 
 Display what will be staged and amended:
+
 ```bash
 git status
 git diff --stat
@@ -110,7 +123,7 @@ Ask the user to confirm the changes are relevant to the current branch and commi
 
 ### 6. Present Complete Workflow as Single Command
 
-Once all verifications pass, present **all remaining operations as a single chained bash command** using `&&`. 
+Once all verifications pass, present **all remaining operations as a single chained bash command** using `&&`.
 
 **Command pattern** (substitute file paths):
 
@@ -123,6 +136,7 @@ git push --force-with-lease
 **Presentation**: Show this complete command to the user **before executing any step**. Ask for approval to proceed with the entire chain at once.
 
 **Rules**:
+
 - always use `--force-with-lease` instead of `--force` for safety (prevents overwriting others' changes)
 - always use `--no-verify` to skip pre-commit hooks (you likely verified before pushing originally)
 - only proceed after user approves the single command
@@ -133,18 +147,21 @@ git push --force-with-lease
 After user approval of the single bash command, execute it in the terminal.
 
 If any step fails:
+
 - surface the exact error
 - identify which step failed
 - preserve the working tree and staged changes
 - provide guidance on recovering or retrying
 
 Common failure scenarios:
+
 - **`--force-with-lease` rejected**: Another developer pushed to the remote branch. Sync first with `git pull --rebase`.
 - **Merge conflicts during amend**: Unlikely but possible if base branch changed. Abort with `git merge --abort` and rebase interactively.
 
 ### 8. Post-Amend Rebase Offer
 
 After successful force-push, offer to rebase if not already done:
+
 - if you skipped rebase in step 3, ask: "Would you like to rebase on origin/develop now to stay synced?"
 - if user says yes, invoke the `rebase` skill
 - if user says no, workflow is complete
@@ -152,6 +169,7 @@ After successful force-push, offer to rebase if not already done:
 ### 9. Confirm Success
 
 After all operations complete:
+
 - confirm the remote branch has been updated
 - user can navigate to the MR/PR to verify changes appear
 

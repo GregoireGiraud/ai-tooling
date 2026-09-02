@@ -24,7 +24,7 @@ This repository is the personal marketplace for reusable AI development tooling 
 - keep the Copilot marketplace revision and aggregate Codex bundle revision equal
 - keep the Copilot and Codex plugin names and base semantic versions equal
 - increment the affected plugin patch version for every published behavior or packaging change
-- update the matching README version and run `make validate` before publishing
+- update the matching README version, run `make format`, and run `make lint` before publishing
 - treat `.github/plugin/marketplace.json` metadata version and `.codex-plugin/plugin.json` version as one shared marketplace revision
 - prefer small capability-driven plugins over a single dump plugin
 - keep personal preferences explicit when they are part of the plugin contract
@@ -41,6 +41,7 @@ Skills and repository standards over editor-specific configuration such as `.vsc
 You should document each sub readme of each plugin with the following sections:
 
 **Header:**
+
 ```
 # [Plugin Name]
 **Version: X.Y.Z** | [ai-tooling marketplace](../..)
@@ -48,6 +49,7 @@ One-line description.
 ```
 
 **Components Table:**
+
 ```
 | Name | Type | Description |
 | [name](path/file.md) | Skill/Agent/Hook | What it does in one sentence |

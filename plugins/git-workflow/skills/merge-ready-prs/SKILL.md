@@ -11,6 +11,7 @@ Use this skill to merge one or more GitLab merge requests without letting stale 
 This workflow should lean on the existing `glab` skill for GitLab operations and the existing `rebase` skill whenever another open branch needs to be refreshed on top of its target branch before it can be merged safely.
 
 The goal is not to merge everything blindly. The goal is to keep the repository clean:
+
 - merge only genuinely ready merge requests
 - prefer the merge request for the currently checked out local branch
 - ask the user to choose when several ready candidates exist
@@ -49,6 +50,7 @@ git push origin --delete <branch>
 ```
 
 Practical auto-approve recommendation:
+
 - auto-approve the read-only `git` inspection commands above
 - auto-approve `glab mr list` and `glab mr view` read commands (`glab mr view <iid>`, `glab mr view <iid> -F json`, `glab mr view <iid> --unresolved`)
 - keep `glab api` reads optional for strict validation only
@@ -66,6 +68,7 @@ glab api "projects/:id/merge_requests/<iid>/commits"
 ## Outcomes
 
 By the end of this workflow, the agent should have:
+
 - identified all open merge requests in the current GitLab repository
 - classified each merge request as ready or blocked, with explicit reasons
 - prioritized the merge request tied to the current local branch
@@ -86,6 +89,7 @@ By the end of this workflow, the agent should have:
 ## Readiness Criteria
 
 Treat a merge request as ready only if all of the following are true:
+
 - it is `opened`
 - it is not draft and not work in progress
 - the current user can merge it
@@ -113,6 +117,7 @@ glab mr view <iid> -F json
 ```
 
 Required fields and acceptable values:
+
 - `state == "opened"`
 - `draft == false`
 - `work_in_progress == false` when present
@@ -132,6 +137,7 @@ glab mr view <iid> --unresolved
 ```
 
 Block the merge if either condition is true:
+
 - `blocking_discussions_resolved != true`
 - any discussion note is `resolvable == true` and not resolved
 
@@ -152,6 +158,7 @@ glab api "projects/:id/merge_requests/<iid>/approvals"
 ```
 
 Approval gate:
+
 - if `has_approval_rules == false`, there is no approval blocker
 - otherwise require `approvals_left == 0` or `approved == true`
 
@@ -170,6 +177,7 @@ glab api "projects/:id/merge_requests/<iid>/pipelines"
 ```
 
 Pipeline gate:
+
 - at least one recent MR pipeline must exist
 - the latest relevant pipeline status must be `success`
 - treat `failed`, `canceled`, `running`, `pending`, or missing pipeline data as not ready
@@ -177,10 +185,12 @@ Pipeline gate:
 ## Inputs
 
 Optional inputs:
+
 - a preferred target branch, if the repository uses something other than the MR target branch
 - a merge preference such as deleting source branches after merge
 
 Default behavior:
+
 - operate on the current repository
 - prioritize the currently checked out local branch if it has an open MR and is ready
 - if several ready candidates remain, ask the user which one to merge first and mark the current branch as the recommended option
@@ -191,6 +201,7 @@ Default behavior:
 ## Clarify First If Needed
 
 Ask the user before merging only when one of these points is ambiguous:
+
 1. whether source branches should be deleted after merge
 2. whether a non-green pipeline should ever be tolerated for a specific branch
 3. whether a messy commit history should be squashed before merge
@@ -215,6 +226,7 @@ git status --porcelain
 ```
 
 Rules:
+
 - if `HEAD` is detached, stop and ask the user to check out a branch first
 - if the working tree is dirty, stop before switching branches or rebasing another MR
 - never discard or stash user changes automatically
@@ -240,6 +252,7 @@ glab mr list --not-draft --output=json --per-page 100
 ```
 
 For each candidate MR, fetch:
+
 - MR summary from `glab mr view <iid>`
 - structured MR metadata from `glab mr view <iid> -F json`
 - unresolved-thread gate from `glab mr view <iid> --unresolved`
@@ -252,6 +265,7 @@ Parallelize these read-only checks when practical.
 For every open MR, build a readiness summary.
 
 Examples of blocked reasons:
+
 - pipeline failed or still running
 - no MR pipeline found from `projects/:id/merge_requests/<iid>/pipelines`
 - `detailed_merge_status == "need_rebase"`
@@ -262,12 +276,14 @@ Examples of blocked reasons:
 - current user cannot merge
 
 If no merge requests are ready:
+
 - report the blocked candidates and the exact blockers
 - stop without merging anything
 
 ### 6. Rank Ready Candidates
 
 Sort ready candidates in this order:
+
 1. the MR whose `source_branch` matches the current local branch
 2. other ready MRs targeting the same default branch
 3. remaining ready MRs in a stable order such as oldest created first
@@ -275,6 +291,7 @@ Sort ready candidates in this order:
 If exactly one ready candidate exists, proceed with it.
 
 If multiple ready candidates exist, ask the user to choose the first merge. The question should include:
+
 - MR number
 - title
 - source branch
@@ -299,15 +316,18 @@ glab api "projects/:id/merge_requests/<iid>/commits"
 ```
 
 Rules:
+
 - if the MR contains a single well named commit, never squash it
 - if the MR contains several clean, meaningful commits, use a normal merge by default
 - if commit subjects are noisy or low quality, such as `wip`, `fixup`, `tmp`, or otherwise unclear, ask the user whether to squash before merging
 
 If the history is messy, ask the user to choose and present:
+
 - normal merge
 - squash merge
 
 Default recommendation:
+
 - normal merge
 
 ### 8. Merge the Selected MR Safely
@@ -341,6 +361,7 @@ Do not merge if the refreshed MR lost readiness between selection and merge.
 ### 9. Re-fetch Remaining Open MRs
 
 After the first merge completes:
+
 - fetch the open MR list again
 - discard the merged MR from the candidate set
 - re-evaluate remaining MRs from fresh API data
@@ -357,6 +378,7 @@ Do not keep using a stale pre-merge list.
 ### 10. Rebase the Next Candidate Before Considering Another Merge
 
 For the next most relevant remaining candidate:
+
 - check out its source branch locally if it exists
 - if it does not exist locally, fetch it from origin and create a tracking branch
 - invoke the `rebase` skill onto `origin/<target_branch>`
@@ -375,6 +397,7 @@ Use rebase to sync my branch with origin/<target_branch>
 ```
 
 If the rebase fails or conflicts cannot be resolved automatically:
+
 - stop and hand control back to the user
 - report exactly which branch is blocked
 - do not attempt to merge the blocked MR
@@ -384,6 +407,7 @@ If the rebase fails or conflicts cannot be resolved automatically:
 After rebase and push, do not merge immediately.
 
 Re-check:
+
 - single-MR metadata
 - pipeline status
 - unresolved discussions
@@ -398,6 +422,7 @@ If several remaining candidates are ready after the rebase, ask the user again w
 ### 12. Stop Conditions
 
 Stop immediately and report the blocker if any of these occur:
+
 - dirty working tree prevents safe checkout or rebase
 - GitLab authentication fails
 - no ready merge requests exist

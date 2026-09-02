@@ -1,7 +1,7 @@
 ---
 name: get-mr-comments
-description: 'Retrieve GitLab merge request discussions with stable IDs and exact bodies. Use when you need unresolved review threads, general MR feedback, standalone human notes, or structured input for an MR review workflow.'
-argument-hint: 'Optional merge request and repository, plus resolved or all scope'
+description: "Retrieve GitLab merge request discussions with stable IDs and exact bodies. Use when you need unresolved review threads, general MR feedback, standalone human notes, or structured input for an MR review workflow."
+argument-hint: "Optional merge request and repository, plus resolved or all scope"
 user-invocable: true
 disable-model-invocation: false
 ---

@@ -9,6 +9,7 @@ argument-hint: "Integration name, API purpose, and whether this is a new namespa
 Build or maintain a self-contained Symfony namespace for an external HTTP API.
 
 The target architecture is strict:
+
 - all integration code lives under `src/IntegrationName`
 - only the repository is meant to be called from outside the namespace
 - the client talks to the outside world and returns raw decoded payloads only

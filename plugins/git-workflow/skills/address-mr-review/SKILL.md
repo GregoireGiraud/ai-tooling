@@ -1,7 +1,7 @@
 ---
 name: address-mr-review
-description: 'Analyze and address GitLab merge request feedback with explicit approval boundaries. Use when asked to review MR comments, propose responses, implement approved feedback, amend ticket commits, reply to discussions, or explicitly resolve discussions.'
-argument-hint: 'Optional merge request and repository, plus requested actions such as address, amend, answer, or resolve'
+description: "Analyze and address GitLab merge request feedback with explicit approval boundaries. Use when asked to review MR comments, propose responses, implement approved feedback, amend ticket commits, reply to discussions, or explicitly resolve discussions."
+argument-hint: "Optional merge request and repository, plus requested actions such as address, amend, answer, or resolve"
 user-invocable: true
 disable-model-invocation: false
 ---

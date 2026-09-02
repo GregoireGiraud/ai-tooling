@@ -3,6 +3,7 @@
 This asset folder is a small reusable scaffold for a Symfony external HTTP integration based on the public `endoflife.date` API.
 
 Included files:
+
 - `EndOfLifeRepository.php`
 - `EndOfLifeClientInterface.php`
 - `EndOfLifeClient.php`
@@ -16,6 +17,7 @@ Included files:
 - `http_client.yaml`
 
 How to use it:
+
 1. Copy the files into `src/EndOfLife` in the target project.
 2. Adjust namespaces if your application root namespace differs.
 3. Register the scoped client config from `http_client.yaml`.
@@ -23,6 +25,7 @@ How to use it:
 5. Keep the client thin and move all response validation into the repository and DTO constructors.
 
 What is intentionally omitted:
+
 - no collection DTO for release cycles
 - no identifier DTOs
 - no persistence or domain glue

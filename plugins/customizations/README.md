@@ -6,8 +6,8 @@ The `customizations` plugin packages personal workflows for turning tested Copil
 
 ## Components
 
-| Name                                                                   | Type  | Description                                                                 |
-| ---------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------- |
+| Name                                                           | Type  | Description                                                                     |
+| -------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------- |
 | [promote-to-ai-tooling](skills/promote-to-ai-tooling/SKILL.md) | Skill | Promote tested customizations across Copilot and Codex plugins and marketplaces |
 
 ## Scope

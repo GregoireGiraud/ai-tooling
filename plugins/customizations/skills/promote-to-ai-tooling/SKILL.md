@@ -1,7 +1,7 @@
 ---
 name: promote-to-ai-tooling
-description: 'Promote tested AI development customizations from the current repo into the ai-tooling personal marketplace repository. Use when working in any repo and you want to package shared behavior into both Copilot and Codex plugin manifests, skills, hooks, MCP definitions, and marketplace catalogs.'
-argument-hint: 'Plugin intent, source repo context, or files to promote'
+description: "Promote tested AI development customizations from the current repo into the ai-tooling personal marketplace repository. Use when working in any repo and you want to package shared behavior into both Copilot and Codex plugin manifests, skills, hooks, MCP definitions, and marketplace catalogs."
+argument-hint: "Plugin intent, source repo context, or files to promote"
 ---
 
 # Promote To AI Tooling
@@ -56,7 +56,7 @@ Do not guess what should be promoted.
 
 Before editing files in ai-tooling, ask the user to confirm the promotion contract when it is ambiguous. Keep the questions short and explicit, using the host's native question flow when available.
 
-If any selected source file is an instruction file such as copilot-instructions.md, *.instructions.md, or an AGENTS.md file that behaves as repo-level guidance, pause and warn that these files work as repository-scoped instructions but do not ship as first-class plugin components. Then ask the user to determine whether the goal is:
+If any selected source file is an instruction file such as copilot-instructions.md, \*.instructions.md, or an AGENTS.md file that behaves as repo-level guidance, pause and warn that these files work as repository-scoped instructions but do not ship as first-class plugin components. Then ask the user to determine whether the goal is:
 
 - to keep the behavior as repo-scoped instructions only
 - to rewrite it into a portable plugin-native component for personal reuse

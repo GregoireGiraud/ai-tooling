@@ -28,13 +28,13 @@ custom agents remain adapters around those skills.
 
 ## Current plugins
 
-| Plugin | Version | Description |
-| --- | ---: | --- |
-| `customizations` | 0.1.2 | Package and promote reusable agent customizations |
-| `documentation` | 0.1.1 | Documentation-first skill with a Copilot agent adapter |
-| `git-workflow` | 0.5.0 | Guarded Git and GitLab workflows |
-| `review` | 0.1.1 | Strict maintainability and structural code review |
-| `symfony` | 0.1.1 | Isolated Symfony external HTTP API integration patterns |
+| Plugin           | Version | Description                                             |
+| ---------------- | ------: | ------------------------------------------------------- |
+| `customizations` |   0.1.2 | Package and promote reusable agent customizations       |
+| `documentation`  |   0.1.1 | Documentation-first skill with a Copilot agent adapter  |
+| `git-workflow`   |   0.5.0 | Guarded Git and GitLab workflows                        |
+| `review`         |   0.1.1 | Strict maintainability and structural code review       |
+| `symfony`        |   0.1.1 | Isolated Symfony external HTTP API integration patterns |
 
 ## GitHub Copilot CLI
 
@@ -79,16 +79,32 @@ The Copilot marketplace revision in `.github/plugin/marketplace.json` and the ve
 aggregate Codex bundle in `.codex-plugin/plugin.json` must remain aligned. Both currently use
 revision `0.4.1`.
 
-## Versioning and validation
+## Versioning and quality gates
 
 When changing a published plugin, increment its patch version in both manifests and its README.
 When changing marketplace packaging, increment the shared marketplace revision in both the Copilot
-marketplace metadata and the aggregate Codex bundle. Keep both marketplace catalogs synchronized
-and run:
+marketplace metadata and the aggregate Codex bundle. Keep both marketplace catalogs synchronized.
+
+Apply all safe automatic Markdown fixes before committing:
 
 ```bash
-make validate
+make format
 ```
+
+Run the complete non-mutating quality gate:
+
+```bash
+make lint
+```
+
+Install the repository-managed pre-commit hook once per clone so every commit runs `make lint`:
+
+```bash
+make install-hooks
+```
+
+Local Node tooling runs in Docker with locked dependencies. GitLab CI runs the same `make lint`
+target for merge requests and branch pipelines.
 
 ## Notes
 
