@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.4.5** | [ai-tooling marketplace](../..)
+**Version: 0.5.0** | [ai-tooling marketplace](../..)
 
 The `git-workflow` plugin packages personal Git and GitLab workflows as reusable Copilot skills.
 
@@ -13,7 +13,8 @@ The `git-workflow` plugin packages personal Git and GitLab workflows as reusable
 | [git-commit](skills/git-commit/SKILL.md)                                   | Skill | Create conventional commits from diffs                           |
 | [rebase](skills/rebase/SKILL.md)                                           | Skill | Sync branch with base (with conflict handling)                   |
 | [merge-ready-prs](skills/merge-ready-prs/SKILL.md)                         | Skill | Merge genuinely ready GitLab MRs                                 |
-| [get-mr-comments](skills/get-mr-comments/SKILL.md)                         | Skill | List and summarize GitLab MR review comments                     |
+| [get-mr-comments](skills/get-mr-comments/SKILL.md)                         | Skill | Retrieve exact GitLab review discussions with stable identifiers |
+| [address-mr-review](skills/address-mr-review/SKILL.md)                     | Skill | Analyze and address approved MR feedback with guarded mutations   |
 | [glab](skills/glab/SKILL.md)                                               | Skill | GitLab CLI integration with quick references and troubleshooting |
 | [Codex hook](hooks/hooks.json)                                             | Hook  | Load repository status on Codex session start                     |
 | [Copilot hook](hooks/copilot-hooks.json)                                   | Hook  | Load repository status on Copilot session start                   |
@@ -24,6 +25,11 @@ The `git-workflow` plugin packages personal Git and GitLab workflows as reusable
 This plugin groups personal repository workflow helpers in one place so they can be reused across projects instead of being copied around manually. The skill folders are exposed through the portable .agents/skills layout and retained inside this plugin for self-contained packaging.
 
 ## Changelog
+
+### v0.5.0
+- Preserve complete unresolved discussions and standalone notes in `get-mr-comments`
+- Add the `address-mr-review` orchestration skill with explicit approval and resolution boundaries
+- Document guarded `glab` mechanics for replying to, resolving, and verifying GitLab discussions
 
 ### v0.4.3
 - Bundle the Linear MCP for Copilot and Codex
