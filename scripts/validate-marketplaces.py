@@ -8,6 +8,7 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,6 +17,20 @@ COPILOT_MARKETPLACE = ROOT / ".github" / "plugin" / "marketplace.json"
 CODEX_MARKETPLACE = ROOT / ".agents" / "plugins" / "marketplace.json"
 CODEX_BUNDLE = ROOT / ".codex-plugin" / "plugin.json"
 VERSION_RE = re.compile(r"\*\*Version:\s*([^*]+)\*\*")
+SKILL_NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+FRONTMATTER_FIELD_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_-]*):(?:\s*(.*))?$")
+MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+ALLOWED_SKILL_FIELDS = {
+    "allowed-tools",
+    "argument-hint",
+    "compatibility",
+    "description",
+    "disable-model-invocation",
+    "license",
+    "metadata",
+    "name",
+    "user-invocable",
+}
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -52,6 +67,37 @@ def require_plugin_entry(entries: dict[str, dict[str, Any]], name: str) -> dict[
         raise ValueError(f"missing marketplace entry for {name}") from error
 
 
+def parse_skill_frontmatter(skill_file: Path, content: str) -> dict[str, str]:
+    if not content.startswith("---\n") or "\n---\n" not in content[4:]:
+        raise ValueError(f"{skill_file}: missing YAML frontmatter")
+
+    frontmatter = content[4 : content.index("\n---\n", 4)]
+    metadata: dict[str, str] = {}
+    for line in frontmatter.splitlines():
+        if not line or line[0].isspace():
+            continue
+        match = FRONTMATTER_FIELD_RE.fullmatch(line)
+        if match is None:
+            raise ValueError(f"{skill_file}: invalid frontmatter line: {line}")
+        key, value = match.groups()
+        metadata[key] = (value or "").strip().strip('"\'')
+    return metadata
+
+
+def validate_markdown_references(skill_root: Path) -> None:
+    for markdown_file in skill_root.rglob("*.md"):
+        content = markdown_file.read_text(encoding="utf-8")
+        for raw_target in MARKDOWN_LINK_RE.findall(content):
+            target = raw_target.split(maxsplit=1)[0].split("#", 1)[0]
+            if not target or target.startswith(("http://", "https://", "mailto:")) or "<" in target:
+                continue
+            referenced_path = (markdown_file.parent / unquote(target)).resolve()
+            if not referenced_path.is_relative_to(skill_root.resolve()):
+                raise ValueError(f"{markdown_file}: reference escapes skill directory: {raw_target}")
+            if not referenced_path.exists():
+                raise ValueError(f"{markdown_file}: missing referenced file: {raw_target}")
+
+
 def validate_skill_metadata(plugin_root: Path) -> None:
     skills_root = plugin_root / "skills"
     if not skills_root.is_dir():
@@ -62,16 +108,28 @@ def validate_skill_metadata(plugin_root: Path) -> None:
         if not skill_file.is_file():
             raise ValueError(f"{skill_root}: missing SKILL.md")
         content = skill_file.read_text(encoding="utf-8")
-        if not content.startswith("---\n") or "\n---\n" not in content[4:]:
-            raise ValueError(f"{skill_file}: missing YAML frontmatter")
-        frontmatter = content[4 : content.index("\n---\n", 4)]
-        metadata: dict[str, str] = {}
-        for line in frontmatter.splitlines():
-            key, separator, value = line.partition(":")
-            if separator:
-                metadata[key.strip()] = value.strip().strip('"\'')
-        if not metadata.get("name") or not metadata.get("description"):
+        metadata = parse_skill_frontmatter(skill_file, content)
+        unexpected_fields = sorted(set(metadata) - ALLOWED_SKILL_FIELDS)
+        if unexpected_fields:
+            raise ValueError(f"{skill_file}: unsupported frontmatter fields: {unexpected_fields}")
+
+        name = metadata.get("name", "")
+        description = metadata.get("description", "")
+        if not name or not description:
             raise ValueError(f"{skill_file}: name and description are required")
+        if len(name) > 64 or SKILL_NAME_RE.fullmatch(name) is None:
+            raise ValueError(f"{skill_file}: name must be at most 64 lowercase kebab-case characters")
+        if name != skill_root.name:
+            raise ValueError(f"{skill_file}: name must match its parent directory")
+        if len(description) > 1024:
+            raise ValueError(f"{skill_file}: description exceeds 1024 characters")
+        compatibility = metadata.get("compatibility")
+        if compatibility is not None and (not compatibility or len(compatibility) > 500):
+            raise ValueError(f"{skill_file}: compatibility must contain 1 to 500 characters")
+        if len(content.splitlines()) > 500:
+            raise ValueError(f"{skill_file}: SKILL.md exceeds the recommended 500-line limit")
+
+        validate_markdown_references(skill_root)
 
 
 def validate_component_file(plugin_root: Path, manifest: dict[str, Any], field: str) -> None:

@@ -14,6 +14,7 @@ Use this when creating or reviewing an integration.
 - Can you remove direct client usage from controllers, commands, and managers?
 
 Common smells:
+
 - DTO construction inside the client
 - repository methods returning arrays
 - external callers catching transport-specific exceptions

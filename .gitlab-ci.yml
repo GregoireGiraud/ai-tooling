@@ -1,0 +1,22 @@
+image: node:24.8.0-alpine3.22
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - when: never
+
+stages:
+  - qa
+
+lint:
+  stage: qa
+  before_script:
+    - apk add --no-cache make python3
+  script:
+    - make lint
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/

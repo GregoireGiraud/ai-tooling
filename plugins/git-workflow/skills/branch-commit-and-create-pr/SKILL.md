@@ -11,6 +11,7 @@ Use this skill when code changes are already complete and ready to be submitted 
 The normal workflow uses a ticket or issue reference when one is available. If no ticket exists, this is a supported exception: derive a concise branch name from the change, omit the ticket reference from the commit, and continue without issue-tracker lookups or comments.
 
 This skill handles the pure git workflow:
+
 - Create/checkout a branch named after the ticket or issue id, when one exists
 - Stage changed files intelligently
 - Generate and apply a conventional commit, optionally with a ticket reference
@@ -22,6 +23,7 @@ This skill handles the pure git workflow:
 ## Outcomes
 
 By the end of this workflow, the agent should have:
+
 - identified or confirmed the ticket when one exists
 - created and checked out a branch named after the ticket or change
 - staged the modified files for commit
@@ -44,9 +46,11 @@ commands.
 ## Inputs
 
 Preferred input:
+
 - an optional ticket or issue id in the form `PROJ-123` or `proj-123`
 
 Optional input:
+
 - which files to stage (if not obvious from `git status`)
 - whether to stop before push or before merge request creation
 
@@ -55,14 +59,17 @@ Optional input:
 If the user invokes this skill without a ticket id, derive a concise feature-based branch name and omit the ticket reference from the commit. Ask for clarification only when the branch name or files to stage are genuinely ambiguous.
 
 Ask for:
+
 1. the ticket or issue id, when one exists
 2. confirmation that all code changes are complete
 3. which files should be staged (if `git status` shows more than just ticket-related changes)
 
 Normalize ticket ids for commit references:
+
 - `proj-123` becomes `PROJ-123`
 
 Branch names should use lowercase:
+
 - `PROJ-123` becomes `proj-123`
 
 ## Workflow
@@ -70,6 +77,7 @@ Branch names should use lowercase:
 ### 1. Verify Code Changes Are Ready
 
 Before creating the branch:
+
 - check that files have been modified in the working tree
 - verify the changes are related to the ticket scope
 - do not proceed if the working tree is clean (no changes to commit)
@@ -77,6 +85,7 @@ Before creating the branch:
 ### 2. Execute the Complete Workflow
 
 Once code changes are verified and ready, execute the remaining operations as a single chained bash command using `&&`. Do not ask the user to validate routine commands.
+
 1. Create and checkout the branch
 2. Stage all modified files related to the requested work
 3. Create a conventional commit, with an optional ticket reference
@@ -92,6 +101,7 @@ git push -u origin feature-name
 ```
 
 **Rules**:
+
 - use the ticket id in lowercase for the branch when one exists; otherwise derive a concise kebab-case feature name
 - if the branch already exists locally, use `git checkout branch-name` instead of `git checkout -b branch-name`
 - if `origin` is not available, inspect `git remote -v` first and substitute the correct remote
@@ -120,6 +130,7 @@ After successful push, check if the branch has new commits on the detected base 
 After rebase decision (or skip), create the MR:
 
 If the command fails at any point:
+
 - surface the exact error
 - identify which step failed
 - keep the branch and any committed work intact
@@ -181,6 +192,7 @@ This skill does not run tests or verification. Code changes should be verified b
 ## Workflow Sequence
 
 New integration with rebase:
+
 1. Create and commit changes
 2. Push branch
 3. **Offer rebase** — user can sync with latest `origin/develop` before MR

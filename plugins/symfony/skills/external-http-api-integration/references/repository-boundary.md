@@ -3,6 +3,7 @@
 The repository is the public facade of the integration.
 
 Responsibilities:
+
 - expose typed methods to the rest of the app
 - call the client interface
 - validate required payload fragments
@@ -10,6 +11,7 @@ Responsibilities:
 - surface integration-specific exceptions when mapping fails
 
 Non-responsibilities:
+
 - building HTTP requests
 - holding scoped client configuration
 - returning raw decoded arrays
@@ -46,4 +48,5 @@ final readonly class ExampleApiRepository
 ```
 
 Review question:
+
 - If the client disappeared and only the repository remained, would outside callers still have everything they need?

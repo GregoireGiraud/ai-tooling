@@ -9,6 +9,7 @@ argument-hint: "Optional base branch name (defaults to origin/develop)"
 Use this skill to fetch the latest changes and rebase your current branch onto the base branch (typically `origin/develop`). Automatically attempts to resolve merge conflicts when possible.
 
 This skill handles the rebase workflow:
+
 - Fetch latest changes from remote
 - Auto-detect or accept the base branch to rebase onto
 - Check if already rebased (skip if no new commits on base)
@@ -22,6 +23,7 @@ This skill handles the rebase workflow:
 ## Outcomes
 
 By the end of this workflow, the agent should have:
+
 - fetched latest changes from remote
 - verified current branch exists and is pushed
 - rebased current branch onto base branch
@@ -39,6 +41,7 @@ By the end of this workflow, the agent should have:
 ## Inputs
 
 Optional input:
+
 - Base branch name (defaults to `origin/develop`)
 - If not provided, auto-detects `origin/develop` as the target
 
@@ -47,6 +50,7 @@ Optional input:
 If the user invokes this skill with ambiguous context, ask for clarification before proceeding:
 
 Ask for:
+
 1. The base branch to rebase onto (if not `origin/develop`)
 2. Confirmation to proceed (especially if already rebased)
 
@@ -55,33 +59,39 @@ Ask for:
 ### 1. Detect Current Branch
 
 Automatically detect the current branch:
+
 ```bash
 git rev-parse --abbrev-ref HEAD
 ```
 
 If detached HEAD:
+
 - stop and tell the user to checkout a proper branch
 - do not proceed
 
 ### 2. Fetch Latest Changes
 
 Fetch all remote updates:
+
 ```bash
 git fetch origin
 ```
 
 If fetch fails:
+
 - surface the error
 - stop and ask user to check network/remote configuration
 
 ### 3. Check If Already Rebased
 
 Compare current branch with base:
+
 ```bash
 git log --oneline origin/develop..HEAD
 ```
 
 If already rebased (no new commits on base):
+
 - inform user that branch is already up-to-date
 - offer to skip or proceed anyway
 - if user skips, exit successfully
@@ -89,6 +99,7 @@ If already rebased (no new commits on base):
 ### 4. Initiate Rebase
 
 Start rebasing onto the base branch:
+
 ```bash
 git rebase origin/develop
 ```
@@ -98,22 +109,26 @@ git rebase origin/develop
 If rebase encounters conflicts:
 
 **Attempt Automatic Resolution**:
+
 - Use `git diff --name-only --diff-filter=U` to list conflicted files
 - For each file, analyze the conflict markers
 - Attempt to apply common resolution patterns (prefer incoming changes, resolve simple formatting, etc.)
 - Mark resolved files with `git add <file>`
 
 **If Automatic Resolution Works**:
+
 - Continue rebase: `git rebase --continue`
 - Return to step 4 until rebase completes
 
 **If Unresolvable**:
+
 - Abort the rebase: `git rebase --abort`
 - Tell the user exactly which files had unresolvable conflicts and why
 - Suggest manual resolution
 - Stop and hand back to user
 
 Common unresolvable patterns:
+
 - Complex business logic conflicts in the same lines
 - Tests that changed semantically but not textually
 - Files deleted on one side, modified on the other (require intent confirmation)
@@ -121,6 +136,7 @@ Common unresolvable patterns:
 ### 6. Verify Rebase Success
 
 After rebase completes:
+
 ```bash
 git log --oneline -n 3
 ```
@@ -130,11 +146,13 @@ Show user the new commit history to verify rebase is correct.
 ### 7. Force-Push to Remote
 
 Push the rebased branch with safety:
+
 ```bash
 git push --force-with-lease
 ```
 
 If `--force-with-lease` rejected:
+
 - tell user the remote branch has diverged
 - suggest investigating before retrying
 
@@ -207,6 +225,7 @@ Inform user that the branch is now synced and pushed.
 ## Integration Points
 
 Both `amend-and-force-push` and `branch-commit-and-create-pr` can reference this skill:
+
 - After amending or initial commit, both should check if rebase is needed
 - Prompt user: "Your branch is not rebased on origin/develop. Would you like to rebase now?"
 - If user says yes, invoke this rebase skill

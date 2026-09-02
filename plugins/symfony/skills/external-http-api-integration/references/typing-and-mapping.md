@@ -77,6 +77,7 @@ final class ExampleApiException extends \RuntimeException
 ```
 
 Guidelines:
+
 - prefer readonly DTOs
 - prefer explicit required-field failures over silent nulls
 - keep vendor key names inside `fromApi()` methods
