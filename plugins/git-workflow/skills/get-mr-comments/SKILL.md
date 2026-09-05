@@ -24,6 +24,10 @@ Retrieve merge request review state from GitLab without analyzing, answering, re
 3. Use another task from conversational context only when it is unambiguous.
 4. If branch and conversational context identify different merge requests, ask which one to use.
 
+The session-start hook may provide the current MR number and, for a single repository, a bounded
+count of unresolved human review threads. Treat that summary as a routing hint only: it is not a
+complete comment listing and does not replace the detailed query below.
+
 Resolve the current branch's merge request with `glab mr view --comments --output=json`. Use `glab mr view <mr> --repo <namespace/project>` when the user provides another repository.
 
 ## Default Command

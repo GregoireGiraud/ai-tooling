@@ -1,7 +1,7 @@
 {
   "name": "git-workflow",
   "description": "Personal Git and GitLab workflows for rebasing, amending, committing, merge request submission, ready-MR merging, and glab usage.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "author": {
     "name": "Gregoire Giraud"
   },
