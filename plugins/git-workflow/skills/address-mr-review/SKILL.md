@@ -32,6 +32,10 @@ Orchestrate one GitLab merge request review round from analysis through verified
    - `Out of scope`
    - `Informational`
 
+The session-start MR summary can identify the likely MR and provide a bounded unresolved-thread
+count, but it is never sufficient for review analysis. Always use `get-mr-comments` for the
+complete human discussion state before classifying or addressing feedback.
+
 Show `Needs decision` and `Disagree` items first. Preserve MR order for the remainder. Keep every item individually visible, even when several share a theme.
 
 ## Proposal Format

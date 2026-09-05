@@ -144,6 +144,27 @@ Use JSON output for parsing:
 glab mr list --output=json | jq '.[] | .title'
 ```
 
+### Session-start MR Context
+
+The bundled session-start hook performs a bounded, read-only lookup for the current branch:
+
+```bash
+glab mr list --source-branch=<branch> --per-page=1 --output=json
+```
+
+It uses that response to expose the MR number. When the session contains exactly one repository,
+it may make bounded API calls to `glab api projects/<project-id>/merge_requests/<iid>` and
+`glab api projects/<project-id>/merge_requests/<iid>/discussions?per_page=100` for the pipeline
+status and the number of unresolved human review threads. With multiple repositories, it only
+performs the branch-filtered list lookup for each repository and does not fetch pipeline or
+comment details. The resulting context uses short phrases such as `MR opened: !123, 2 unresolved
+comments, CI green` or `No MR opened`.
+
+The hook is best-effort and does not block the session. Treat `glab-unavailable`, `glab-auth`, and
+`glab-timeout` as context statuses; run the relevant command again when the workflow needs exact
+MR details. The unresolved-comment count is a summary, not a replacement for retrieving full
+review discussions.
+
 ### Replying to MR Notes/Threads
 
 `glab mr note` creates standalone comments. To reply within a discussion thread, use the API:
