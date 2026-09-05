@@ -34,9 +34,15 @@ Orchestrate one GitLab merge request review round from analysis through verified
 
 The session-start MR summary can identify the likely MR and provide a bounded unresolved-thread
 count, but it is never sufficient for review analysis. Always use `get-mr-comments` for the
-complete human discussion state before classifying or addressing feedback.
+complete human discussion state before classifying or addressing feedback. Capturing an item in
+`feedback-inbox` does not promote it or change the classification below.
 
 Show `Needs decision` and `Disagree` items first. Preserve MR order for the remainder. Keep every item individually visible, even when several share a theme.
+
+Report every classified item directly in the current session, using the proposal format below,
+before waiting for approval. The inbox is future-session evidence and must never be the only place
+where the assessment, proposed action, or proposed reply is shown. Routine inbox capture is
+invisible to the user; report only a capture failure or an ambiguous store target.
 
 ## Proposal Format
 
@@ -58,20 +64,44 @@ Proposed reply:
 > Exact reply that will be posted
 ```
 
-## Approval Boundary
+## Feedback Knowledge Capture
 
-One explicit approval authorizes only the proposed:
+Capture feedback after analysis has established its classification, assessment, and proposed
+action or reply. Do this before execution or a user decision so the triage decision cannot be
+forgotten:
 
-- code changes
-- focused validation and formatting
-- amendment of the ticket-owned commit and force-push with lease
-- MR replies
+1. Invoke `feedback-inbox` with the exact discussion data plus the classification, assessment,
+   proposed action, proposed reply, and any user decision already recorded. Do this silently;
+   the current-session report remains the user-facing record of the analysis.
+2. Let `feedback-inbox` persist the item as compact local evidence with its triage metadata. It
+   does not promote a rule, change code, or mutate GitLab.
+3. If the user declines the action, marks it out of scope, or chooses not to reply, update the
+   same inbox entry with that outcome rather than deleting the evidence immediately.
+4. After a reply or other GitLab action succeeds, update the same inbox entry with the final
+   outcome, posted note ID, commit or head SHA when relevant, and whether the discussion remains
+   unresolved.
+
+Do not capture a raw unassessed review round from this workflow. Historical raw harvesting belongs
+to `feedback-chronicle`, which may intentionally populate an `untriaged` inbox first.
+
+## Execution Boundary
+
+After reporting every comment, automatically address clear and obvious accepted findings: make the
+code change, run focused validation and formatting, amend the ticket-owned commit, force-push with
+lease, and post the proposed replies. Do not wait for another confirmation for these points.
+
+If a finding is uncertain, address only the clear points, then report the uncertain point and the
+guidance needed from the user. Do not make speculative changes or claim an uncertain point is fixed.
+
+An explicit user decision is still required for an unresolved `Needs decision` or `Disagree` item,
+and resolution is never included implicitly. Resolving a discussion requires a separate explicit
+instruction.
 
 Resolution is never included implicitly. It requires a separate explicit instruction, given either in the original request or afterward. Never infer resolution permission from `address`, `answer`, `amend`, successful validation, or approval of proposed replies.
 
 ## Execution
 
-1. Address only approved items.
+1. Address clear accepted items and explicit user decisions; leave uncertain items unchanged.
 2. Run focused behavioral checks and the repository-required formatter.
 3. Run full QA only for broad or high-risk changes, or when explicitly requested.
 4. Invoke `amend-and-force-push` to amend changes into the commit owned by the relevant ticket and handle the safe force-push. Never create a generic review-fix commit.
@@ -113,6 +143,7 @@ GitLab:
 ## Completion Checklist
 
 - [ ] Every human discussion and standalone note classified
+- [ ] Classified feedback persisted in `feedback-inbox`, or the capture was explicitly skipped
 - [ ] Decision blockers and disagreements presented first
 - [ ] Exact actions and replies explicitly approved
 - [ ] Resolution separately authorized for each intended discussion
@@ -120,6 +151,7 @@ GitLab:
 - [ ] Changes amended into the correct ticket commit
 - [ ] Force-push completed with lease
 - [ ] Replies posted only after successful validation and push
+- [ ] Successful replies or actions updated the corresponding inbox entries with their outcomes
 - [ ] Mutations verified by stable discussion ID
 - [ ] Final report distinguishes replies from resolutions
 

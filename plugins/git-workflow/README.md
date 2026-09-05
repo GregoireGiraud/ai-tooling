@@ -1,8 +1,9 @@
 # Git Workflow
 
-**Version: 0.6.0** | [ai-tooling marketplace](../..)
+**Version: 0.7.0** | [ai-tooling marketplace](../..)
 
-The `git-workflow` plugin packages personal Git and GitLab workflows as reusable Copilot skills.
+The `git-workflow` plugin packages personal Git and GitLab workflows as reusable skills for GitHub
+Copilot and Codex.
 
 ## Components
 
@@ -15,6 +16,10 @@ The `git-workflow` plugin packages personal Git and GitLab workflows as reusable
 | [merge-ready-prs](skills/merge-ready-prs/SKILL.md)                         | Skill | Merge genuinely ready GitLab MRs                                           |
 | [get-mr-comments](skills/get-mr-comments/SKILL.md)                         | Skill | Retrieve exact GitLab review discussions with stable identifiers           |
 | [address-mr-review](skills/address-mr-review/SKILL.md)                     | Skill | Analyze and address approved MR feedback with guarded mutations            |
+| [feedback-inbox](skills/feedback-inbox/SKILL.md)                           | Skill | Capture review evidence without classifying or promoting it                |
+| [feedback-chronicle](skills/feedback-chronicle/SKILL.md)                   | Skill | Harvest and triage personal feedback into validated rule proposals         |
+| [feedback-record](skills/feedback-record/SKILL.md)                         | Skill | Apply explicit rule and evidence storage decisions                         |
+| [feedback-preflight](skills/feedback-preflight/SKILL.md)                   | Skill | Check plans and diffs against relevant active feedback rules               |
 | [glab](skills/glab/SKILL.md)                                               | Skill | GitLab CLI integration with quick references and troubleshooting           |
 | [Codex hook](hooks/hooks.json)                                             | Hook  | Load repository status on Codex session start                              |
 | [Copilot hook](hooks/copilot-hooks.json)                                   | Hook  | Load repository status on Copilot session start                            |
@@ -25,6 +30,18 @@ The `git-workflow` plugin packages personal Git and GitLab workflows as reusable
 This plugin groups personal repository workflow helpers in one place so they can be reused across projects instead of being copied around manually. The skill folders are exposed through the portable .agents/skills layout and retained inside this plugin for self-contained packaging.
 
 ## Changelog
+
+### v0.7.0
+
+- Capture human MR feedback in a small idempotent inbox shared by review workflows
+- Add `feedback-chronicle` to harvest, triage, and propose personal, team, repository, path, and stack rules
+- Add `feedback-record` as the explicit storage boundary for validated rules and evidence
+- Add `feedback-preflight` to select relevant active rules and run a bounded delegated plan or diff audit
+- Store detailed rule, index, inbox, and evidence conventions in the `feedback-record` reference
+- Keep review analysis visible in the address workflow while making inbox capture silent
+- Group feedback inbox entries by merge request and retain only compact source metadata
+- Make Chronicle explicit-only, add interactive triage decisions, and expose `feedback-record`
+  for direct user invocation
 
 ### v0.6.0
 

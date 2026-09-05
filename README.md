@@ -32,7 +32,7 @@ custom agents remain adapters around those skills.
 | ---------------- | ------: | ------------------------------------------------------- |
 | `customizations` |   0.1.2 | Package and promote reusable agent customizations       |
 | `documentation`  |   0.1.1 | Documentation-first skill with a Copilot agent adapter  |
-| `git-workflow`   |   0.6.0 | Guarded Git and GitLab workflows                        |
+| `git-workflow`   |   0.7.0 | Guarded Git and GitLab workflows                        |
 | `review`         |   0.1.1 | Strict maintainability and structural code review       |
 | `symfony`        |   0.1.1 | Isolated Symfony external HTTP API integration patterns |
 
@@ -77,7 +77,7 @@ Copilot expose the same capabilities and versions.
 
 The Copilot marketplace revision in `.github/plugin/marketplace.json` and the version of the
 aggregate Codex bundle in `.codex-plugin/plugin.json` must remain aligned. Both currently use
-revision `0.4.3`.
+revision `0.4.4`.
 
 ## Versioning and quality gates
 

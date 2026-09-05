@@ -1,7 +1,7 @@
 {
   "name": "git-workflow",
-  "description": "Personal Git and GitLab workflows for rebasing, amending, committing, merge request submission, ready-MR merging, and glab usage.",
-  "version": "0.6.0",
+  "description": "Personal Git and GitLab workflows for branching, commits, merge requests, review operations, and learning from review feedback.",
+  "version": "0.7.0",
   "author": {
     "name": "Gregoire Giraud"
   },
@@ -13,7 +13,9 @@
     "commit",
     "merge-request",
     "gitlab",
-    "glab"
+    "glab",
+    "feedback",
+    "chronicle"
   ],
   "homepage": "https://gitlab.com/GregoireGiraud/ai-tooling",
   "repository": "https://gitlab.com/GregoireGiraud/ai-tooling",
