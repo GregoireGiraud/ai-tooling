@@ -9,6 +9,8 @@ This reference defines the small, provider-neutral v0 storage format used by `fe
 <knowledge-root>/
 ├── index.md
 ├── inbox.md
+├── inbox-archives/
+│   └── mr-0007-2026-09-06.md
 └── rules/
     └── R-###-slug.md
 ```
@@ -18,7 +20,32 @@ to a private Git repository without changing the file format. The store must not
 scanning the home directory.
 
 GitLab remains the source of truth for raw comments. `inbox.md` is a temporary queue, not a second
-complete review archive.
+complete review archive. `inbox-archives/` is a compact processed-MR ledger for auditability; it is
+not a replacement for GitLab's raw review history.
+
+## Processed-MR archive
+
+Archive one file per processed MR only when that MR has at least one human comment. Use the filename
+`mr-<zero-padded-IID>-<mr-date>.md`, for example:
+
+```text
+inbox-archives/mr-0007-2026-09-06.md
+```
+
+Use the same MR date selected for the MR heading. Do not group archive files by year or month, and do
+not create an archive file for an MR with no human comments.
+
+An archive file should remain compact and contain:
+
+- the MR IID, title, date, and GitLab URL;
+- the harvest scope and date;
+- the count of human discussions captured;
+- one source link and terminal outcome per processed discussion;
+- any validated rule IDs receiving evidence.
+
+Only create the archive file after every captured discussion for that MR has a terminal outcome such
+as `recorded`, `answered`, `skipped`, or `no-action`. After the archive is written, the corresponding
+inbox entries may be removed with processed-source tombstones.
 
 ## Store discovery and scope
 
@@ -176,14 +203,14 @@ not identity.
 Only include a reply quote and reply URL after a reply was actually posted. Do not pre-write a
 proposed reply as if it were a posted reply.
 
-After a one-off, preference, or rejected entry is discarded, a tombstone may be kept as an HTML
-comment in `inbox.md`:
+After a processed entry is removed, a tombstone may be kept as an HTML comment in `inbox.md`:
 
 ```html
 <!-- processed: gitlab|gitlab.com|project=123|mr=456|discussion=abc|status=discarded -->
 ```
 
-The tombstone is only a deduplication marker. It is not a retained review history.
+The tombstone is only a deduplication marker. The processed-MR archive is the local audit marker;
+it is not a complete review history.
 
 ## Evidence references
 
@@ -197,14 +224,16 @@ Validated rules may retain compact references to their origin:
 - optional related issue ID and URL;
 - short explanation of what the evidence demonstrates.
 
-Do not copy an entire review history into a rule file. Keep the raw thread in the inbox until
-triage is complete, then rely on the external source link and stable IDs for validated evidence.
+Do not copy an entire review history into a rule file or processed-MR archive. Keep the raw thread in
+the inbox until triage is complete, then rely on the external source link and stable IDs for
+validated evidence.
 
 ## Lifecycle
 
 ```text
 inbox → untriaged → candidate → active
                   ↘ rejected
+processed inbox → inbox-archives/ + tombstone
 active → waived or retired
 ```
 

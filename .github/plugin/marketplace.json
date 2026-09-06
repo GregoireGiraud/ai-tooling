@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "AI Tooling: a personal marketplace for AI development tooling, including plugins, skills, hooks, and MCP integrations.",
-    "version": "0.4.4"
+    "version": "0.4.5"
   },
   "plugins": [
     {
@@ -23,7 +23,7 @@
     {
       "name": "git-workflow",
       "description": "Personal Git and GitLab workflows for branching, commits, merge requests, review operations, and learning from review feedback.",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "source": "plugins/git-workflow"
     },
     {

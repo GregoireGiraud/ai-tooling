@@ -1,6 +1,6 @@
 ---
 name: feedback-chronicle
-description: "Harvest, triage, and learn from the user's GitLab merge request feedback across repositories. Use when reviewing past feedback, finding repeated implicit practices, processing the feedback inbox, or proposing validated rules."
+description: "Harvest by default, triage, and learn from the user's GitLab merge request feedback across repositories. Use when chronicle scope is provided, when reviewing past feedback, or when processing the feedback inbox."
 argument-hint: "Optional GitLab projects, merge requests, time range, or inbox triage scope"
 user-invocable: true
 disable-model-invocation: true
@@ -15,6 +15,26 @@ validated storage changes.
 This is not a generic code review and it is not model training. It is a bounded workflow for
 learning from feedback received on the user's own merge requests and from the user's own review
 observations.
+
+## Default Invocation Behavior
+
+A bare or otherwise unspecified Chronicle request defaults to **Harvest**, not triage. Harvest only
+after the user provides a bounded time range, project/MR scope, or equivalent limit. If the request
+does not provide one, ask immediately through the host's native question facility:
+
+> What date range or explicit project/MR scope should I harvest?
+
+Do not silently choose all history, the current year, or an unbounded repository history. A request
+such as the following is sufficiently bounded and should harvest directly:
+
+```text
+/feedback-chronicle Please chronicle all MRs authored by me from the last 2 months.
+```
+
+Use **Triage** only when the user explicitly asks to process the current inbox without harvesting,
+or explicitly says not to harvest. Use **Reconcile** when the user requests harvesting followed by
+triage. If the user gives a harvest scope but does not request triage, leave the captured entries
+untriaged.
 
 ## Modes
 
@@ -46,6 +66,8 @@ The v0 store is intentionally small:
 <repo-root>/.git-workflow-feedback/
 ├── index.md
 ├── inbox.md
+├── inbox-archives/
+│   └── mr-0007-2026-09-06.md
 └── rules/
     └── R-###-slug.md
 ```
@@ -53,6 +75,17 @@ The v0 store is intentionally small:
 Read each discovered `index.md` as a compact rule catalog. Read individual rule files only after a
 rule is relevant to the current item or a decision is uncertain. Deduplicate linked rules by their
 resolved store path and immutable rule ID.
+
+`inbox-archives/` is a processed-MR ledger, not a second active inbox and not a month/year archive.
+Create one file per processed MR that had at least one human comment. Use the format
+`mr-<zero-padded-IID>-<mr-date>.md`, for example `mr-0007-2026-09-06.md`, and use the same MR date
+shown in the MR heading. Do not create archive files for MRs with no human comments. Do not create
+year or month subdirectories.
+
+An archive file records the MR URL, harvest scope/date, human-comment count, each source discussion,
+its terminal outcome, and any linked rule. Keep it compact: GitLab remains the source of truth for
+the raw review history. Archive only after every captured item for that MR has a terminal outcome
+such as `recorded`, `answered`, `skipped`, or `no-action`.
 
 ## Harvest Procedure
 
@@ -71,9 +104,12 @@ resolved store path and immutable rule ID.
 5. Leave captured entries `untriaged` until the user or a later Chronicle pass triages them.
 6. In a multi-repository workspace, keep each source repository's inbox separate and use the
    workspace-root store for shared rules and explicit links, not as a combined evidence dump.
+7. After the selected MR's entries reach terminal outcomes, write its compact archive file under
+   `inbox-archives/` if and only if the MR contained at least one human comment. Then use
+   `feedback-record` to remove the processed inbox entries, leaving only deduplication tombstones.
 
-GitLab remains the source of truth for raw review history. The knowledge store keeps only the
-pending inbox evidence and the links needed by validated rules.
+GitLab remains the source of truth for raw review history. The knowledge store keeps pending inbox
+evidence, compact processed-MR archive ledgers, and the links needed by validated rules.
 
 ## Triage Procedure
 
@@ -135,6 +171,10 @@ These are example requests and the expected routing, not additional commands or 
   Skip GitLab discovery, read the current inbox and compact indexes, and show the evidence and
   distinct-MR count without invoking a recording operation.
 
+- `/feedback-chronicle`
+
+  Ask for a bounded date range or explicit project/MR scope before harvesting.
+
 For a manual smoke check of the provider boundary, the underlying discovery shape is:
 
 ```bash
@@ -186,5 +226,9 @@ Show, for each triaged item:
 - evidence and distinct-MR occurrence count;
 - unresolved decision;
 - exact operation that would be passed to `feedback-record` after approval.
+
+For each processed harvested MR, also report its `inbox-archives/mr-<IID>-<date>.md` path. If the MR
+had human comments but is not yet terminal, say that no archive has been written yet. If the MR had
+no human comments, report that no archive was created by design.
 
 Keep one-off items visible until they are explicitly discarded so the user can validate the cleanup.
