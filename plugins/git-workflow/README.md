@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.7.2** | [ai-tooling marketplace](../..)
+**Version: 0.7.3** | [ai-tooling marketplace](../..)
 
 The `git-workflow` plugin packages personal Git and GitLab workflows as reusable skills for GitHub
 Copilot and Codex.
@@ -31,9 +31,9 @@ This plugin groups personal repository workflow helpers in one place so they can
 
 ## Changelog
 
-### v0.7.2
+### v0.7.3
 
-- Resolve the Copilot hook script with either supported plugin-root environment variable.
+- Add a Claude-format compatibility manifest so VS Code expands the plugin root for the Copilot hook.
 
 ### v0.7.0
 

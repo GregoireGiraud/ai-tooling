@@ -1,0 +1,6 @@
+{
+  "name": "git-workflow",
+  "description": "Personal Git and GitLab workflows for branching, commits, merge requests, review operations, and learning from review feedback.",
+  "version": "0.7.3",
+  "hooks": "./hooks/copilot-hooks.json"
+}
