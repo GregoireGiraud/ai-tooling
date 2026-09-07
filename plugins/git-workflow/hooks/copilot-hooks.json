@@ -4,7 +4,7 @@
     "sessionStart": [
       {
         "type": "command",
-        "command": "bash \"${PLUGIN_ROOT}/hooks/bash/git-repo-status.sh\"",
+        "command": "bash \"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/bash/git-repo-status.sh\"",
         "timeoutSec": 5
       }
     ]
