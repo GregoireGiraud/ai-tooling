@@ -1,0 +1,43 @@
+# Bug Ticket Format
+
+Use this format when the current behavior is defective or differs from the expected behavior. Start
+with the shared rules in [common-format.md](common-format.md).
+
+## Required content
+
+After the title and `En bref`, include these three sections:
+
+### Comment reproduire
+
+List the smallest reliable sequence that exposes the problem. If the user cannot reproduce it, say
+so explicitly and ask whether the missing reproduction information blocks creation. Never invent a
+step. Create only if the user accepts an explicit `non reproductible` state.
+
+### Résultat obtenu
+
+State what actually happened, including the visible error or incorrect state. Keep observed facts
+separate from an unverified root-cause hypothesis.
+
+### Résultat attendu
+
+State the behavior that should have occurred. Use concrete, verifiable language.
+
+## Optional content
+
+Add `Contexte` when it explains the affected workflow or regression. Add `Preuves` only when the
+user provides screenshots, logs, videos, traces, or links:
+
+```markdown
+## Preuves
+
+- Capture : lien ou pièce jointe fourni par l'utilisateur
+- Log : lien ou pièce jointe fourni par l'utilisateur
+```
+
+When available, also record `Environnement`, `Version`, `Fréquence`, `Impact`, `Régression`, or a
+related ticket. Do not guess these values. Add `Critères de vérification` only for a complex fix
+where the expected result alone does not make regression coverage clear.
+
+If a product decision is needed to determine the expected behavior, ask it during clarification and
+keep the unresolved decision distinct from the bug facts. Do not create the issue while a material
+expected behavior remains unknown.

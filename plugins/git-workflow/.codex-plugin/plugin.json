@@ -1,21 +1,21 @@
 {
   "name": "git-workflow",
-  "version": "0.7.4",
-  "description": "Personal Git and GitLab workflows for safe branching, commits, rebases, merge requests, review operations, and feedback learning.",
+  "version": "0.8.0",
+  "description": "Personal Git, GitLab, and ticket workflows for safe branching, commits, rebases, merge requests, review operations, and issue creation.",
   "author": {
     "name": "Gregoire Giraud"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "Git Workflow",
-    "shortDescription": "Run guarded Git and GitLab workflows.",
-    "longDescription": "Use explicit, reviewable workflows for commits, rebases, branch publication, merge requests, and GitLab review operations.",
+    "shortDescription": "Run guarded Git, GitLab, and ticket workflows.",
+    "longDescription": "Use explicit, reviewable workflows for ticket clarification and creation, commits, rebases, branch publication, merge requests, and GitLab review operations.",
     "developerName": "Gregoire Giraud",
     "category": "developer-tools",
     "capabilities": [
       "Interactive",
       "Write"
     ],
-    "defaultPrompt": "Use the appropriate guarded Git workflow."
+    "defaultPrompt": "Use the appropriate guarded Git or ticket workflow."
   }
 }

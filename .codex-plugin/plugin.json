@@ -1,6 +1,6 @@
 {
   "name": "ai-tooling",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "description": "Personal cross-client development workflows and portable Agent Skills.",
   "author": {
     "name": "Gregoire Giraud"
@@ -17,7 +17,7 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Use the appropriate repository workflow skill.",
+      "Use the appropriate repository, Git, or ticket workflow skill.",
       "Explore and plan this change before editing.",
       "Review this change for regressions."
     ]

@@ -1,14 +1,15 @@
 # Git Workflow
 
-**Version: 0.7.4** | [ai-tooling marketplace](../..)
+**Version: 0.8.0** | [ai-tooling marketplace](../..)
 
-The `git-workflow` plugin packages personal Git and GitLab workflows as reusable skills for GitHub
-Copilot and Codex.
+The `git-workflow` plugin packages personal Git, GitLab, and ticket workflows as reusable skills for
+GitHub Copilot and Codex.
 
 ## Components
 
 | Name                                                                       | Type  | Description                                                                |
 | -------------------------------------------------------------------------- | ----- | -------------------------------------------------------------------------- |
+| [create-ticket](skills/create-ticket/SKILL.md)                             | Skill | Clarify, format, and create feature or bug tickets through available tools |
 | [amend-and-force-push](skills/amend-and-force-push/SKILL.md)               | Skill | Update pushed commits with review feedback                                 |
 | [branch-commit-and-create-pr](skills/branch-commit-and-create-pr/SKILL.md) | Skill | Prepare a branch, commit, and open a merge request with an optional ticket |
 | [git-commit](skills/git-commit/SKILL.md)                                   | Skill | Create conventional commits from diffs                                     |
@@ -27,9 +28,18 @@ Copilot and Codex.
 
 ## Scope
 
-This plugin groups personal repository workflow helpers in one place so they can be reused across projects instead of being copied around manually. The skill folders are exposed through the portable .agents/skills layout and retained inside this plugin for self-contained packaging.
+This plugin groups personal repository workflow helpers in one place so they can be reused across projects instead of being copied around manually. The skill folders are retained inside this plugin for self-contained packaging; only the skills intentionally exposed by the repository are linked through the portable `.agents/skills` layout.
 
 ## Changelog
+
+### v0.8.0
+
+- Add `create-ticket` to clarify and create feature or bug tickets through available tracker skills,
+  connectors, and tools
+- Prefer native harness questions for blocking clarification and fetch context only when requested or
+  signalled by the user's input
+- Add provider-neutral common, feature, and bug ticket format references
+- Report inferred tracker fields after creation without inventing metadata
 
 ### v0.7.4
 
