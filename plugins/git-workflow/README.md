@@ -29,7 +29,7 @@ Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and C
 Skills are discovered automatically from `skills/`. Hooks retain their client-specific formats
 and share a script that produces bounded Git and GitLab context. Claude uses
 `CLAUDE_PLUGIN_ROOT`; Copilot and Codex use `PLUGIN_ROOT`, with double-quoted
-script paths. See [hook verification and the VS Code compatibility export](../../docs/hook-verification.md).
+script paths. See [hook verification](../../docs/hook-verification.md).
 
 Codex CLI **0.158.0** loads skills but ignores hooks in Agent Plugins packages: automatic Git
 context is not injected. Keeping a legacy manifest alongside the portable one does not restore

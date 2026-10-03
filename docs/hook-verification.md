@@ -21,7 +21,7 @@ Run `make validate test` or the full `make lint`. Tests execute the
 actual configured commands from relocated packages with spaces and an unrelated
 working directory, without GitLab or a model. They reject the wrong root variable,
 absolute/cache paths, missing scripts, and quoting that prevents expansion or
-splits the path. The VS Code compatibility export is also executed.
+splits the path.
 
 The shared JSON output includes both top-level `additionalContext`, consumed by
 [Copilot CLI](https://docs.github.com/en/copilot/reference/hooks-reference), and
@@ -31,68 +31,45 @@ Codex. Each runtime reads its own field.
 These tests validate configuration and script execution. They do not prove that
 a particular editor has discovered, enabled, trusted, and executed the hook.
 
-## VS Code 1.140.0 root-expansion defect
+## VS Code 1.141.0 and later
 
-The inspected VS Code Server 1.140.0 runtime has empty `pluginRootTokens` and
-`pluginRootEnvVars` in its Agent Plugins format descriptor. Its hook log showed
-`bash: /hooks/bash/git-repo-status.sh: No such file or directory`: the configured
-`${PLUGIN_ROOT}` reached Bash without expansion or an injected variable.
-The upstream [VS Code issue #335006](https://github.com/microsoft/vscode/issues/335006)
-tracks the root-expansion defect. The documented [plugin root contract](https://code.visualstudio.com/docs/agent-customization/agent-plugins#plugin-environment-variables)
-is therefore insufficient evidence of support in an installed runtime.
+Use the canonical marketplace plugin on **VS Code 1.141.0 or a build containing
+[upstream hook fix #338967](https://github.com/microsoft/vscode/pull/338967)**.
+The fix expands and injects `PLUGIN_ROOT` for Agent Plugins hooks in Local
+sessions. Both the desktop editor and the remote/WSL extension host must contain
+the fix. The separate [MCP fix #338995](https://github.com/microsoft/vscode/pull/338995)
+addresses server path handling.
 
-The hook-specific [PR #338967](https://github.com/microsoft/vscode/pull/338967)
-was merged on September 30 and targets **1.141.0**. It adds `hookPluginRoot` and
-expands/injects `PLUGIN_ROOT` for Agent Plugins hooks in Local sessions. The
-subsequent [PR #338995](https://github.com/microsoft/vscode/pull/338995) fixes MCP
-root handling separately. Updating the editor and its remote/WSL server to a
-build containing #338967 should remove the need for the compatibility export;
-confirm with a new session and the hook logs.
+On 1.140.0 the hook log showed `bash: /hooks/bash/git-repo-status.sh: No such file
+or directory`, because the plugin root was not expanded. Git Workflow 0.9.1
+provided a temporary Claude-format export for that runtime. That export and the
+runtime-bundle inspection script have now been removed; the canonical package
+keeps the same shared hook and the three client adapters.
 
-Check your actual JavaScript bundle (the path is supplied by you, never embedded
-in the distributed hooks):
+### Switch back from an exported copy
 
-```bash
-python3 scripts/check-vscode-hook-runtime.py /path/to/out/vs/workbench/api/node/extensionHostProcess.js
-```
+After updating VS Code and its remote/WSL server:
 
-Desktop bundles can also be inspected with `workbench.desktop.main.js`. Exit 1
-means the known empty-array defect was found without the newer hook adapter; exit 2 means the bundle could not be
-recognized or read. Exit 0 only means a root-expansion descriptor or the newer `hookPluginRoot` adapter was found;
-actual hook execution still needs confirmation in the editor logs.
+1. Remove only the exported Git Workflow directory's entry from `chat.pluginLocations`.
+2. Re-enable the canonical marketplace Git Workflow plugin in the workspace.
+3. Reload the window and start a **new Local agent session** in a trusted workspace
+   with `chat.useHooks` enabled.
+4. Inspect **Output → GitHub Copilot Chat Hooks**. The command must reference the
+   canonical installed plugin directory, complete successfully, and emit
+   `hookSpecificOutput.additionalContext` with the expected repository and branch.
+5. Once that check passes, delete the old exported directory if desired.
 
-### Compatibility export
-
-For affected runtimes, export the same plugin skills and shared hook in the
-[Claude plugin format supported by VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins#plugin-formats):
-
-```bash
-python3 scripts/prepare-vscode-plugin.py /path/to/new/git-workflow-vscode
-```
-
-The command prints the `chat.pluginLocations` entry to add to VS Code settings.
-The destination must be new; existing files are never overwritten. The export
-contains a regular `.claude-plugin/plugin.json`, `skills/`, and `hooks/`, and no
-canonical root manifest. This lets VS Code select its Claude parser and expand
-`CLAUDE_PLUGIN_ROOT`. It contains the exact same shell script, with no fallback
-summary or installation path embedded in it. Regenerate into a new directory
-after plugin updates; exported copies do not update automatically.
-
-Disable the marketplace Git Workflow instance in that workspace before enabling
-the export to avoid duplicate skills or hooks. Reload the window, ensure
-`chat.useHooks` is enabled and the workspace is trusted, then start a **new Local
-agent session**. Inspect **Output → GitHub Copilot Chat Hooks**: the resolved
-command should reference the exported directory, complete successfully, and emit
-`hookSpecificOutput.additionalContext` with the expected branch. The first prompt
-triggers `SessionStart`; merely installing a plugin does not run it. See the
-[Local hooks reference](https://code.visualstudio.com/docs/agents/reference/hooks-reference#sessionstart).
-
-This export is a local compatibility adapter, not a replacement marketplace
-format. It does not modify VS Code binaries or settings automatically.
+The first prompt triggers `SessionStart`; installing or enabling a plugin alone
+does not prove execution. See the [Local hooks reference](https://code.visualstudio.com/docs/agents/reference/hooks-reference#sessionstart).
+If the command still points to `/hooks/bash/git-repo-status.sh`, verify the remote
+server's version and the active plugin instance. No automatic settings or cache
+mutation is performed by this update.
 
 ## Native checks without a model
 
-The following checks were run on 2026-10-04:
+The following checks were run on 2026-10-04 against Git Workflow **0.9.1**, before
+removing the temporary tools. This is historical evidence, not a native execution
+check of 0.9.2 or a released VS Code 1.141.0 build.
 
 | Client                 | Native check                                                     | Observed result                                | Limit                                                                     |
 | ---------------------- | ---------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------- |

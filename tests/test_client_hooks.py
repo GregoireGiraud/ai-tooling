@@ -14,9 +14,7 @@ PLUGIN = ROOT / 'plugins/git-workflow'
 SPEC = importlib.util.spec_from_file_location('marketplaces', ROOT / 'scripts/validate-marketplaces.py')
 validator = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(validator)
-EXPORT_SPEC = importlib.util.spec_from_file_location('vscode_export', ROOT / 'scripts/prepare-vscode-plugin.py')
-exporter = importlib.util.module_from_spec(EXPORT_SPEC)
-EXPORT_SPEC.loader.exec_module(exporter)
+
 
 
 class ClientHookTest(unittest.TestCase):
@@ -88,33 +86,3 @@ class ClientHookTest(unittest.TestCase):
                 with self.subTest(client=client, command=command):
                     with self.assertRaises(ValueError):
                         validator.validate_hook_command(self.plugin, command, client)
-
-    def test_vscode_export_uses_claude_discovery_and_same_script(self):
-        destination = self.root / 'VS Code compatibility plugin'
-        exporter.export_plugin(destination)
-        self.assertFalse((destination / 'plugin.json').exists())
-        manifest = destination / '.claude-plugin/plugin.json'
-        self.assertFalse(manifest.is_symlink())
-        self.assertEqual('git-workflow', json.loads(manifest.read_text())['name'])
-        self.assertEqual((PLUGIN / 'hooks/bash/git-repo-status.sh').read_bytes(),
-                         (destination / 'hooks/bash/git-repo-status.sh').read_bytes())
-        self.execute('Claude', destination)
-        with self.assertRaises(ValueError):
-            exporter.export_plugin(destination)
-
-
-class VSCodeRuntimeCheckTest(unittest.TestCase):
-    def test_runtime_diagnostics_distinguish_defect_and_unknown_format(self):
-        with tempfile.TemporaryDirectory() as directory:
-            bundle = Path(directory) / 'runtime.js'
-            for descriptor, expected in (
-                ('{format:3,manifestPath:"plugin.json",componentPaths:{hooks:`${ns}/hooks`},pluginRootTokens:[],pluginRootEnvVars:[]}', 1),
-                ('{format:3,manifestPath:"plugin.json",pluginRootTokens:["${PLUGIN_ROOT}"],pluginRootEnvVars:["PLUGIN_ROOT"]}', 0),
-                ('{format:3,manifestPath:"plugin.json",pluginRootTokens:[],pluginRootEnvVars:[],hookPluginRoot:rootToken,parseHooks() {}}', 0),
-                ('unrecognized bundle', 2),
-            ):
-                with self.subTest(descriptor=descriptor):
-                    bundle.write_text(descriptor)
-                    result = subprocess.run(['python3', str(ROOT / 'scripts/check-vscode-hook-runtime.py'), str(bundle)],
-                                            capture_output=True, text=True, check=False)
-                    self.assertEqual(expected, result.returncode, result.stdout + result.stderr)
