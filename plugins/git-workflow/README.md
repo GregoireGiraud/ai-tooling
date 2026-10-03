@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.9.0** | [ai-tooling marketplace](../..)
+**Version: 0.9.1** | [ai-tooling marketplace](../..)
 
 Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and Claude Code.
 
@@ -27,7 +27,9 @@ Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and C
 | [git-repo-status](hooks/bash/git-repo-status.sh)                           | Hook  | Provide the shared script for client adapters     |
 
 Skills are discovered automatically from `skills/`. Hooks retain their client-specific formats
-and share a script that produces bounded Git and GitLab context.
+and share a script that produces bounded Git and GitLab context. Claude uses
+`CLAUDE_PLUGIN_ROOT`; Copilot and Codex use `PLUGIN_ROOT`, with double-quoted
+script paths. See [hook verification and the VS Code compatibility export](../../docs/hook-verification.md).
 
 Codex CLI **0.158.0** loads skills but ignores hooks in Agent Plugins packages: automatic Git
 context is not injected. Keeping a legacy manifest alongside the portable one does not restore
@@ -37,6 +39,12 @@ See [verified compatibility](../../README.md#verified-compatibility-and-codex-li
 The branch and MR workflow uses the optional upstream [visual-pr plugin](../../docs/upstream-plugins.md) to compose a concise review description. It creates the GitLab MR directly and prints its URL. `show-me` is available separately for visual explanations.
 
 ## History
+
+### v0.9.1
+
+- Emit both Copilot CLI and Claude/VS Code/Codex context fields.
+- Test relocated client hooks, root variables, quoting, and file-based input.
+- Export a Claude-format compatibility package for VS Code runtimes affected by upstream root expansion bugs.
 
 ### v0.9.0
 

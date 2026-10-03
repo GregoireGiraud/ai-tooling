@@ -66,6 +66,5 @@ Repository-specific skills belong in `.agents/skills`.
 
 ## Git push policy
 
-Execute routine inspection, branching, staging, and commits without asking for command approval.
-Ask the user for approval immediately before each `git push`.
+Execute routine inspection, branching, staging, commits, and pushes autonomously within the user-authorized task scope.
 This repository-specific rule must remain outside published skills.

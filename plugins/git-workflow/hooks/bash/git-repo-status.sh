@@ -17,7 +17,9 @@ emit_context() {
 import json
 import os
 
+# Copilot CLI reads the top-level field; Claude, VS Code Local, and Codex read the nested field.
 print(json.dumps({
+    "additionalContext": os.environ["HOOK_CONTEXT"],
     "hookSpecificOutput": {
         "hookEventName": "SessionStart",
         "additionalContext": os.environ["HOOK_CONTEXT"],
@@ -363,7 +365,7 @@ fi
 
 # Read stdin with timeout (use dd for non-blocking read)
 hook_input=""
-if [[ -p /dev/stdin ]]; then
+if [[ ! -t 0 ]]; then
     hook_input="$(timeout 0.5 cat 2>/dev/null || true)"
 fi
 cwd="$(extract_cwd "$hook_input")"

@@ -210,6 +210,8 @@ def validate_hook_command(plugin_root: Path, command: str, client: str) -> None:
     variable = "${CLAUDE_PLUGIN_ROOT}/" if client == "Claude" else "${PLUGIN_ROOT}/"
     if not words[1].startswith(variable):
         raise ValueError(f"{plugin_root}: {client} hook script must use {variable}")
+    if command.strip() != f'bash "{words[1]}"':
+        raise ValueError(f"{plugin_root}: {client} hook path must use double quotes for root expansion")
     path = manifest_path(plugin_root, "./" + words[1].removeprefix(variable))
     if not path.is_file():
         raise ValueError(f"{plugin_root}: missing {client} hook script: {path}")
