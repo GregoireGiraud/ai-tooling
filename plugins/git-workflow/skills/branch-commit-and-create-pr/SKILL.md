@@ -16,7 +16,7 @@ This skill handles the pure git workflow:
 - Stage changed files intelligently
 - Generate and apply a conventional commit, optionally with a ticket reference
 - Push the branch to the remote
-- Open merge request creation in the browser
+- Create the GitLab merge request with a concise visual description
 
 **Important**: Code implementation should be complete before invoking this skill. This skill does not modify code—it only orchestrates the git commit and PR workflow.
 
@@ -29,13 +29,11 @@ By the end of this workflow, the agent should have:
 - staged the modified files for commit
 - created a conventional commit, linked to a ticket when one exists
 - pushed the branch to the git remote
-- opened merge request creation in the browser with `glab mr create --fill --web`
+- created the GitLab merge request and printed its URL
 
-## Single Bash Command for Entire Workflow
+## Git Operations
 
-To keep the workflow atomic and easy to diagnose, execute the complete workflow as a single bash
-command using `&&` to chain all operations together. Do not ask the user to validate routine
-commands.
+Keep the Git operations easy to diagnose. Compose the MR description before push and create the MR afterward. Do not ask the user to validate routine commands.
 
 ## When to Use
 
@@ -52,7 +50,7 @@ Preferred input:
 Optional input:
 
 - which files to stage (if not obvious from `git status`)
-- whether to stop before push or before merge request creation
+- the target branch, when it cannot be inferred from the repository
 
 ## Clarify First If Needed
 
@@ -82,22 +80,21 @@ Before creating the branch:
 - verify the changes are related to the ticket scope
 - do not proceed if the working tree is clean (no changes to commit)
 
-### 2. Execute the Complete Workflow
+### 2. Execute the Git Workflow
 
-Once code changes are verified and ready, execute the remaining operations as a single chained bash command using `&&`. Do not ask the user to validate routine commands.
+Once code changes are verified and ready, run branch selection, staging, and commit. Follow the target repository's Git push policy; do not embed that policy in this reusable skill.
 
 1. Create and checkout the branch
 2. Stage all modified files related to the requested work
 3. Create a conventional commit, with an optional ticket reference
-4. Push the branch with upstream configuration
+4. Prepare the MR description; push after checking the base branch
 
 **Command pattern without a ticket** (substitute `feature-name` and file paths):
 
 ```bash
 git checkout -b feature-name && \
 git add path/to/file1 path/to/file2 && \
-git commit -m "<type>(scope): <description>" && \
-git push -u origin feature-name
+git commit -m "<type>(scope): <description>"
 ```
 
 **Rules**:
@@ -113,21 +110,22 @@ git push -u origin feature-name
 ```bash
 git checkout -b proj-123 && \
 git add path/to/file1 path/to/file2 && \
-git commit -m "<type>(scope): #PROJ-123 <description>" && \
-git push -u origin proj-123
+git commit -m "<type>(scope): #PROJ-123 <description>"
 ```
 
 ### 3-6. Execute the Workflow
 
-Execute the workflow in the terminal without breaking it into separate routine approvals.
+Prepare the MR description before publishing. Explicitly invoke the installed `visual-pr` skill for its description template and visual-outline conventions. Use one Why sentence, 1-3 Special things to note bullets (or `- None.`), a compact **Change outline**, and a ticket link when available. `visual-pr` supplies the description only; this workflow owns commit, push, and MR creation. If `visual-pr` is unavailable, follow the same description contract directly and report the missing optional dependency.
 
-### 7. Post-Push Rebase
+Run the Git workflow in the terminal without separate routine approvals. Do not let `visual-pr` run its GitHub `gh` commit, push, create, or edit steps.
 
-After successful push, check if the branch has new commits on the detected base branch since creation. If it is not rebased, ask whether to invoke the `rebase` skill before creating the MR. If conflicts occur, stop and report them.
+### 7. Check the Base Branch
+
+Before push, check if the detected base branch has new commits since branch creation. If it has, invoke the `rebase` skill, then repeat relevant checks. If conflicts occur, stop and report them. Push the branch with upstream tracking after the check passes.
 
 ### 8. Create Merge Request
 
-After rebase decision (or skip), create the MR:
+After the Git workflow, create the MR directly. Save the multiline description in a temporary file, load it with `mr_description="$(cat "$mr_description_file")"`, then run `glab mr create --title "$mr_title" --description "$mr_description" --target-branch "$target_branch" --yes` or an equivalent GitLab API call. Verify the created MR and print its URL in the terminal and final response. Invoking this skill means creating the MR, rather than opening a browser form.
 
 If the command fails at any point:
 
@@ -181,7 +179,7 @@ This skill does not run tests or verification. Code changes should be verified b
 - [ ] Conventional commit created with a ticket reference when one exists
 - [ ] Branch pushed with upstream configured
 - [ ] Rebase handled when the branch is behind its base
-- [ ] `glab mr create --fill --web` launched or exact blocker reported
+- [ ] GitLab MR created and its URL printed, or exact blocker reported
 
 ## Example Prompts
 
@@ -194,13 +192,13 @@ This skill does not run tests or verification. Code changes should be verified b
 New integration with rebase:
 
 1. Create and commit changes
-2. Push branch
-3. **Offer rebase** — user can sync with latest `origin/develop` before MR
-4. Create MR
+2. Check the base branch and rebase when needed
+3. Prepare the visual MR description and push the branch
+4. Create the MR directly and print its URL
 
-This ensures new PRs/MRs are up-to-date and less likely to have merge conflicts.
+This keeps the MR current and gives the user a direct link to open.
 
 ## Related Skills
 
-- **`rebase`**: Fetch, rebase current branch onto origin/develop, handle conflicts. Offered as an optional step before MR creation.
+- **`rebase`**: Fetch, rebase the current branch onto its detected base, and handle conflicts when the branch is behind.
 - **`amend-and-force-push`**: For amending existing commits and force-pushing.

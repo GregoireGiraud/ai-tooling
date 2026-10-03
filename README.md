@@ -8,8 +8,8 @@ Reusable workflows live in skills and are written once.
 ```text
 ai-tooling/
 ├── AGENTS.md                         # Repository policy
-├── .github/plugin/marketplace.json   # Shared Copilot / Claude Code catalog
-├── .claude-plugin/marketplace.json   # Link to the shared catalog
+├── .github/plugin/marketplace.json   # Copilot catalog
+├── .claude-plugin/marketplace.json   # Claude Code catalog
 ├── .agents/plugins/marketplace.json  # Codex catalog
 └── plugins/<name>/
     ├── plugin.json                  # Canonical Agent Plugins 1.0 manifest
@@ -29,7 +29,7 @@ It discovers the same skills and its native hook in `hooks/hooks.json`.
 It ignores portable manifest extensions; its validator may warn about that field and the links.
 `make validate` checks the canonical manifest and resolved link targets.
 
-Catalogs list plugin names and locations; versions and metadata remain in plugin manifests.
+Catalogs list plugin names and locations. Local package versions remain in their manifests; [upstream plugin pins](docs/upstream-plugins.md) are defined in a small registry and adapted to each client catalog.
 The Codex catalog retains its own format for installation policies.
 The root aggregate bundle has been removed: install the plugins you need individually.
 
@@ -43,7 +43,7 @@ The root aggregate bundle has been removed: install the plugins you need individ
 | [review](plugins/review/README.md)                 | Review maintainability and structural simplicity |
 | [symfony](plugins/symfony/README.md)               | Integrate isolated external HTTP APIs in Symfony |
 
-Versions are listed in each plugin README.
+Upstream plugins are also available without copying their skills: [show-me and visual-pr](docs/upstream-plugins.md). Local package versions are listed in each plugin README.
 
 ## Installation
 
@@ -75,7 +75,7 @@ claude plugin install git-workflow@ai-tooling
 ```
 
 For the remote catalog: `make claude-gitlab-marketplace`.
-All five plugins expose their skills to Claude Code; the documentation persona remains specific
+All five local plugins expose their skills to Claude Code; the documentation persona remains specific
 to Copilot. The Git hook uses a shared script and client-specific configuration formats.
 
 ### Verified compatibility and Codex limitation
@@ -101,9 +101,8 @@ language defaults.
 
 ## Versions and checks
 
-For a published change, increment the plugin patch version once in its canonical manifest and
-README. The shared catalog revision lives only in `.github/plugin/marketplace.json`.
-Keep plugin names, order, and paths aligned across catalogs.
+For a published local-package change, increment its patch version once in the canonical manifest and
+README. Keep the Copilot and Claude catalog revisions equal. Keep plugin names and order aligned across all catalogs. Update remote pins through `scripts/upstream-plugins.json` and its client adapters.
 
 ```bash
 make format

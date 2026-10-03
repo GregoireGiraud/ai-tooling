@@ -1,0 +1,20 @@
+{
+  "plugins": {
+    "show-me": {
+      "version": "1.0.1",
+      "description": "Choose concise visual representations that clarify the current topic.",
+      "repo": "humanlayer/skills",
+      "url": "https://github.com/humanlayer/skills.git",
+      "path": "plugins/show-me",
+      "sha": "ca7c8088db69e315a8b2deea43820270457f8f3c"
+    },
+    "visual-pr": {
+      "version": "1.0.0",
+      "description": "Write concise, visual pull request descriptions for reviewers.",
+      "repo": "humanlayer/skills",
+      "url": "https://github.com/humanlayer/skills.git",
+      "path": "plugins/visual-pr",
+      "sha": "ca7c8088db69e315a8b2deea43820270457f8f3c"
+    }
+  }
+}

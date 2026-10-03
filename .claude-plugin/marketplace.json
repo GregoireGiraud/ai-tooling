@@ -1,1 +1,50 @@
-../.github/plugin/marketplace.json
+{
+  "name": "ai-tooling",
+  "owner": {
+    "name": "Gregoire Giraud"
+  },
+  "metadata": {
+    "description": "A public marketplace of portable plugins for Codex, GitHub Copilot, and Claude Code.",
+    "version": "0.5.1"
+  },
+  "plugins": [
+    {
+      "name": "customizations",
+      "source": "./plugins/customizations"
+    },
+    {
+      "name": "documentation",
+      "source": "./plugins/documentation"
+    },
+    {
+      "name": "git-workflow",
+      "source": "./plugins/git-workflow"
+    },
+    {
+      "name": "review",
+      "source": "./plugins/review"
+    },
+    {
+      "name": "symfony",
+      "source": "./plugins/symfony"
+    },
+    {
+      "name": "show-me",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/humanlayer/skills.git",
+        "path": "plugins/show-me",
+        "sha": "ca7c8088db69e315a8b2deea43820270457f8f3c"
+      }
+    },
+    {
+      "name": "visual-pr",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/humanlayer/skills.git",
+        "path": "plugins/visual-pr",
+        "sha": "ca7c8088db69e315a8b2deea43820270457f8f3c"
+      }
+    }
+  ]
+}

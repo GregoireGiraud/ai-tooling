@@ -19,6 +19,7 @@ COPILOT_MARKETPLACE = ROOT / ".github" / "plugin" / "marketplace.json"
 CODEX_MARKETPLACE = ROOT / ".agents" / "plugins" / "marketplace.json"
 PLUGIN_SCHEMA = ROOT / "scripts" / "schemas" / "plugin.schema.json"
 CLAUDE_MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
+UPSTREAM_PLUGINS = ROOT / "scripts" / "upstream-plugins.json"
 VERSION_RE = re.compile(r"\*\*Version:\s*([^*]+)\*\*")
 SKILL_NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 FRONTMATTER_FIELD_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_-]*):(?:\s*(.*))?$")
@@ -162,40 +163,61 @@ def main() -> int:
     try:
         copilot_marketplace = load_json(COPILOT_MARKETPLACE)
         codex_marketplace = load_json(CODEX_MARKETPLACE)
+        claude_marketplace = load_json(CLAUDE_MARKETPLACE)
+        upstream = load_json(UPSTREAM_PLUGINS).get("plugins", {})
+        if not isinstance(upstream, dict):
+            raise ValueError("upstream plugin registry must contain a plugins object")
         if not isinstance(copilot_marketplace.get("metadata", {}).get("version"), str):
             raise ValueError("marketplace revision is missing from Copilot metadata")
-        if not CLAUDE_MARKETPLACE.is_symlink() or CLAUDE_MARKETPLACE.resolve() != COPILOT_MARKETPLACE.resolve():
-            raise ValueError("Claude marketplace must link to the shared Copilot catalog")
-        if codex_marketplace.get("name") != copilot_marketplace.get("name"):
+        if len({catalog.get("name") for catalog in (copilot_marketplace, codex_marketplace, claude_marketplace)}) != 1:
             raise ValueError("marketplace names differ")
+        if claude_marketplace.get("metadata") != copilot_marketplace.get("metadata"):
+            raise ValueError("Claude and Copilot marketplace revisions differ")
         validator = Draft202012Validator(load_json(PLUGIN_SCHEMA))
         copilot_list = copilot_marketplace.get("plugins")
         codex_list = codex_marketplace.get("plugins")
-        if not isinstance(copilot_list, list) or not isinstance(codex_list, list):
-            raise ValueError("both marketplaces must contain a plugins array")
+        claude_list = claude_marketplace.get("plugins")
+        if not all(isinstance(entries, list) for entries in (copilot_list, codex_list, claude_list)):
+            raise ValueError("all marketplaces must contain a plugins array")
 
         copilot_names = [entry.get("name") for entry in copilot_list if isinstance(entry, dict)]
         codex_names = [entry.get("name") for entry in codex_list if isinstance(entry, dict)]
-        if copilot_names != codex_names:
-            raise ValueError(f"marketplace plugin order differs: Copilot={copilot_names}, Codex={codex_names}")
+        claude_names = [entry.get("name") for entry in claude_list if isinstance(entry, dict)]
+        if copilot_names != codex_names or copilot_names != claude_names:
+            raise ValueError("marketplace plugin order differs")
         if any(not isinstance(name, str) for name in copilot_names) or len(set(copilot_names)) != len(copilot_names):
             raise ValueError("marketplace plugin names must be unique strings")
-        if len(copilot_names) != len(copilot_list) or len(codex_names) != len(codex_list):
+        if any(len(names) != len(entries) for names, entries in ((copilot_names, copilot_list), (codex_names, codex_list), (claude_names, claude_list))):
             raise ValueError("marketplace entries must be objects")
 
         manifest_dirs = sorted(path.name for path in PLUGINS_ROOT.iterdir() if path.is_dir() and (path / "plugin.json").is_file())
-        if manifest_dirs != sorted(copilot_names):
+        if manifest_dirs != sorted(set(copilot_names) - set(upstream)):
             raise ValueError(f"plugin directories differ from Copilot catalog: {manifest_dirs}")
 
-        for copilot_entry, codex_entry in zip(copilot_list, codex_list, strict=True):
+        for copilot_entry, codex_entry, claude_entry in zip(copilot_list, codex_list, claude_list, strict=True):
             name = copilot_entry["name"]
-            if set(copilot_entry) != {"name", "source"}:
-                raise ValueError(f"shared catalog must contain only name and source for {name}")
+            if name in upstream:
+                info = upstream[name]
+                if not isinstance(info, dict) or re.fullmatch(r"[0-9a-f]{40}", str(info.get("sha", ""))) is None:
+                    raise ValueError(f"upstream plugin {name} requires a pinned 40-character SHA")
+                expected = {
+                    "Copilot": (copilot_entry, {"source": "github", "repo": info["repo"], "path": info["path"], "sha": info["sha"]}),
+                    "Codex": (codex_entry, {"source": "git-subdir", "url": info["url"], "path": "./" + info["path"], "sha": info["sha"]}),
+                    "Claude": (claude_entry, {"source": "git-subdir", "url": info["url"], "path": info["path"], "sha": info["sha"]}),
+                }
+                for client, (entry, source) in expected.items():
+                    if entry.get("source") != source:
+                        raise ValueError(f"{client} upstream source differs for {name}")
+                continue
+            if set(copilot_entry) != {"name", "source"} or set(claude_entry) != {"name", "source"}:
+                raise ValueError(f"local catalogs must contain only name and source for {name}")
             expected_path = f"plugins/{name}"
             if source_path(copilot_entry, codex=False) != expected_path:
                 raise ValueError(f"Copilot source for {name} must be {expected_path}")
             if source_path(codex_entry, codex=True) != expected_path:
                 raise ValueError(f"Codex source for {name} must be {expected_path}")
+            if source_path(claude_entry, codex=False) != expected_path:
+                raise ValueError(f"Claude source for {name} must be {expected_path}")
 
             plugin_root = PLUGINS_ROOT / name
             manifest = load_json(manifest_path(plugin_root, "./plugin.json"))
@@ -215,7 +237,7 @@ def main() -> int:
             validate_skill_metadata(plugin_root)
             validate_client_adapters(plugin_root, manifest)
 
-        print(f"Validated {len(copilot_names)} Agent Plugins 1.0 packages for Copilot, Codex, and Claude Code.")
+        print(f"Validated {len(manifest_dirs)} local packages and {len(upstream)} pinned upstream plugins for Copilot, Codex, and Claude Code.")
     except (OSError, ValueError, ValidationError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1

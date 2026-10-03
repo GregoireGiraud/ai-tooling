@@ -63,6 +63,34 @@
         "authentication": "ON_INSTALL"
       },
       "category": "developer-tools"
+    },
+    {
+      "name": "show-me",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/humanlayer/skills.git",
+        "path": "./plugins/show-me",
+        "sha": "ca7c8088db69e315a8b2deea43820270457f8f3c"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "developer-tools"
+    },
+    {
+      "name": "visual-pr",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/humanlayer/skills.git",
+        "path": "./plugins/visual-pr",
+        "sha": "ca7c8088db69e315a8b2deea43820270457f8f3c"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "developer-tools"
     }
   ]
 }

@@ -6,8 +6,8 @@ GitHub Copilot, and Claude Code.
 ## Repository role
 
 - `plugins/<name>/` contains installable plugin packages.
-- `.github/plugin/marketplace.json` is the shared Copilot / Claude Code catalog.
-- `.claude-plugin/marketplace.json` links to that shared catalog.
+- `.github/plugin/marketplace.json` is the Copilot catalog.
+- `.claude-plugin/marketplace.json` adapts the catalog to Claude Code.
 - `.agents/plugins/marketplace.json` adapts the catalog to the Codex format.
 - Workflows may be personal and opinionated when useful across projects; document those preferences.
 
@@ -24,12 +24,12 @@ GitHub Copilot, and Claude Code.
 
 ## Editing guidance
 
-- Keep catalogs aligned by plugin name, order, and canonical source path.
+- Keep catalogs aligned by plugin name and order. Local source paths and pinned upstream sources must match their client formats.
 - Catalogs identify locations; portable metadata belongs in plugin manifests.
 - Increment the plugin patch version for each published behavior or packaging change.
 - Choose that version once per change and keep it throughout review iterations before publication.
 - Align the plugin README version, then run `make format` and `make lint` before publishing.
-- Keep the catalog revision in `.github/plugin/marketplace.json`; Claude Code reuses that file.
+- Keep the catalog revision equal in the Copilot and Claude Code catalogs. Keep upstream pins in `scripts/upstream-plugins.json` and all three client catalogs.
 - Prefer plugins with one coherent capability and make personal preferences explicit in their contract.
 - Remove accidental project-specific assumptions unless the plugin explicitly targets that environment.
 

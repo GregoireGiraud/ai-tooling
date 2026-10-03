@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "A public marketplace of portable plugins for Codex, GitHub Copilot, and Claude Code.",
-    "version": "0.5.0"
+    "version": "0.5.1"
   },
   "plugins": [
     {
@@ -27,6 +27,24 @@
     {
       "name": "symfony",
       "source": "./plugins/symfony"
+    },
+    {
+      "name": "show-me",
+      "source": {
+        "source": "github",
+        "repo": "humanlayer/skills",
+        "path": "plugins/show-me",
+        "sha": "ca7c8088db69e315a8b2deea43820270457f8f3c"
+      }
+    },
+    {
+      "name": "visual-pr",
+      "source": {
+        "source": "github",
+        "repo": "humanlayer/skills",
+        "path": "plugins/visual-pr",
+        "sha": "ca7c8088db69e315a8b2deea43820270457f8f3c"
+      }
     }
   ]
 }

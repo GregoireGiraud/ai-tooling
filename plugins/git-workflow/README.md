@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.8.1** | [ai-tooling marketplace](../..)
+**Version: 0.9.0** | [ai-tooling marketplace](../..)
 
 Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and Claude Code.
 
@@ -10,7 +10,7 @@ Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and C
 | -------------------------------------------------------------------------- | ----- | ------------------------------------------------- |
 | [create-ticket](skills/create-ticket/SKILL.md)                             | Skill | Clarify and create a ticket                       |
 | [amend-and-force-push](skills/amend-and-force-push/SKILL.md)               | Skill | Update a published commit                         |
-| [branch-commit-and-create-pr](skills/branch-commit-and-create-pr/SKILL.md) | Skill | Create a branch, commit, and MR                   |
+| [branch-commit-and-create-pr](skills/branch-commit-and-create-pr/SKILL.md) | Skill | Create a branch, commit, and visual MR            |
 | [git-commit](skills/git-commit/SKILL.md)                                   | Skill | Create a conventional commit                      |
 | [rebase](skills/rebase/SKILL.md)                                           | Skill | Synchronize a branch with its base                |
 | [merge-ready-prs](skills/merge-ready-prs/SKILL.md)                         | Skill | Merge MRs that are actually ready                 |
@@ -34,7 +34,20 @@ context is not injected. Keeping a legacy manifest alongside the portable one do
 loading. The declaration is retained for future support, with no confirmed date.
 See [verified compatibility](../../README.md#verified-compatibility-and-codex-limitation).
 
+The branch and MR workflow uses the optional upstream [visual-pr plugin](../../docs/upstream-plugins.md) to compose a concise review description. It creates the GitLab MR directly and prints its URL. `show-me` is available separately for visual explanations.
+
 ## History
+
+### v0.9.0
+
+- Create the MR directly and return its URL instead of opening a browser creation flow.
+- Use `visual-pr` for the MR description, including its built-in visual-outline guidance; keep `show-me` independently available for explanations.
+- Keep one owner for branch, commit, push, and GitLab MR creation.
+
+```diff
+- branch → commit → push → browser MR form
++ branch → commit → visual-pr description → push → created GitLab MR URL
+```
 
 ### v0.8.1
 

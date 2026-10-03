@@ -40,8 +40,9 @@ class MarketplaceContractTest(unittest.TestCase):
             "name": "example",
             "plugins": [{"name": "example", "source": {"source": "local", "path": "./plugins/example"}}],
         })
-        self.claude_catalog.parent.mkdir()
-        self.claude_catalog.symlink_to("../.github/plugin/marketplace.json")
+        self.write_json(self.claude_catalog, json.loads(self.shared_catalog.read_text()))
+        self.upstream_registry = self.root / "scripts/upstream-plugins.json"
+        self.write_json(self.upstream_registry, {"plugins": {}})
         (self.plugin / ".claude-plugin").mkdir()
         (self.plugin / ".claude-plugin/plugin.json").symlink_to("../plugin.json")
         (self.plugin / "README.md").write_text("**Version: 1.0.0**\n")
@@ -51,6 +52,7 @@ class MarketplaceContractTest(unittest.TestCase):
             ROOT=self.root, PLUGINS_ROOT=self.root / "plugins",
             COPILOT_MARKETPLACE=self.shared_catalog, CODEX_MARKETPLACE=self.codex_catalog,
             CLAUDE_MARKETPLACE=self.claude_catalog,
+            UPSTREAM_PLUGINS=self.upstream_registry,
         )
         self.patcher.start()
         self.addCleanup(self.patcher.stop)
@@ -85,7 +87,7 @@ class MarketplaceContractTest(unittest.TestCase):
         self.assertIn("redundant Codex", self.validate()[1])
 
     def test_duplicate_catalog_entries_are_rejected(self):
-        for path in (self.shared_catalog, self.codex_catalog):
+        for path in (self.shared_catalog, self.codex_catalog, self.claude_catalog):
             catalog = json.loads(path.read_text())
             catalog["plugins"] *= 2
             self.write_json(path, catalog)
@@ -108,6 +110,24 @@ class MarketplaceContractTest(unittest.TestCase):
         adapter.unlink()
         self.write_json(adapter, json.loads(self.manifest.read_text()))
         self.assertIn("Claude manifest must link", self.validate()[1])
+
+    def test_remote_plugin_requires_matching_pins_in_all_catalogs(self):
+        info = {"repo": "example/skills", "url": "https://github.com/example/skills.git", "path": "plugins/visual", "sha": "a" * 40}
+        self.write_json(self.upstream_registry, {"plugins": {"visual": info}})
+        sources = (
+            (self.shared_catalog, {"source": "github", "repo": info["repo"], "path": info["path"], "sha": info["sha"]}),
+            (self.codex_catalog, {"source": "git-subdir", "url": info["url"], "path": "./" + info["path"], "sha": info["sha"]}),
+            (self.claude_catalog, {"source": "git-subdir", "url": info["url"], "path": info["path"], "sha": info["sha"]}),
+        )
+        for path, source in sources:
+            catalog = json.loads(path.read_text())
+            catalog["plugins"].append({"name": "visual", "source": source})
+            self.write_json(path, catalog)
+        self.assertEqual((0, ""), self.validate())
+        catalog = json.loads(self.codex_catalog.read_text())
+        catalog["plugins"][1]["source"]["sha"] = "b" * 40
+        self.write_json(self.codex_catalog, catalog)
+        self.assertIn("Codex upstream source differs", self.validate()[1])
 
 
 if __name__ == "__main__":
