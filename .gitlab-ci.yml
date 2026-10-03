@@ -34,49 +34,14 @@ markdown:
   script:
     - npm run markdown:lint
 
-schemas:
+validate:
   extends: .python-check
   script:
-    - make validate-schemas
+    - make validate
 
-skills:
+tests:
   extends: .python-check
-  script:
-    - make validate-skills
-
-references:
-  extends: .python-check
-  script:
-    - make validate-references
-
-packaging:
-  extends: .python-check
-  script:
-    - make validate-packaging
-
-catalogs:
-  extends: .python-check
-  script:
-    - make validate-catalogs
-
-hooks:
-  extends: .python-check
-  script:
-    - make validate-hooks
-
-agents:
-  extends: .python-check
-  script:
-    - make validate-agents
-
-validator-tests:
-  extends: .python-check
-  script:
-    - make test-validator
-
-hook-tests:
-  stage: qa
   before_script:
-    - apk add --no-cache bash coreutils git make python3
+    - apk add --no-cache bash coreutils git make python3 py3-jsonschema py3-yaml
   script:
-    - make test-hooks
+    - make test

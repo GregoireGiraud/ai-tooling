@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import argparse
 import json
 import re
 import shlex
@@ -421,19 +420,17 @@ CHECKS = {
 }
 
 
-def main(check: str = "all") -> int:
-    try:
-        selected = CHECKS if check == "all" else {check: CHECKS[check]}
-        for name, validate in selected.items():
+def main() -> int:
+    failed = False
+    for name, validate in CHECKS.items():
+        try:
             validate()
             print(f"Passed {name} checks.")
-    except (OSError, ValueError, ValidationError) as error:
-        print(f"ERROR: {error}", file=sys.stderr)
-        return 1
-    return 0
+        except (OSError, ValueError, ValidationError) as error:
+            print(f"ERROR ({name}): {error}", file=sys.stderr)
+            failed = True
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", choices=["all", *CHECKS], default="all")
-    raise SystemExit(main(parser.parse_args().check))
+    raise SystemExit(main())

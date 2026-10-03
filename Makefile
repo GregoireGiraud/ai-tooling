@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: claude-local-marketplace claude-gitlab-marketplace copilot-local-marketplace copilot-gitlab-marketplace codex-local-marketplace codex-gitlab-marketplace format format-check help install-hooks lint markdown-lint test test-hooks test-validator validate validate-agents validate-catalogs validate-hooks validate-packaging validate-references validate-schemas validate-skills
+.PHONY: claude-local-marketplace claude-gitlab-marketplace copilot-local-marketplace copilot-gitlab-marketplace codex-local-marketplace codex-gitlab-marketplace format format-check help install-hooks lint markdown-lint test validate
 
 MARKETPLACE_NAME := ai-tooling
 GITLAB_MARKETPLACE_URL := https://gitlab.com/GregoireGiraud/ai-tooling.git
@@ -50,36 +50,11 @@ format-check: node_modules/.package-lock.json ## Check formatting without modify
 markdown-lint: node_modules/.package-lock.json ## Lint Markdown files
 	$(NPM) run markdown:lint
 
-validate-schemas: ## Validate official plugin and MCP schemas
-	python3 scripts/validate-marketplaces.py --check schemas
+validate: ## Validate plugins, skills, components, and catalog invariants
+	python3 scripts/validate-marketplaces.py
 
-validate-skills: ## Validate skill YAML and metadata
-	python3 scripts/validate-marketplaces.py --check skills
-
-validate-references: ## Validate local skill references
-	python3 scripts/validate-marketplaces.py --check references
-
-validate-packaging: ## Validate distributed paths, symlinks, and adapters
-	python3 scripts/validate-marketplaces.py --check packaging
-
-validate-catalogs: ## Validate AI Tooling catalog and version invariants
-	python3 scripts/validate-marketplaces.py --check catalogs
-
-validate-hooks: ## Validate client hook configurations
-	python3 scripts/validate-marketplaces.py --check hooks
-
-validate-agents: ## Validate Copilot agent metadata
-	python3 scripts/validate-marketplaces.py --check agents
-
-validate: validate-schemas validate-skills validate-references validate-packaging validate-catalogs validate-hooks validate-agents ## Run all static validation checks
-
-test-validator: ## Verify validator regression fixtures
-	python3 -m unittest discover -s tests -p 'test_marketplaces.py'
-
-test-hooks: ## Verify hook behavior without GitLab access
-	python3 -m unittest discover -s tests -p 'test_git_repo_status_hook.py'
-
-test: test-validator test-hooks ## Run all deterministic tests
+test: ## Verify validator and hook regression fixtures
+	python3 -m unittest discover -s tests
 
 lint: format-check markdown-lint validate test ## Run all deterministic quality gates
 
