@@ -129,6 +129,82 @@ class MarketplaceContractTest(unittest.TestCase):
         self.write_json(self.codex_catalog, catalog)
         self.assertIn("Codex upstream source differs", self.validate()[1])
 
+    def test_malformed_and_duplicate_yaml_are_rejected(self):
+        skill = self.plugin / "skills/example/SKILL.md"
+        for content, expected in (
+            ("---\nname: example\ndescription: [broken\n---\n", "invalid YAML"),
+            ("---\nname: example\ndescription: First.\ndescription: Second.\n---\n", "duplicate YAML key"),
+        ):
+            with self.subTest(expected=expected):
+                skill.write_text(content)
+                self.assertIn(expected, self.validate()[1])
+
+    def test_folded_yaml_and_client_extensions_are_typed(self):
+        skill = self.plugin / "skills/example/SKILL.md"
+        skill.write_text("---\nname: example\ndescription: >\n  A folded\n  description.\nuser-invocable: true\nmetadata:\n  owner: example\n---\n")
+        self.assertEqual((0, ""), self.validate())
+        skill.write_text(skill.read_text().replace("user-invocable: true", "user-invocable: banana"))
+        self.assertIn("user-invocable must be a boolean", self.validate()[1])
+
+    def test_mcp_schema_and_relative_command_are_validated(self):
+        config = self.plugin / "mcp.json"
+        schema = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
+        self.write_json(config, {"$schema": schema, "mcpServers": {}})
+        self.assertEqual((0, ""), self.validate())
+        self.write_json(config, {"$schema": schema, "mcpServers": {"example": {"type": "stdio", "command": "./missing"}}})
+        self.assertIn("missing command for MCP server", self.validate()[1])
+        self.write_json(config, {"$schema": schema, "mcpServers": {"example": {"type": "stdio", "command": "echo", "cwd": "./../outside"}}})
+        self.assertIn("component path escapes plugin root", self.validate()[1])
+        self.write_json(config, {"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", "mcpServers": {}})
+        self.assertEqual(1, self.validate()[0])
+
+    def test_distributed_symlink_cannot_escape_package(self):
+        outside = self.root / "outside.txt"
+        outside.write_text("outside")
+        (self.plugin / "extra.txt").symlink_to(outside)
+        self.assertIn("symlink escapes plugin root", self.validate()[1])
+
+    def test_hook_command_and_timeout_are_validated(self):
+        hook = self.plugin / "com.openai/hooks.json"
+        script = self.plugin / "hooks/bash/status.sh"
+        script.parent.mkdir(parents=True)
+        script.write_text("#!/bin/sh\n")
+        self.update_manifest(extensions={"com.openai": {"hooks": "./com.openai/hooks.json"}})
+        payload = {"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": 'bash "${PLUGIN_ROOT}/hooks/bash/status.sh"', "timeout": 5}]}]}}
+        self.write_json(hook, payload)
+        self.assertEqual((0, ""), self.validate())
+        payload["hooks"]["SessionStart"][0]["hooks"][0]["timeout"] = -1
+        self.write_json(hook, payload)
+        self.assertIn("hook timeout", self.validate()[1])
+        payload["hooks"] = {"SessionStrat": payload["hooks"]["SessionStart"]}
+        self.write_json(hook, payload)
+        self.assertIn("unsupported Codex hook event", self.validate()[1])
+
+    def test_agent_frontmatter_is_parsed(self):
+        agent = self.plugin / "com.github.copilot/agents/example.agent.md"
+        agent.parent.mkdir(parents=True)
+        agent.write_text("---\nname: Example\ndescription: A test agent.\n---\n")
+        self.assertEqual((0, ""), self.validate())
+        agent.write_text("---\nname: Example\ndescription: [broken\n---\n")
+        self.assertIn("invalid YAML frontmatter", self.validate()[1])
+
+    def test_cross_plugin_skill_name_collision_is_rejected(self):
+        other = self.root / "plugins/other"
+        (other / "skills/example").mkdir(parents=True)
+        (other / "skills/example/SKILL.md").write_text("---\nname: example\ndescription: Another example.\n---\n")
+        self.write_json(other / "plugin.json", {"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", "name": "other", "version": "1.0.0"})
+        (other / ".claude-plugin").mkdir()
+        (other / ".claude-plugin/plugin.json").symlink_to("../plugin.json")
+        (other / "README.md").write_text("**Version: 1.0.0**\n")
+        for path in (self.shared_catalog, self.claude_catalog):
+            catalog = json.loads(path.read_text())
+            catalog["plugins"].append({"name": "other", "source": "./plugins/other"})
+            self.write_json(path, catalog)
+        catalog = json.loads(self.codex_catalog.read_text())
+        catalog["plugins"].append({"name": "other", "source": {"source": "local", "path": "./plugins/other"}})
+        self.write_json(self.codex_catalog, catalog)
+        self.assertIn("skill name 'example' also exists", self.validate()[1])
+
 
 if __name__ == "__main__":
     unittest.main()

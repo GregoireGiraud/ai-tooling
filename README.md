@@ -111,12 +111,14 @@ make install-hooks
 ```
 
 Node tooling uses Docker locally and the same locked dependencies in GitLab CI.
-The Python validator requires `jsonschema` (`python3-jsonschema` on Debian/Ubuntu,
-`py3-jsonschema` on Alpine). It uses a local copy of the official schema in
-`scripts/schemas/plugin.schema.json`, without downloading it during checks.
+The Python validator requires `jsonschema` and PyYAML (`python3-jsonschema` and
+`python3-yaml` on Debian/Ubuntu, `py3-jsonschema` and `py3-yaml` on Alpine). It uses
+local copies of the official `plugin.json` and `mcp.json` schemas in
+`scripts/schemas/`, without downloading them during checks.
 
-`make lint` checks Markdown formatting, portable manifests, skill references, client adapters,
-and catalogs. Repository instructions remain in `AGENTS.md`; `.github/copilot-instructions.md`
+`make lint` checks Markdown formatting, portable manifests and MCP configuration, parsed skill
+metadata, local references, distributed symlinks, hooks, the Copilot agent, and catalogs. Repository
+instructions remain in `AGENTS.md`; `.github/copilot-instructions.md`
 and `CLAUDE.md` point to it.
 
 ## Compatibility references
