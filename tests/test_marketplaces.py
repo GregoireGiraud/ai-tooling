@@ -64,9 +64,9 @@ class MarketplaceContractTest(unittest.TestCase):
     def update_manifest(self, **fields):
         self.write_json(self.manifest, {**json.loads(self.manifest.read_text()), **fields})
 
-    def validate(self):
+    def validate(self, check="all"):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
-            result = marketplaces.main()
+            result = marketplaces.main(check)
         return result, errors.getvalue()
 
     def test_portable_package_needs_no_legacy_discovery_fields(self):
@@ -204,6 +204,22 @@ class MarketplaceContractTest(unittest.TestCase):
         catalog["plugins"].append({"name": "other", "source": {"source": "local", "path": "./plugins/other"}})
         self.write_json(self.codex_catalog, catalog)
         self.assertIn("skill name 'example' also exists", self.validate()[1])
+
+    def test_schema_check_does_not_depend_on_catalogs(self):
+        self.shared_catalog.write_text("invalid json")
+        self.assertEqual((0, ""), self.validate("schemas"))
+        self.assertEqual(1, self.validate("catalogs")[0])
+
+    def test_skill_check_does_not_block_catalog_check(self):
+        (self.plugin / "skills/example/SKILL.md").write_text("---\nname: example\ndescription: [broken\n---\n")
+        self.assertEqual((0, ""), self.validate("catalogs"))
+        self.assertEqual(1, self.validate("skills")[0])
+
+    def test_local_reference_has_its_own_check(self):
+        skill = self.plugin / "skills/example/SKILL.md"
+        skill.write_text(skill.read_text() + "[missing](references/missing.md)\n")
+        self.assertEqual((0, ""), self.validate("skills"))
+        self.assertIn("missing referenced file", self.validate("references")[1])
 
 
 if __name__ == "__main__":

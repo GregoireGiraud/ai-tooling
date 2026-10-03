@@ -117,9 +117,24 @@ local copies of the official `plugin.json` and `mcp.json` schemas in
 `scripts/schemas/`, without downloading them during checks.
 The hook tests also require Bash, Git, and GNU `timeout` (`coreutils` on Alpine).
 
-`make lint` checks Markdown formatting, portable manifests and MCP configuration, parsed skill
-metadata, local references, distributed symlinks, hooks, the Copilot agent, and catalogs. Repository
-instructions remain in `AGENTS.md`; `.github/copilot-instructions.md`
+`make lint` runs the same checks as the eleven independent merge request jobs:
+
+| CI job            | Local command              | Responsibility                                   |
+| ----------------- | -------------------------- | ------------------------------------------------ |
+| `format`          | `make format-check`        | Markdown formatting                              |
+| `markdown`        | `make markdown-lint`       | Markdown lint rules                              |
+| `schemas`         | `make validate-schemas`    | Official plugin and MCP schemas                  |
+| `skills`          | `make validate-skills`     | Skill YAML, field types, and name collisions     |
+| `references`      | `make validate-references` | Local skill links                                |
+| `packaging`       | `make validate-packaging`  | Distributed paths, symlinks, and client adapters |
+| `catalogs`        | `make validate-catalogs`   | Catalog order, sources, pins, and versions       |
+| `hooks`           | `make validate-hooks`      | Client hook configurations                       |
+| `agents`          | `make validate-agents`     | Copilot agent metadata                           |
+| `validator-tests` | `make test-validator`      | Validator regression fixtures                    |
+| `hook-tests`      | `make test-hooks`          | Hook execution with simulated GitLab responses   |
+
+The jobs run independently, so one failure does not hide another check's result.
+Repository instructions remain in `AGENTS.md`; `.github/copilot-instructions.md`
 and `CLAUDE.md` point to it.
 
 ## Compatibility references

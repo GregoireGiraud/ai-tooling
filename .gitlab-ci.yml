@@ -8,15 +8,75 @@ workflow:
 stages:
   - qa
 
-lint:
+.node-check:
   stage: qa
   before_script:
-    - apk add --no-cache bash coreutils git make python3 py3-jsonschema py3-yaml
-  script:
-    - make lint
+    - npm ci
   cache:
     key:
       files:
         - package-lock.json
     paths:
       - node_modules/
+
+.python-check:
+  stage: qa
+  before_script:
+    - apk add --no-cache make python3 py3-jsonschema py3-yaml
+
+format:
+  extends: .node-check
+  script:
+    - npm run format:check
+
+markdown:
+  extends: .node-check
+  script:
+    - npm run markdown:lint
+
+schemas:
+  extends: .python-check
+  script:
+    - make validate-schemas
+
+skills:
+  extends: .python-check
+  script:
+    - make validate-skills
+
+references:
+  extends: .python-check
+  script:
+    - make validate-references
+
+packaging:
+  extends: .python-check
+  script:
+    - make validate-packaging
+
+catalogs:
+  extends: .python-check
+  script:
+    - make validate-catalogs
+
+hooks:
+  extends: .python-check
+  script:
+    - make validate-hooks
+
+agents:
+  extends: .python-check
+  script:
+    - make validate-agents
+
+validator-tests:
+  extends: .python-check
+  script:
+    - make test-validator
+
+hook-tests:
+  stage: qa
+  before_script:
+    - apk add --no-cache bash coreutils git make python3
+  script:
+    - make test-hooks

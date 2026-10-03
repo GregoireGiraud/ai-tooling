@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import shlex
@@ -157,7 +158,6 @@ def validate_skill_metadata(plugin_root: Path, names: dict[str, Path]) -> None:
             if not isinstance(values, dict) or any(not isinstance(key, str) or not isinstance(value, str) for key, value in values.items()):
                 raise ValueError(f"{skill_file}: metadata must map strings to strings")
 
-        validate_markdown_references(skill_root)
 
 
 def validate_package_symlinks(plugin_root: Path) -> None:
@@ -173,7 +173,7 @@ def validate_package_symlinks(plugin_root: Path) -> None:
 
 
 def validate_mcp(plugin_root: Path, validator: Draft202012Validator) -> None:
-    config = plugin_root / "mcp.json"
+    config = manifest_path(plugin_root, "./mcp.json")
     if not config.exists():
         return
     payload = load_json(config)
@@ -248,20 +248,23 @@ def validate_agents(plugin_root: Path) -> None:
     if not agents_root.exists():
         return
     for agent in agents_root.glob("*.agent.md"):
-        metadata = parse_frontmatter(agent)
+        metadata = parse_frontmatter(manifest_path(plugin_root, str(agent.relative_to(plugin_root))))
         require_string(metadata, "name", agent)
         require_string(metadata, "description", agent)
         if "argument-hint" in metadata:
             require_string(metadata, "argument-hint", agent)
 
 
-def validate_client_adapters(plugin_root: Path, manifest: dict[str, Any]) -> None:
+def validate_client_adapters(plugin_root: Path) -> None:
     claude_manifest = plugin_root / ".claude-plugin" / "plugin.json"
     if not claude_manifest.is_symlink() or claude_manifest.resolve() != (plugin_root / "plugin.json").resolve():
         raise ValueError(f"Claude manifest must link to the canonical manifest for {plugin_root.name}")
     if (plugin_root / ".codex-plugin").exists():
         raise ValueError(f"redundant Codex compatibility manifest for {plugin_root.name}")
 
+
+def validate_plugin_hooks(plugin_root: Path) -> None:
+    manifest = load_json(manifest_path(plugin_root, "./plugin.json"))
     openai = manifest.get("extensions", {}).get("com.openai", {})
     hook_paths = [
         ("Copilot", "./com.github.copilot/hooks/hooks.json"),
@@ -279,98 +282,151 @@ def validate_client_adapters(plugin_root: Path, manifest: dict[str, Any]) -> Non
                 raise ValueError(f"missing Codex hooks for {plugin_root.name}")
             continue
         validate_hooks(plugin_root, path, client)
-    validate_agents(plugin_root)
 
 
-def main() -> int:
+def validate_catalogs() -> None:
+    copilot_marketplace = load_json(COPILOT_MARKETPLACE)
+    codex_marketplace = load_json(CODEX_MARKETPLACE)
+    claude_marketplace = load_json(CLAUDE_MARKETPLACE)
+    upstream = load_json(UPSTREAM_PLUGINS).get("plugins", {})
+    if not isinstance(upstream, dict):
+        raise ValueError("upstream plugin registry must contain a plugins object")
+    if not isinstance(copilot_marketplace.get("metadata", {}).get("version"), str):
+        raise ValueError("marketplace revision is missing from Copilot metadata")
+    if len({catalog.get("name") for catalog in (copilot_marketplace, codex_marketplace, claude_marketplace)}) != 1:
+        raise ValueError("marketplace names differ")
+    if claude_marketplace.get("metadata") != copilot_marketplace.get("metadata"):
+        raise ValueError("Claude and Copilot marketplace revisions differ")
+    copilot_list = copilot_marketplace.get("plugins")
+    codex_list = codex_marketplace.get("plugins")
+    claude_list = claude_marketplace.get("plugins")
+    if not all(isinstance(entries, list) for entries in (copilot_list, codex_list, claude_list)):
+        raise ValueError("all marketplaces must contain a plugins array")
+
+    copilot_names = [entry.get("name") for entry in copilot_list if isinstance(entry, dict)]
+    codex_names = [entry.get("name") for entry in codex_list if isinstance(entry, dict)]
+    claude_names = [entry.get("name") for entry in claude_list if isinstance(entry, dict)]
+    if copilot_names != codex_names or copilot_names != claude_names:
+        raise ValueError("marketplace plugin order differs")
+    if any(not isinstance(name, str) for name in copilot_names) or len(set(copilot_names)) != len(copilot_names):
+        raise ValueError("marketplace plugin names must be unique strings")
+    if any(len(names) != len(entries) for names, entries in ((copilot_names, copilot_list), (codex_names, codex_list), (claude_names, claude_list))):
+        raise ValueError("marketplace entries must be objects")
+
+    manifest_dirs = sorted(path.name for path in PLUGINS_ROOT.iterdir() if path.is_dir() and (path / "plugin.json").is_file())
+    if manifest_dirs != sorted(set(copilot_names) - set(upstream)):
+        raise ValueError(f"plugin directories differ from Copilot catalog: {manifest_dirs}")
+
+    for copilot_entry, codex_entry, claude_entry in zip(copilot_list, codex_list, claude_list, strict=True):
+        name = copilot_entry["name"]
+        if name in upstream:
+            info = upstream[name]
+            if not isinstance(info, dict) or re.fullmatch(r"[0-9a-f]{40}", str(info.get("sha", ""))) is None:
+                raise ValueError(f"upstream plugin {name} requires a pinned 40-character SHA")
+            expected = {
+                "Copilot": (copilot_entry, {"source": "github", "repo": info["repo"], "path": info["path"], "sha": info["sha"]}),
+                "Codex": (codex_entry, {"source": "git-subdir", "url": info["url"], "path": "./" + info["path"], "sha": info["sha"]}),
+                "Claude": (claude_entry, {"source": "git-subdir", "url": info["url"], "path": info["path"], "sha": info["sha"]}),
+            }
+            for client, (entry, source) in expected.items():
+                if entry.get("source") != source:
+                    raise ValueError(f"{client} upstream source differs for {name}")
+            continue
+        if set(copilot_entry) != {"name", "source"} or set(claude_entry) != {"name", "source"}:
+            raise ValueError(f"local catalogs must contain only name and source for {name}")
+        expected_path = f"plugins/{name}"
+        if source_path(copilot_entry, codex=False) != expected_path:
+            raise ValueError(f"Copilot source for {name} must be {expected_path}")
+        if source_path(codex_entry, codex=True) != expected_path:
+            raise ValueError(f"Codex source for {name} must be {expected_path}")
+        if source_path(claude_entry, codex=False) != expected_path:
+            raise ValueError(f"Claude source for {name} must be {expected_path}")
+
+        plugin_root = PLUGINS_ROOT / name
+        if not plugin_root.resolve().is_relative_to(PLUGINS_ROOT.resolve()):
+            raise ValueError(f"plugin directory escapes plugins root: {plugin_root}")
+        manifest = load_json(manifest_path(plugin_root, "./plugin.json"))
+        if manifest.get("name") != name:
+            raise ValueError(f"manifest names do not match marketplace entry for {name}")
+
+        version = manifest.get("version")
+        if not isinstance(version, str) or re.fullmatch(r"\d+\.\d+\.\d+", version) is None:
+            raise ValueError(f"missing version in {name} manifest")
+
+        readme = manifest_path(plugin_root, "./README.md").read_text(encoding="utf-8")
+        match = VERSION_RE.search(readme)
+        if match is None or match.group(1).strip() != version:
+            raise ValueError(f"README version differs for {name}")
+
+    print(f"Validated {len(manifest_dirs)} local packages and {len(upstream)} pinned upstream plugins for Copilot, Codex, and Claude Code.")
+
+
+def local_plugin_roots() -> list[Path]:
+    roots = sorted(path for path in PLUGINS_ROOT.iterdir() if path.is_dir() and (path / "plugin.json").is_file())
+    for root in roots:
+        if not root.resolve().is_relative_to(PLUGINS_ROOT.resolve()):
+            raise ValueError(f"plugin directory escapes plugins root: {root}")
+    return roots
+
+
+def validate_schemas() -> None:
+    plugin_schema = load_json(PLUGIN_SCHEMA)
+    mcp_schema = load_json(MCP_SCHEMA)
+    Draft202012Validator.check_schema(plugin_schema)
+    Draft202012Validator.check_schema(mcp_schema)
+    plugin_validator = Draft202012Validator(plugin_schema)
+    mcp_validator = Draft202012Validator(mcp_schema)
+    for root in local_plugin_roots():
+        plugin_validator.validate(load_json(manifest_path(root, "./plugin.json")))
+        validate_mcp(root, mcp_validator)
+
+
+def validate_skills() -> None:
+    names: dict[str, Path] = {}
+    for root in local_plugin_roots():
+        validate_skill_metadata(root, names)
+
+
+def validate_references() -> None:
+    for root in local_plugin_roots():
+        skills_root = manifest_path(root, "./skills")
+        for skill in sorted(path for path in skills_root.iterdir() if path.is_dir()):
+            validate_markdown_references(skill)
+
+
+def validate_packaging() -> None:
+    for root in local_plugin_roots():
+        validate_package_symlinks(root)
+        validate_client_adapters(root)
+
+
+def validate_hooks_all() -> None:
+    for root in local_plugin_roots():
+        validate_plugin_hooks(root)
+
+
+def validate_agents_all() -> None:
+    for root in local_plugin_roots():
+        validate_agents(root)
+
+
+CHECKS = {
+    "packaging": validate_packaging,
+    "schemas": validate_schemas,
+    "skills": validate_skills,
+    "references": validate_references,
+    "catalogs": validate_catalogs,
+    "hooks": validate_hooks_all,
+    "agents": validate_agents_all,
+}
+
+
+def main(check: str = "all") -> int:
     try:
-        copilot_marketplace = load_json(COPILOT_MARKETPLACE)
-        codex_marketplace = load_json(CODEX_MARKETPLACE)
-        claude_marketplace = load_json(CLAUDE_MARKETPLACE)
-        upstream = load_json(UPSTREAM_PLUGINS).get("plugins", {})
-        if not isinstance(upstream, dict):
-            raise ValueError("upstream plugin registry must contain a plugins object")
-        if not isinstance(copilot_marketplace.get("metadata", {}).get("version"), str):
-            raise ValueError("marketplace revision is missing from Copilot metadata")
-        if len({catalog.get("name") for catalog in (copilot_marketplace, codex_marketplace, claude_marketplace)}) != 1:
-            raise ValueError("marketplace names differ")
-        if claude_marketplace.get("metadata") != copilot_marketplace.get("metadata"):
-            raise ValueError("Claude and Copilot marketplace revisions differ")
-        plugin_schema = load_json(PLUGIN_SCHEMA)
-        mcp_schema = load_json(MCP_SCHEMA)
-        Draft202012Validator.check_schema(plugin_schema)
-        Draft202012Validator.check_schema(mcp_schema)
-        validator = Draft202012Validator(plugin_schema)
-        mcp_validator = Draft202012Validator(mcp_schema)
-        skill_names: dict[str, Path] = {}
-        copilot_list = copilot_marketplace.get("plugins")
-        codex_list = codex_marketplace.get("plugins")
-        claude_list = claude_marketplace.get("plugins")
-        if not all(isinstance(entries, list) for entries in (copilot_list, codex_list, claude_list)):
-            raise ValueError("all marketplaces must contain a plugins array")
-
-        copilot_names = [entry.get("name") for entry in copilot_list if isinstance(entry, dict)]
-        codex_names = [entry.get("name") for entry in codex_list if isinstance(entry, dict)]
-        claude_names = [entry.get("name") for entry in claude_list if isinstance(entry, dict)]
-        if copilot_names != codex_names or copilot_names != claude_names:
-            raise ValueError("marketplace plugin order differs")
-        if any(not isinstance(name, str) for name in copilot_names) or len(set(copilot_names)) != len(copilot_names):
-            raise ValueError("marketplace plugin names must be unique strings")
-        if any(len(names) != len(entries) for names, entries in ((copilot_names, copilot_list), (codex_names, codex_list), (claude_names, claude_list))):
-            raise ValueError("marketplace entries must be objects")
-
-        manifest_dirs = sorted(path.name for path in PLUGINS_ROOT.iterdir() if path.is_dir() and (path / "plugin.json").is_file())
-        if manifest_dirs != sorted(set(copilot_names) - set(upstream)):
-            raise ValueError(f"plugin directories differ from Copilot catalog: {manifest_dirs}")
-
-        for copilot_entry, codex_entry, claude_entry in zip(copilot_list, codex_list, claude_list, strict=True):
-            name = copilot_entry["name"]
-            if name in upstream:
-                info = upstream[name]
-                if not isinstance(info, dict) or re.fullmatch(r"[0-9a-f]{40}", str(info.get("sha", ""))) is None:
-                    raise ValueError(f"upstream plugin {name} requires a pinned 40-character SHA")
-                expected = {
-                    "Copilot": (copilot_entry, {"source": "github", "repo": info["repo"], "path": info["path"], "sha": info["sha"]}),
-                    "Codex": (codex_entry, {"source": "git-subdir", "url": info["url"], "path": "./" + info["path"], "sha": info["sha"]}),
-                    "Claude": (claude_entry, {"source": "git-subdir", "url": info["url"], "path": info["path"], "sha": info["sha"]}),
-                }
-                for client, (entry, source) in expected.items():
-                    if entry.get("source") != source:
-                        raise ValueError(f"{client} upstream source differs for {name}")
-                continue
-            if set(copilot_entry) != {"name", "source"} or set(claude_entry) != {"name", "source"}:
-                raise ValueError(f"local catalogs must contain only name and source for {name}")
-            expected_path = f"plugins/{name}"
-            if source_path(copilot_entry, codex=False) != expected_path:
-                raise ValueError(f"Copilot source for {name} must be {expected_path}")
-            if source_path(codex_entry, codex=True) != expected_path:
-                raise ValueError(f"Codex source for {name} must be {expected_path}")
-            if source_path(claude_entry, codex=False) != expected_path:
-                raise ValueError(f"Claude source for {name} must be {expected_path}")
-
-            plugin_root = PLUGINS_ROOT / name
-            if not plugin_root.resolve().is_relative_to(PLUGINS_ROOT.resolve()):
-                raise ValueError(f"plugin directory escapes plugins root: {plugin_root}")
-            validate_package_symlinks(plugin_root)
-            manifest = load_json(manifest_path(plugin_root, "./plugin.json"))
-            validator.validate(manifest)
-            if manifest.get("name") != name:
-                raise ValueError(f"manifest names do not match marketplace entry for {name}")
-
-            version = manifest.get("version")
-            if not isinstance(version, str) or re.fullmatch(r"\d+\.\d+\.\d+", version) is None:
-                raise ValueError(f"missing version in {name} manifest")
-
-            readme = (plugin_root / "README.md").read_text(encoding="utf-8")
-            match = VERSION_RE.search(readme)
-            if match is None or match.group(1).strip() != version:
-                raise ValueError(f"README version differs for {name}")
-
-            validate_mcp(plugin_root, mcp_validator)
-            validate_skill_metadata(plugin_root, skill_names)
-            validate_client_adapters(plugin_root, manifest)
-
-        print(f"Validated {len(manifest_dirs)} local packages and {len(upstream)} pinned upstream plugins for Copilot, Codex, and Claude Code.")
+        selected = CHECKS if check == "all" else {check: CHECKS[check]}
+        for name, validate in selected.items():
+            validate()
+            print(f"Passed {name} checks.")
     except (OSError, ValueError, ValidationError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
@@ -378,4 +434,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", choices=["all", *CHECKS], default="all")
+    raise SystemExit(main(parser.parse_args().check))
