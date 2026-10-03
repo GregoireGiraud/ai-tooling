@@ -115,6 +115,7 @@ The Python validator requires `jsonschema` and PyYAML (`python3-jsonschema` and
 `python3-yaml` on Debian/Ubuntu, `py3-jsonschema` and `py3-yaml` on Alpine). It uses
 local copies of the official `plugin.json` and `mcp.json` schemas in
 `scripts/schemas/`, without downloading them during checks.
+The hook tests also require Bash, Git, and GNU `timeout` (`coreutils` on Alpine).
 
 `make lint` checks Markdown formatting, portable manifests and MCP configuration, parsed skill
 metadata, local references, distributed symlinks, hooks, the Copilot agent, and catalogs. Repository
