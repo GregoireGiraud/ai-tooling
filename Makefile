@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: copilot-local-marketplace copilot-gitlab-marketplace codex-local-marketplace codex-gitlab-marketplace format format-check help install-hooks lint markdown-lint validate
+.PHONY: claude-local-marketplace claude-gitlab-marketplace copilot-local-marketplace copilot-gitlab-marketplace codex-local-marketplace codex-gitlab-marketplace format format-check help install-hooks lint markdown-lint test validate
 
 MARKETPLACE_NAME := ai-tooling
 GITLAB_MARKETPLACE_URL := https://gitlab.com/GregoireGiraud/ai-tooling.git
@@ -30,6 +30,14 @@ codex-gitlab-marketplace: ## Install the GitLab marketplace in Codex
 	- codex plugin marketplace remove $(MARKETPLACE_NAME)
 	codex plugin marketplace add $(GITLAB_MARKETPLACE_URL)
 
+claude-local-marketplace: ## Install this local marketplace in Claude Code
+	- claude plugin marketplace remove $(MARKETPLACE_NAME)
+	claude plugin marketplace add $(CURDIR)
+
+claude-gitlab-marketplace: ## Install the GitLab marketplace in Claude Code
+	- claude plugin marketplace remove $(MARKETPLACE_NAME)
+	claude plugin marketplace add $(GITLAB_MARKETPLACE_URL)
+
 node_modules/.package-lock.json: package-lock.json
 	$(NPM) ci
 
@@ -45,7 +53,10 @@ markdown-lint: node_modules/.package-lock.json ## Lint Markdown files
 validate: ## Validate marketplace and plugin structure
 	python3 scripts/validate-marketplaces.py
 
-lint: format-check markdown-lint validate ## Run all deterministic quality gates
+test: ## Verify the portable packaging contract
+	python3 -m unittest discover -s tests
+
+lint: format-check markdown-lint validate test ## Run all deterministic quality gates
 
 install-hooks: ## Install repository Git hooks
 	git config core.hooksPath .githooks

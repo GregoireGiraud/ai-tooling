@@ -1,36 +1,49 @@
 # Git Workflow
 
-**Version: 0.8.0** | [ai-tooling marketplace](../..)
+**Version: 0.8.1** | [ai-tooling marketplace](../..)
 
-The `git-workflow` plugin packages personal Git, GitLab, and ticket workflows as reusable skills for
-GitHub Copilot and Codex.
+Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and Claude Code.
 
 ## Components
 
-| Name                                                                       | Type  | Description                                                                |
-| -------------------------------------------------------------------------- | ----- | -------------------------------------------------------------------------- |
-| [create-ticket](skills/create-ticket/SKILL.md)                             | Skill | Clarify, format, and create feature or bug tickets through available tools |
-| [amend-and-force-push](skills/amend-and-force-push/SKILL.md)               | Skill | Update pushed commits with review feedback                                 |
-| [branch-commit-and-create-pr](skills/branch-commit-and-create-pr/SKILL.md) | Skill | Prepare a branch, commit, and open a merge request with an optional ticket |
-| [git-commit](skills/git-commit/SKILL.md)                                   | Skill | Create conventional commits from diffs                                     |
-| [rebase](skills/rebase/SKILL.md)                                           | Skill | Sync branch with base (with conflict handling)                             |
-| [merge-ready-prs](skills/merge-ready-prs/SKILL.md)                         | Skill | Merge genuinely ready GitLab MRs                                           |
-| [get-mr-comments](skills/get-mr-comments/SKILL.md)                         | Skill | Retrieve exact GitLab review discussions with stable identifiers           |
-| [address-mr-review](skills/address-mr-review/SKILL.md)                     | Skill | Analyze and address approved MR feedback with guarded mutations            |
-| [feedback-inbox](skills/feedback-inbox/SKILL.md)                           | Skill | Capture review evidence without classifying or promoting it                |
-| [feedback-chronicle](skills/feedback-chronicle/SKILL.md)                   | Skill | Harvest and triage personal feedback into validated rule proposals         |
-| [feedback-record](skills/feedback-record/SKILL.md)                         | Skill | Apply explicit rule and evidence storage decisions                         |
-| [feedback-preflight](skills/feedback-preflight/SKILL.md)                   | Skill | Check plans and diffs against relevant active feedback rules               |
-| [glab](skills/glab/SKILL.md)                                               | Skill | GitLab CLI integration with quick references and troubleshooting           |
-| [Codex hook](hooks/hooks.json)                                             | Hook  | Load repository status on Codex session start                              |
-| [Copilot hook](hooks/copilot-hooks.json)                                   | Hook  | Load repository status on Copilot session start                            |
-| [git-repo-status](hooks/bash/git-repo-status.sh)                           | Hook  | Load bounded Git and GitLab MR context through both hook adapters          |
+| Name                                                                       | Type  | Description                                       |
+| -------------------------------------------------------------------------- | ----- | ------------------------------------------------- |
+| [create-ticket](skills/create-ticket/SKILL.md)                             | Skill | Clarify and create a ticket                       |
+| [amend-and-force-push](skills/amend-and-force-push/SKILL.md)               | Skill | Update a published commit                         |
+| [branch-commit-and-create-pr](skills/branch-commit-and-create-pr/SKILL.md) | Skill | Create a branch, commit, and MR                   |
+| [git-commit](skills/git-commit/SKILL.md)                                   | Skill | Create a conventional commit                      |
+| [rebase](skills/rebase/SKILL.md)                                           | Skill | Synchronize a branch with its base                |
+| [merge-ready-prs](skills/merge-ready-prs/SKILL.md)                         | Skill | Merge MRs that are actually ready                 |
+| [get-mr-comments](skills/get-mr-comments/SKILL.md)                         | Skill | Retrieve exact GitLab discussions                 |
+| [address-mr-review](skills/address-mr-review/SKILL.md)                     | Skill | Address authorized review feedback                |
+| [feedback-inbox](skills/feedback-inbox/SKILL.md)                           | Skill | Capture human feedback                            |
+| [feedback-chronicle](skills/feedback-chronicle/SKILL.md)                   | Skill | Analyze feedback and propose rules                |
+| [feedback-record](skills/feedback-record/SKILL.md)                         | Skill | Record validated rules                            |
+| [feedback-preflight](skills/feedback-preflight/SKILL.md)                   | Skill | Check applicable feedback rules                   |
+| [glab](skills/glab/SKILL.md)                                               | Skill | Use the GitLab CLI                                |
+| [Codex hook](com.openai/hooks.json)                                        | Hook  | Declare Git context for a compatible Codex client |
+| [Copilot hook](com.github.copilot/hooks/hooks.json)                        | Hook  | Load Git context at Copilot session start         |
+| [Claude hook](hooks/hooks.json)                                            | Hook  | Load Git context at Claude Code session start     |
+| [git-repo-status](hooks/bash/git-repo-status.sh)                           | Hook  | Provide the shared script for client adapters     |
 
-## Scope
+Skills are discovered automatically from `skills/`. Hooks retain their client-specific formats
+and share a script that produces bounded Git and GitLab context.
 
-This plugin groups personal repository workflow helpers in one place so they can be reused across projects instead of being copied around manually. The skill folders are retained inside this plugin for self-contained packaging; only the skills intentionally exposed by the repository are linked through the portable `.agents/skills` layout.
+Codex CLI **0.158.0** loads skills but ignores hooks in Agent Plugins packages: automatic Git
+context is not injected. Keeping a legacy manifest alongside the portable one does not restore
+loading. The declaration is retained for future support, with no confirmed date.
+See [verified compatibility](../../README.md#verified-compatibility-and-codex-limitation).
 
-## Changelog
+## History
+
+### v0.8.1
+
+- Adopt Agent Plugins 1.0 and remove the redundant Codex manifest.
+- Expose Copilot hooks in its namespace and Codex settings in `extensions.com.openai`.
+- Add Claude Code loading through an internal link to the canonical manifest and its native hook.
+- Document the Codex CLI 0.158.0 hook-loading limitation.
+- Keep repository documentation and metadata in English; ticket workflows follow the requested
+  or target-project language and otherwise default to French.
 
 ### v0.8.0
 

@@ -1,7 +1,8 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "review",
-  "description": "Opinionated code review skills for structural simplicity, maintainability, and aggressive code-quality audits.",
-  "version": "0.1.1",
+  "description": "Review code maintainability and structural simplicity.",
+  "version": "0.1.2",
   "author": {
     "name": "Gregoire Giraud"
   },
@@ -12,6 +13,19 @@
     "code-quality",
     "maintainability"
   ],
-  "category": "developer-tools",
-  "skills": "skills/"
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Code Review",
+        "shortDescription": "Review code maintainability and structural simplicity.",
+        "longDescription": "Review code maintainability and structural simplicity.",
+        "developerName": "Gregoire Giraud",
+        "category": "developer-tools",
+        "capabilities": [
+          "Interactive"
+        ],
+        "defaultPrompt": "Review code maintainability."
+      }
+    }
+  }
 }

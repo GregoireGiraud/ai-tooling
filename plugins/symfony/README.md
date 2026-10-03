@@ -1,15 +1,13 @@
 # Symfony
 
-**Version: 0.1.1** | [ai-tooling marketplace](../..)
+**Version: 0.1.2** | [ai-tooling marketplace](../..)
 
-Personal Symfony application patterns and best practices as reusable skills.
+Integrate external HTTP APIs using established Symfony conventions.
 
 ## Components
 
-| Name                                                                           | Type  | Description                                                                                                                |
-| ------------------------------------------------------------------------------ | ----- | -------------------------------------------------------------------------------------------------------------------------- |
-| [external-http-api-integration](skills/external-http-api-integration/SKILL.md) | Skill | Build or refactor isolated Symfony external HTTP API namespaces with repository boundary, typed DTOs, and client isolation |
+| Name                                                                           | Type  | Description                                                                       |
+| ------------------------------------------------------------------------------ | ----- | --------------------------------------------------------------------------------- |
+| [external-http-api-integration](skills/external-http-api-integration/SKILL.md) | Skill | Build an isolated integration with a typed client, DTOs, and dedicated exceptions |
 
-## Scope
-
-This plugin groups tested Symfony architectural patterns into reusable skills so they can be applied consistently across projects instead of being reinvented.
+Skills use portable Agent Plugins 1.0 packaging for Codex, Copilot, and Claude Code.

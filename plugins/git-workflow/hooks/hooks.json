@@ -5,9 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${PLUGIN_ROOT}/hooks/bash/git-repo-status.sh\"",
-            "timeout": 5,
-            "statusMessage": "Loading Git repository status"
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/bash/git-repo-status.sh\"",
+            "timeout": 5
           }
         ]
       }

@@ -1,6 +1,1 @@
-{
-  "name": "git-workflow",
-  "description": "Personal Git, GitLab, and ticket workflows for branching, commits, merge requests, review operations, and issue creation.",
-  "version": "0.8.0",
-  "hooks": "./hooks/copilot-hooks.json"
-}
+../plugin.json

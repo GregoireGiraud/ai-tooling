@@ -1,6 +1,6 @@
 # review
 
-**Version: 0.1.1** | [ai-tooling marketplace](../..)
+**Version: 0.1.2** | [ai-tooling marketplace](../..)
 
 The `review` plugin packages strongly opinionated code review workflows for structural quality, maintainability, and simplification pressure.
 

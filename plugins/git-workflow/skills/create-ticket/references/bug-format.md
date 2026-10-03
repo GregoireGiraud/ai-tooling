@@ -5,37 +5,39 @@ with the shared rules in [common-format.md](common-format.md).
 
 ## Required content
 
-After the title and `En bref`, include these three sections:
+After the title and `Summary` or `En bref`, include these three sections. Match the labels to the ticket language:
 
-### Comment reproduire
+### Steps to reproduce / Comment reproduire
 
 List the smallest reliable sequence that exposes the problem. If the user cannot reproduce it, say
 so explicitly and ask whether the missing reproduction information blocks creation. Never invent a
 step. Create only if the user accepts an explicit `non reproductible` state.
 
-### Résultat obtenu
+### Actual result / Résultat obtenu
 
 State what actually happened, including the visible error or incorrect state. Keep observed facts
 separate from an unverified root-cause hypothesis.
 
-### Résultat attendu
+### Expected result / Résultat attendu
 
 State the behavior that should have occurred. Use concrete, verifiable language.
 
 ## Optional content
 
-Add `Contexte` when it explains the affected workflow or regression. Add `Preuves` only when the
-user provides screenshots, logs, videos, traces, or links:
+Add `Context` / `Contexte` when it explains the affected workflow or regression. Add `Evidence` /
+`Preuves` only when the user provides screenshots, logs, videos, traces, or links. Match labels to
+the ticket language:
 
 ```markdown
-## Preuves
+## Evidence / Preuves
 
-- Capture : lien ou pièce jointe fourni par l'utilisateur
+- Screenshot / Capture: link or attachment supplied by the user
 - Log : lien ou pièce jointe fourni par l'utilisateur
 ```
 
-When available, also record `Environnement`, `Version`, `Fréquence`, `Impact`, `Régression`, or a
-related ticket. Do not guess these values. Add `Critères de vérification` only for a complex fix
+When available, also record `Environment` / `Environnement`, `Version`, `Frequency` / `Fréquence`,
+`Impact`, `Regression` / `Régression`, or a related ticket. Do not guess these values. Add
+`Verification criteria` / `Critères de vérification` only for a complex fix
 where the expected result alone does not make regression coverage clear.
 
 If a product decision is needed to determine the expected behavior, ask it during clarification and

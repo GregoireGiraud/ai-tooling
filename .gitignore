@@ -1,2 +1,3 @@
 node_modules/
 .git-workflow-feedback/
+__pycache__/

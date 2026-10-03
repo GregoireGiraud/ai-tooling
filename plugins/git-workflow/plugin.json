@@ -1,7 +1,8 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "git-workflow",
-  "description": "Personal Git, GitLab, and ticket workflows for branching, commits, merge requests, review operations, and issue creation.",
-  "version": "0.8.0",
+  "description": "Manage Git, GitLab, reviews, and ticket creation.",
+  "version": "0.8.1",
   "author": {
     "name": "Gregoire Giraud"
   },
@@ -23,7 +24,21 @@
   ],
   "homepage": "https://gitlab.com/GregoireGiraud/ai-tooling",
   "repository": "https://gitlab.com/GregoireGiraud/ai-tooling",
-  "category": "developer-tools",
-  "skills": "skills/",
-  "hooks": "./hooks/copilot-hooks.json"
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Git Workflow",
+        "shortDescription": "Manage Git, GitLab, reviews, and ticket creation.",
+        "longDescription": "Manage Git, GitLab, reviews, and ticket creation.",
+        "developerName": "Gregoire Giraud",
+        "category": "developer-tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "defaultPrompt": "Use the appropriate Git or ticket workflow."
+      },
+      "hooks": "./com.openai/hooks.json"
+    }
+  }
 }

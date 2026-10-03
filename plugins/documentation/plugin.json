@@ -1,7 +1,8 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "documentation",
-  "description": "Documentation-first agent for creating, updating, and restructuring technical documentation aligned with the real codebase.",
-  "version": "0.1.1",
+  "description": "Create and maintain documentation grounded in the code.",
+  "version": "0.1.2",
   "author": {
     "name": "Gregoire Giraud"
   },
@@ -11,7 +12,20 @@
     "markdown",
     "architecture"
   ],
-  "category": "documentation",
-  "agents": "agents/",
-  "skills": "skills/"
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Documentation",
+        "shortDescription": "Create and maintain documentation grounded in the code.",
+        "longDescription": "Create and maintain documentation grounded in the code.",
+        "developerName": "Gregoire Giraud",
+        "category": "documentation",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "defaultPrompt": "Update this project's documentation."
+      }
+    }
+  }
 }

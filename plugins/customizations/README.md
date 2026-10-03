@@ -1,14 +1,14 @@
 # customizations
 
-**Version: 0.1.3** | [ai-tooling marketplace](../..)
+**Version: 0.1.4** | [ai-tooling marketplace](../..)
 
-The `customizations` plugin packages personal workflows for turning tested Copilot customizations into reusable plugins inside `ai-tooling`.
+The `customizations` plugin packages personal workflows for turning tested customizations into reusable plugins inside `ai-tooling`.
 
 ## Components
 
-| Name                                                           | Type  | Description                                                                     |
-| -------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------- |
-| [promote-to-ai-tooling](skills/promote-to-ai-tooling/SKILL.md) | Skill | Promote tested customizations across Copilot and Codex plugins and marketplaces |
+| Name                                                           | Type  | Description                                                                                   |
+| -------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------- |
+| [promote-to-ai-tooling](skills/promote-to-ai-tooling/SKILL.md) | Skill | Promote tested customizations across Codex, Copilot, and Claude Code plugins and marketplaces |
 
 ## Scope
 

@@ -1,113 +1,128 @@
 # AI Tooling
 
-`ai-tooling` is a personal marketplace for AI development tooling: reusable plugins, skills,
-hooks, MCP integrations, and agents for GitHub Copilot and Codex.
+A public marketplace of reusable plugins for Codex, GitHub Copilot, and Claude Code.
+Reusable workflows live in skills and are written once.
 
-The repository keeps one portable workflow source in `SKILL.md` files and supplies thin client
-manifests and marketplaces around it. Editor-specific configuration is optional and is not the
-source of truth.
-
-## Repository layout
+## Structure
 
 ```text
 ai-tooling/
-├── AGENTS.md                          # canonical repository policy
-├── .github/plugin/marketplace.json    # GitHub Copilot marketplace
-├── .agents/plugins/marketplace.json   # Codex marketplace
-└── plugins/
-    ├── customizations/
-    ├── documentation/
-    ├── git-workflow/
-    ├── review/
-    └── symfony/
+├── AGENTS.md                         # Repository policy
+├── .github/plugin/marketplace.json   # Shared Copilot / Claude Code catalog
+├── .claude-plugin/marketplace.json   # Link to the shared catalog
+├── .agents/plugins/marketplace.json  # Codex catalog
+└── plugins/<name>/
+    ├── plugin.json                  # Canonical Agent Plugins 1.0 manifest
+    ├── skills/<skill>/SKILL.md       # Portable skills
+    ├── .claude-plugin/plugin.json   # Internal link to ../plugin.json
+    ├── com.github.copilot/          # Copilot agents and hooks, when needed
+    └── com.openai/                  # Codex hook declarations, when needed
 ```
 
-Each plugin directory contains the Copilot `plugin.json` and the Codex
-`.codex-plugin/plugin.json`. Reusable behavior belongs in its `skills/` directories. Copilot-only
-custom agents remain adapters around those skills.
+Each `plugin.json` declares the [Agent Plugins 1.0 schema](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json).
+Compatible clients automatically discover `skills/` and, when present, `mcp.json`.
+Codex display settings and hook declarations live in `extensions.com.openai`.
+Copilot agents and hooks live under `com.github.copilot/`.
 
-## Current plugins
+Claude Code uses the same identity through an internal `.claude-plugin/plugin.json` link.
+It discovers the same skills and its native hook in `hooks/hooks.json`.
+It ignores portable manifest extensions; its validator may warn about that field and the links.
+`make validate` checks the canonical manifest and resolved link targets.
 
-| Plugin           | Version | Description                                             |
-| ---------------- | ------: | ------------------------------------------------------- |
-| `customizations` |   0.1.2 | Package and promote reusable agent customizations       |
-| `documentation`  |   0.1.1 | Documentation-first skill with a Copilot agent adapter  |
-| `git-workflow`   |   0.7.1 | Guarded Git and GitLab workflows                        |
-| `review`         |   0.1.1 | Strict maintainability and structural code review       |
-| `symfony`        |   0.1.1 | Isolated Symfony external HTTP API integration patterns |
+Catalogs list plugin names and locations; versions and metadata remain in plugin manifests.
+The Codex catalog retains its own format for installation policies.
+The root aggregate bundle has been removed: install the plugins you need individually.
 
-## GitHub Copilot CLI
+## Available plugins
 
-Register the local or remote Copilot marketplace, then install the plugins you need:
+| Plugin                                             | Description                                      |
+| -------------------------------------------------- | ------------------------------------------------ |
+| [customizations](plugins/customizations/README.md) | Promote reusable development customizations      |
+| [documentation](plugins/documentation/README.md)   | Maintain documentation grounded in the code      |
+| [git-workflow](plugins/git-workflow/README.md)     | Manage Git, GitLab, reviews, and tickets         |
+| [review](plugins/review/README.md)                 | Review maintainability and structural simplicity |
+| [symfony](plugins/symfony/README.md)               | Integrate isolated external HTTP APIs in Symfony |
+
+Versions are listed in each plugin README.
+
+## Installation
+
+### GitHub Copilot CLI
 
 ```bash
 make copilot-local-marketplace
-copilot plugin install customizations@ai-tooling
-copilot plugin install documentation@ai-tooling
 copilot plugin install git-workflow@ai-tooling
-copilot plugin install review@ai-tooling
-copilot plugin install symfony@ai-tooling
 ```
 
-For the remote GitLab marketplace:
+To register the remote catalog: `make copilot-gitlab-marketplace`.
+Replace `git-workflow` with the plugin you want to install.
 
-```bash
-make copilot-gitlab-marketplace
-```
-
-## Codex
-
-Codex uses the repo marketplace at `.agents/plugins/marketplace.json`. Register it once and then
-install the matching plugin package:
+### Codex
 
 ```bash
 make codex-local-marketplace
-codex plugin add customizations@ai-tooling
-codex plugin add documentation@ai-tooling
 codex plugin add git-workflow@ai-tooling
-codex plugin add review@ai-tooling
-codex plugin add symfony@ai-tooling
 ```
 
-Use a new Codex thread after reinstalling a changed plugin so the updated skills are loaded.
+For the remote catalog: `make codex-gitlab-marketplace`.
+After an update, start a new conversation to load the updated skills.
 
-The root `.codex-plugin/plugin.json` and linked `skills/` directory remain an aggregate local
-bundle for development. Marketplace installation uses the individual plugin packages so Codex and
-Copilot expose the same capabilities and versions.
+### Claude Code
 
-The Copilot marketplace revision in `.github/plugin/marketplace.json` and the version of the
-aggregate Codex bundle in `.codex-plugin/plugin.json` must remain aligned. Both currently use
-revision `0.4.5`.
+```bash
+make claude-local-marketplace
+claude plugin install git-workflow@ai-tooling
+```
 
-## Versioning and quality gates
+For the remote catalog: `make claude-gitlab-marketplace`.
+All five plugins expose their skills to Claude Code; the documentation persona remains specific
+to Copilot. The Git hook uses a shared script and client-specific configuration formats.
 
-When changing a published plugin, increment its patch version in both manifests and its README.
-When changing marketplace packaging, increment the shared marketplace revision in both the Copilot
-marketplace metadata and the aggregate Codex bundle. Keep both marketplace catalogs synchronized.
+### Verified compatibility and Codex limitation
 
-Apply all safe automatic Markdown fixes before committing:
+All five plugins install with Codex CLI **0.158.0**, Copilot CLI **1.0.87**, and Claude Code
+**2.1.288**. Codex and Copilot discover all 17 skills; Claude Code inventories the same skills
+and its `SessionStart` hook.
+
+**Codex CLI 0.158.0 ignores hooks in Agent Plugins packages**, even with a legacy compatibility
+manifest present. Skills and display settings work, but the hook no longer injects automatic Git
+context in this client. The `extensions.com.openai.hooks` declaration and script are retained for
+a compatible client; their presence does not prove automatic execution.
+The [Codex loader checked on October 3, 2026](https://github.com/openai/codex/blob/main/codex-rs/core-plugins/src/loader.rs)
+explicitly excludes these hooks. No support date has been established; verify hook loading again
+after updating Codex.
+
+## Language
+
+Documentation, instructions, examples, and published metadata in this repository are in English.
+Reusable workflows follow an explicit user language and the target project's conventions. Ticket
+creation defaults to French when neither specifies a language; other workflows document their own
+language defaults.
+
+## Versions and checks
+
+For a published change, increment the plugin patch version once in its canonical manifest and
+README. The shared catalog revision lives only in `.github/plugin/marketplace.json`.
+Keep plugin names, order, and paths aligned across catalogs.
 
 ```bash
 make format
-```
-
-Run the complete non-mutating quality gate:
-
-```bash
 make lint
-```
-
-Install the repository-managed pre-commit hook once per clone so every commit runs `make lint`:
-
-```bash
 make install-hooks
 ```
 
-Local Node tooling runs in Docker with locked dependencies. GitLab CI runs the same `make lint`
-target for merge requests and branch pipelines.
+Node tooling uses Docker locally and the same locked dependencies in GitLab CI.
+The Python validator requires `jsonschema` (`python3-jsonschema` on Debian/Ubuntu,
+`py3-jsonschema` on Alpine). It uses a local copy of the official schema in
+`scripts/schemas/plugin.schema.json`, without downloading it during checks.
 
-## Notes
+`make lint` checks Markdown formatting, portable manifests, skill references, client adapters,
+and catalogs. Repository instructions remain in `AGENTS.md`; `.github/copilot-instructions.md`
+and `CLAUDE.md` point to it.
 
-- Repository instruction files are source material for promotion, not plugin-native runtime components.
-- `AGENTS.md` is canonical; `.github/copilot-instructions.md` is only a Copilot compatibility adapter.
-- Plugin names should remain short and capability-driven.
+## Compatibility references
+
+- [Agent Plugins 1.0](https://agent-plugins.org/specification)
+- [OpenAI packaging and com.openai extension](https://developers.openai.com/plugins/build/plugins)
+- [GitHub Copilot CLI plugins](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)
+- [Claude Code manifests](https://code.claude.com/docs/en/plugins-reference)

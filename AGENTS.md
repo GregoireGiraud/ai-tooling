@@ -1,66 +1,71 @@
-# AI Tooling - Agent Instructions
+# AI Tooling — Agent Instructions
 
-This repository is the personal marketplace for reusable AI development tooling for GitHub Copilot and Codex.
+This repository is a public marketplace of reusable development tooling for Codex,
+GitHub Copilot, and Claude Code.
 
-## Repository Role
+## Repository role
 
-- `plugins/<name>/` contains installable personal plugin payloads
-- `.github/plugin/marketplace.json` is the GitHub Copilot marketplace catalog
-- `.agents/plugins/marketplace.json` is the Codex marketplace catalog
-- this repository is allowed to host personal workflows that are opinionated, rough, or specific, but correspond to my usage on any project
+- `plugins/<name>/` contains installable plugin packages.
+- `.github/plugin/marketplace.json` is the shared Copilot / Claude Code catalog.
+- `.claude-plugin/marketplace.json` links to that shared catalog.
+- `.agents/plugins/marketplace.json` adapts the catalog to the Codex format.
+- Workflows may be personal and opinionated when useful across projects; document those preferences.
 
-## Packaging Rules
+## Packaging
 
-- use only plugin-supported components in published plugins: agents, skills, commands, hooks, MCP servers, or LSP servers
-- keep reusable behavior in `plugins/<name>/skills/**/SKILL.md`; client manifests are adapters
-- every published plugin must have both `plugin.json` and `.codex-plugin/plugin.json` manifests
-- repository instruction files may be source material for promotion, but do not copy them into plugins as if they were plugin-native runtime components
-- if instruction content is promoted, rewrite it into a portable skill, agent, hook policy, command, or another supported component
+- Publish a root `plugin.json` conforming to Agent Plugins 1.0; it owns portable identity and metadata.
+- Keep workflows in `plugins/<name>/skills/**/SKILL.md` and let clients discover them from `skills/`.
+- Put portable MCP servers in `mcp.json` with the corresponding Agent Plugins schema.
+- Put OpenAI settings in `extensions.com.openai` and Copilot files under `com.github.copilot/`.
+- Expose the same manifest to Claude Code through a `.claude-plugin/plugin.json` link to `../plugin.json`.
+- Keep only necessary client adapters; resolved paths must remain inside the package.
+- Repository instruction files may inform a promotion. Rewrite their behavior into a skill,
+  agent, hook, or command supported by the target client before publishing it.
 
-## Editing Guidance
+## Editing guidance
 
-- keep marketplace metadata and plugin manifests synchronized
-- keep the two marketplace catalogs synchronized by plugin name, order, and source path
-- keep the Copilot marketplace revision and aggregate Codex bundle revision equal
-- keep the Copilot and Codex plugin names and base semantic versions equal
-- increment the affected plugin patch version for every published behavior or packaging change
-- update the matching README version, run `make format`, and run `make lint` before publishing
-- treat `.github/plugin/marketplace.json` metadata version and `.codex-plugin/plugin.json` version as one shared marketplace revision
-- prefer small capability-driven plugins over a single dump plugin
-- keep personal preferences explicit when they are part of the plugin contract
-- remove accidental repo-specific assumptions unless the plugin is intentionally bound to that environment
+- Keep catalogs aligned by plugin name, order, and canonical source path.
+- Catalogs identify locations; portable metadata belongs in plugin manifests.
+- Increment the plugin patch version for each published behavior or packaging change.
+- Choose that version once per change and keep it throughout review iterations before publication.
+- Align the plugin README version, then run `make format` and `make lint` before publishing.
+- Keep the catalog revision in `.github/plugin/marketplace.json`; Claude Code reuses that file.
+- Prefer plugins with one coherent capability and make personal preferences explicit in their contract.
+- Remove accidental project-specific assumptions unless the plugin explicitly targets that environment.
 
 ## Canonical instructions
 
-`AGENTS.md` is the canonical repository policy. `.github/copilot-instructions.md` is only a thin
-Copilot compatibility adapter and must not become a second source of truth. Prefer portable Agent
-Skills and repository standards over editor-specific configuration such as `.vscode/` or `.idea/`.
+`AGENTS.md` defines repository policy. `.github/copilot-instructions.md` and `CLAUDE.md`
+are thin adapters that point here. Portable skills and repository conventions are the sources of
+truth; editor settings remain optional.
 
-## Documentation
+## Language and documentation
 
-You should document each sub readme of each plugin with the following sections:
+Keep this entire repository in English, including documentation, agent instructions, skill
+references, examples, diagrams, plugin descriptions, and default prompts. This repository-specific
+rule overrides broader documentation-language preferences. Keep code, comments, and tests in English.
+Published workflows must respect an explicit user language or the target project's conventions.
+When neither specifies a language, use the workflow's documented default; ticket creation defaults
+to French.
 
-**Header:**
+Each plugin README includes a header and a component table:
 
-```
+```markdown
 # [Plugin Name]
+
 **Version: X.Y.Z** | [ai-tooling marketplace](../..)
+
 One-line description.
+
+| Name                 | Type             | Description                 |
+| -------------------- | ---------------- | --------------------------- |
+| [name](path/file.md) | Skill/Agent/Hook | One-line capability summary |
 ```
 
-**Components Table:**
-
-```
-| Name | Type | Description |
-| [name](path/file.md) | Skill/Agent/Hook | What it does in one sentence |
-```
-
-## Portable skills
-
-Repository-specific skills belong in .agents/skills.
+Repository-specific skills belong in `.agents/skills`.
 
 ## Git push policy
 
-For this repository, execute routine Git operations such as inspection, branching, staging, and
-committing without asking for command validation. Ask the user for approval immediately before
-each `git push`. This repository-specific policy must not be embedded in reusable plugin skills.
+Execute routine inspection, branching, staging, and commits without asking for command approval.
+Ask the user for approval immediately before each `git push`.
+This repository-specific rule must remain outside published skills.

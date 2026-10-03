@@ -5,27 +5,31 @@ summary, description, custom-field, label, or attachment fields, but it must pre
 
 ## Title
 
-Use a concise, observable result. Prefer `[Domaine] Verbe + résultat` when the domain improves
-scanning. Do not turn the title into a technical task list.
+Use a concise, observable result. Prefer `[Domain] Verb + outcome` or `[Domaine] Verbe + résultat`
+when the domain improves scanning. Do not turn the title into a technical task list.
 
-## En bref
+## Summary / En bref
 
-This section is mandatory and appears immediately below the title as a Markdown callout:
+This section is mandatory and appears immediately below the title as a Markdown callout. Use the
+English or French label to match the ticket language:
+
+```markdown
+> **Summary** — Two or three sentences explaining the need.
+```
 
 ```markdown
 > **En bref** — Deux ou trois phrases permettant de comprendre rapidement le besoin.
 ```
 
 Cover the affected user or system, the capability or problem, the reason it matters, and the main
-constraint when those details are known. The semantic field may be called `summary` internally, but
-`En bref` is the default French rendering. Do not duplicate the title or repeat the full ticket body.
+constraint when those details are known. Do not duplicate the title or repeat the full ticket body.
 
-## Contexte
+## Context / Contexte
 
 Use only when the current behavior, limitation, history, or motivation helps understand the issue.
 Keep product rules in the type-specific sections rather than hiding them here.
 
-## Questions ouvertes
+## Open questions / Questions ouvertes
 
 Use only when useful. Separate:
 
@@ -35,14 +39,15 @@ Use only when useful. Separate:
 
 Blocking questions should normally be answered during clarification, before the ticket is created.
 
-## Références et preuves
+## References and evidence / Références et preuves
 
 Add links, screenshots, logs, videos, diagrams, or related tickets only when they are available and
 relevant. Never fabricate evidence or a source.
 
 ## General rules
 
-- Write in French by default, or follow the explicitly requested/project language.
+- Write in French by default, or follow the explicitly requested/project language. Use English when
+  requested or required by the target project's convention.
 - Do not impose a user-story sentence, a generic `Steps` section, or a fixed number of sections.
 - Keep product requirements separate from technical solutions.
 - Add optional sections only when they remove real ambiguity or help implementation.

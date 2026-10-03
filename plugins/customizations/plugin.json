@@ -1,7 +1,8 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "customizations",
-  "description": "Personal workflows for packaging, promoting, and maintaining GitHub Copilot customizations.",
-  "version": "0.1.3",
+  "description": "Promote proven development customizations into portable plugins.",
+  "version": "0.1.4",
   "author": {
     "name": "Gregoire Giraud"
   },
@@ -12,6 +13,20 @@
     "marketplace",
     "customizations"
   ],
-  "category": "developer-tools",
-  "skills": "skills/"
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "AI Tooling Customizations",
+        "shortDescription": "Promote proven development customizations into portable plugins.",
+        "longDescription": "Promote proven development customizations into portable plugins.",
+        "developerName": "Gregoire Giraud",
+        "category": "developer-tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "defaultPrompt": "Promote this customization into a reusable plugin."
+      }
+    }
+  }
 }

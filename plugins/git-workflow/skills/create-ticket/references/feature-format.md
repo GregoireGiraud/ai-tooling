@@ -5,15 +5,16 @@ change with an observable delivery. Start with the shared rules in [common-forma
 
 ## Required content
 
-After the title and `En bref`, include:
+After the title and `Summary` or `En bref`, include the required sections using labels that match
+the ticket language:
 
-### Comportement attendu
+### Expected behavior / Comportement attendu
 
-Describe the business rules, priorities, significant scenarios, and exceptions. Use `Parcours
+Describe the business rules, priorities, significant scenarios, and exceptions. Use `User journey` / `Parcours
 utilisateur` as a subsection only when a sequence genuinely improves understanding. Do not describe
 an implementation plan as the product behavior.
 
-### Critères d’acceptation
+### Acceptance criteria / Critères d’acceptation
 
 Describe observable and verifiable outcomes. Use Given/When/Then only when it makes a scenario
 clearer; ordinary precise bullets are often better. Criteria must express results, not tasks such as
@@ -23,15 +24,15 @@ clearer; ordinary precise bullets are often better. Criteria must express result
 
 Use only sections that add information:
 
-- `Contexte` for the current limitation and motivation;
-- `Périmètre` with `Inclus` and `Non inclus` when boundaries need protection;
-- `Questions ouvertes` for decisions that are not part of the acceptance contract;
-- `Pistes techniques` when several solutions remain possible;
-- `Conception technique` when a direction is decided, including affected components, contracts,
+- `Context` / `Contexte` for the current limitation and motivation;
+- `Scope` / `Périmètre` with `Included` / `Inclus` and `Excluded` / `Non inclus` when boundaries need protection;
+- `Open questions` / `Questions ouvertes` for decisions that are not part of the acceptance contract;
+- `Technical options` / `Pistes techniques` when several solutions remain possible;
+- `Technical design` / `Conception technique` when a direction is decided, including affected components, contracts,
   data model, security, integrations, compatibility, and useful risks;
-- `Livraison` for migration, backward compatibility, feature flags, observability, deployment,
+- `Delivery` / `Livraison` for migration, backward compatibility, feature flags, observability, deployment,
   documentation, or communication;
-- `Références` or a Mermaid diagram when they materially improve understanding.
+- `References` / `Références` or a Mermaid diagram when they materially improve understanding.
 
 Do not repeat the same rule in `Contexte`, `Comportement attendu`, and `Critères d’acceptation`.
 Do not inflate a small change with optional sections merely to appear complete.
