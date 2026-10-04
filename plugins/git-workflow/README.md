@@ -1,30 +1,30 @@
 # Git Workflow
 
-**Version: 0.9.1** | [ai-tooling marketplace](../..)
+**Version: 0.9.2** | [ai-tooling marketplace](../..)
 
 Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and Claude Code.
 
 ## Components
 
-| Name                                                                       | Type  | Description                                       |
-| -------------------------------------------------------------------------- | ----- | ------------------------------------------------- |
-| [create-ticket](skills/create-ticket/SKILL.md)                             | Skill | Clarify and create a ticket                       |
-| [amend-and-force-push](skills/amend-and-force-push/SKILL.md)               | Skill | Update a published commit                         |
-| [branch-commit-and-create-pr](skills/branch-commit-and-create-pr/SKILL.md) | Skill | Create a branch, commit, and visual MR            |
-| [git-commit](skills/git-commit/SKILL.md)                                   | Skill | Create a conventional commit                      |
-| [rebase](skills/rebase/SKILL.md)                                           | Skill | Synchronize a branch with its base                |
-| [merge-ready-prs](skills/merge-ready-prs/SKILL.md)                         | Skill | Merge MRs that are actually ready                 |
-| [get-mr-comments](skills/get-mr-comments/SKILL.md)                         | Skill | Retrieve exact GitLab discussions                 |
-| [address-mr-review](skills/address-mr-review/SKILL.md)                     | Skill | Address authorized review feedback                |
-| [feedback-inbox](skills/feedback-inbox/SKILL.md)                           | Skill | Capture human feedback                            |
-| [feedback-chronicle](skills/feedback-chronicle/SKILL.md)                   | Skill | Analyze feedback and propose rules                |
-| [feedback-record](skills/feedback-record/SKILL.md)                         | Skill | Record validated rules                            |
-| [feedback-preflight](skills/feedback-preflight/SKILL.md)                   | Skill | Check applicable feedback rules                   |
-| [glab](skills/glab/SKILL.md)                                               | Skill | Use the GitLab CLI                                |
-| [Codex hook](com.openai/hooks.json)                                        | Hook  | Declare Git context for a compatible Codex client |
-| [Copilot hook](com.github.copilot/hooks/hooks.json)                        | Hook  | Load Git context at Copilot session start         |
-| [Claude hook](hooks/hooks.json)                                            | Hook  | Load Git context at Claude Code session start     |
-| [git-repo-status](hooks/bash/git-repo-status.sh)                           | Hook  | Provide the shared script for client adapters     |
+| Name                                                                       | Type  | Description                                            |
+| -------------------------------------------------------------------------- | ----- | ------------------------------------------------------ |
+| [create-ticket](skills/create-ticket/SKILL.md)                             | Skill | Clarify, create, or revise tickets with useful visuals |
+| [amend-and-force-push](skills/amend-and-force-push/SKILL.md)               | Skill | Update a published commit                              |
+| [branch-commit-and-create-pr](skills/branch-commit-and-create-pr/SKILL.md) | Skill | Create a branch, commit, and visual MR                 |
+| [git-commit](skills/git-commit/SKILL.md)                                   | Skill | Create a conventional commit                           |
+| [rebase](skills/rebase/SKILL.md)                                           | Skill | Synchronize a branch with its base                     |
+| [merge-ready-prs](skills/merge-ready-prs/SKILL.md)                         | Skill | Merge MRs that are actually ready                      |
+| [get-mr-comments](skills/get-mr-comments/SKILL.md)                         | Skill | Retrieve exact GitLab discussions                      |
+| [address-mr-review](skills/address-mr-review/SKILL.md)                     | Skill | Address authorized review feedback                     |
+| [feedback-inbox](skills/feedback-inbox/SKILL.md)                           | Skill | Capture human feedback                                 |
+| [feedback-chronicle](skills/feedback-chronicle/SKILL.md)                   | Skill | Analyze feedback and propose rules                     |
+| [feedback-record](skills/feedback-record/SKILL.md)                         | Skill | Record validated rules                                 |
+| [feedback-preflight](skills/feedback-preflight/SKILL.md)                   | Skill | Check applicable feedback rules                        |
+| [glab](skills/glab/SKILL.md)                                               | Skill | Use the GitLab CLI                                     |
+| [Codex hook](com.openai/hooks.json)                                        | Hook  | Declare Git context for a compatible Codex client      |
+| [Copilot hook](com.github.copilot/hooks/hooks.json)                        | Hook  | Load Git context at Copilot session start              |
+| [Claude hook](hooks/hooks.json)                                            | Hook  | Load Git context at Claude Code session start          |
+| [git-repo-status](hooks/bash/git-repo-status.sh)                           | Hook  | Provide the shared script for client adapters          |
 
 Skills are discovered automatically from `skills/`. Hooks retain their client-specific formats
 and share a script that produces bounded Git and GitLab context. Claude uses
@@ -36,9 +36,15 @@ context is not injected. Keeping a legacy manifest alongside the portable one do
 loading. The declaration is retained for future support, with no confirmed date.
 See [verified compatibility](../../README.md#verified-compatibility-and-codex-limitation).
 
-The branch and MR workflow uses the optional upstream [visual-pr plugin](../../docs/upstream-plugins.md) to compose a concise review description. It creates the GitLab MR directly and prints its URL. `show-me` is available separately for visual explanations.
+The branch and MR workflow uses the optional upstream [visual-pr plugin](../../docs/upstream-plugins.md) to compose a concise review description. It creates the GitLab MR directly and prints its URL. The ticket workflow selects useful inline views and may use the optional `show-me` plugin for representation guidance; it also works without that plugin.
 
 ## History
+
+### v0.9.2
+
+- Make complex ticket behavior easier to understand with proportionate inline visual explanations.
+- Keep mockups optional and illustrative, preserve open decisions, and check views against existing mechanisms and user requirements.
+- Support requested ticket revisions with concurrent-change checks and saved-content verification.
 
 ### v0.9.1
 

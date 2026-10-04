@@ -22,6 +22,10 @@ separate from an unverified root-cause hypothesis.
 
 State the behavior that should have occurred. Use concrete, verifiable language.
 
+When comparison improves understanding, actual and expected results may share one clearly
+labelled table instead of repeating them under separate headings. Preserve their distinction and
+the reproduction evidence; a proposed correction is not an observed result.
+
 ## Optional content
 
 Add `Context` / `Contexte` when it explains the affected workflow or regression. Add `Evidence` /

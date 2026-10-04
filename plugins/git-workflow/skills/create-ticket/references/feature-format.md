@@ -14,6 +14,10 @@ Describe the business rules, priorities, significant scenarios, and exceptions. 
 utilisateur` as a subsection only when a sequence genuinely improves understanding. Do not describe
 an implementation plan as the product behavior.
 
+Use the common reference's visual-selection rules inside this section. A journey, state diagram,
+or decision table can carry the behavior without an equivalent prose list. When extending an
+existing feature, identify the reused mechanism and the behavior deliberately changed.
+
 ### Acceptance criteria / Critères d’acceptation
 
 Describe observable and verifiable outcomes. Use Given/When/Then only when it makes a scenario

@@ -1,6 +1,6 @@
 ---
 name: create-ticket
-description: "Clarify and create feature, bug, or other issue tickets with native questions, available tracker skills, tools, or connectors."
+description: "Clarify, create, or revise feature, bug, and other issue tickets with native questions, useful visual explanations, and available tracker tools."
 ---
 
 # Create Ticket
@@ -9,6 +9,9 @@ Use this skill when the user wants to turn a request into a clear issue and, by 
 in the available issue tracker. The skill orchestrates clarification, optional context retrieval,
 type-specific formatting, and creation. A draft is an internal intermediate result, not the normal
 final outcome.
+
+When the user asks to revise an existing ticket, update that ticket instead of creating another
+one. Preserve its settled requirements and tracker fields except for changes the user requests.
 
 ## Operating contract
 
@@ -38,8 +41,9 @@ final outcome.
    English or an explicit project convention requires it. If a type-specific reference cannot be
    read, state which file is unavailable and fall back to `common-format.md` without inventing
    type-specific sections. If the common reference is unavailable, stop before creation. Use only
-   sections that add information; never leave empty sections.
-7. When the request is clear, create the ticket without an additional administrative approval
+   sections that add information; never leave empty sections. Apply the visual-selection rules in
+   the common reference when a view would make the expected behavior easier to understand.
+7. When the request is clear, create or update the ticket without an additional administrative approval
    step. Use an existing skill, connector, CLI, or other available tool when appropriate. If no
    specialized helper exists, perform the equivalent operation with the available interface. Do
    not claim creation when the required tool or authentication is unavailable.
@@ -61,6 +65,16 @@ new issue before mutating the tracker.
 If a lookup is unavailable, say what was not checked and continue only when the missing information
 does not block the request.
 
+When repository context is available and relevant, trace the existing mechanism the change extends.
+Identify its entry points, roles/contracts, and useful lifecycle rules such as creation, reset,
+deletion, missing-input handling, ownership, and coexistence. Make the reuse and intended departures
+explicit in the ticket; distinguish code observations from user decisions. Keep technical views
+faithful to the decided design rather than introducing a new architecture through the diagram.
+
+Before replacing an existing description, re-read it and reconcile concurrent changes. Keep
+unresolved decisions visible when the user explicitly accepts leaving them open; a visual must
+not silently turn them into requirements.
+
 ## References
 
 - Read [common-format.md](references/common-format.md) for shared editorial rules and the metadata
@@ -73,6 +87,9 @@ callouts, and fields while preserving the meaning of the ticket.
 
 ## Completion report
 
-After creation, report the ticket type, title, tracker, identifier, URL when available, and any
+Read back the saved ticket to verify the content and any changed fields. Saved diagram source is
+not evidence that the tracker rendered it correctly; report rendering verification only when done.
+
+After creation or update, report the ticket type, title, tracker, identifier, URL when available, and any
 automatically inferred or filled fields. If creation is blocked, report the exact missing capability
 or decision and retain the completed clarification instead of presenting it as a created ticket.
