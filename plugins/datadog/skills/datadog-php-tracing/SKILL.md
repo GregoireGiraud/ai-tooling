@@ -45,7 +45,7 @@ Follow [hooks and helpers](references/hooks.md). One file per business feature u
 ### 5. Verify
 
 - Exercise the traced path once with `DD_TRACE_DEBUG=1`. Tracing closures are sandboxed, so their errors stay silent otherwise.
-- When a Datadog trace is reachable, check name, resource, meta, metrics, and error flag on one real trace. Otherwise state that the APM display is unverified.
+- When a Datadog trace is reachable, check name, resource, meta, metrics, and error flag on one real trace; use the `datadog` MCP span search when its tools are available. Otherwise state that the APM display is unverified.
 
 Done when every check above is reported as done or not done.
 
