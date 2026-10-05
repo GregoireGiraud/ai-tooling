@@ -1,0 +1,54 @@
+---
+name: datadog-php-tracing
+description: "Add, audit, or prune custom Datadog APM spans in PHP and Symfony projects that use ddtrace hooks in a datadog/ directory. Use when: deciding whether an operation deserves a span, tracing a feature, naming spans or tags, choosing span metadata or metrics, attaching the user or root-span context, or reviewing existing hooks for noise and duplicates."
+argument-hint: "Feature, operation, or hook file to trace or audit"
+---
+
+# Datadog PHP Tracing
+
+Decide which operations deserve a custom span, then write the hook in the project's `datadog/`
+directory. **No span** is a valid outcome, and often the right one.
+
+Personal conventions this skill enforces:
+
+- Hooks live in `datadog/`, loaded through Composer `autoload.files`. Application services stay free of tracing code.
+- Every span hook goes through `traceMethod()` or `datadogTraceMethod()` for consistent naming and resource assignment.
+- A span carries no metadata until a field answers a concrete investigation question.
+
+## Procedure
+
+### 1. Map the existing tracing
+
+- Read `datadog/instrumentation.php`, its helpers, the `infrastructure` and `domain` files, and any `datadog/AGENTS.md`.
+- List what already appears around the target: automatic spans (Symfony kernel, controllers, events, Messenger, Twig, PDO, curl, Guzzle, CLI) and existing project hooks.
+- When `datadog/` or the helpers are missing, bootstrap from the [assets](assets/datadog/instrumentation.php) as described in [Bootstrap](references/hooks.md#bootstrap).
+
+Done when you can name every existing span on the target's path.
+
+### 2. Decide per candidate
+
+Apply [what to span](references/what-to-span.md) to each candidate operation, and to each existing hook when auditing.
+Write a decision table: candidate, decision (span, child span, no span, remove), reason.
+
+Done when every candidate has a decision with a one-line reason.
+
+### 3. Name and enrich
+
+Apply [naming and data](references/naming-and-data.md) to each retained span: name, resource, then metadata, errors, and
+root or user context only where justified.
+
+### 4. Write the hooks
+
+Follow [hooks and helpers](references/hooks.md). One file per business feature under `datadog/domain/`, required from
+`datadog/domain.php`. Framework hooks belong to `datadog/infrastructure/`.
+
+### 5. Verify
+
+- Exercise the traced path once with `DD_TRACE_DEBUG=1`. Tracing closures are sandboxed, so their errors stay silent otherwise.
+- When a Datadog trace is reachable, check name, resource, meta, metrics, and error flag on one real trace. Otherwise state that the APM display is unverified.
+
+Done when every check above is reported as done or not done.
+
+## Report
+
+Return the decision table, the changed files, and the verification status, including what remains unverified.

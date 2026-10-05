@@ -38,6 +38,7 @@ The root aggregate bundle has been removed: install the plugins you need individ
 | Plugin                                             | Description                                      |
 | -------------------------------------------------- | ------------------------------------------------ |
 | [customizations](plugins/customizations/README.md) | Promote reusable development customizations      |
+| [datadog](plugins/datadog/README.md)               | Decide and write custom Datadog spans in PHP     |
 | [documentation](plugins/documentation/README.md)   | Maintain documentation grounded in the code      |
 | [git-workflow](plugins/git-workflow/README.md)     | Manage Git, GitLab, reviews, and tickets         |
 | [review](plugins/review/README.md)                 | Review maintainability and structural simplicity |

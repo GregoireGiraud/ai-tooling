@@ -1,0 +1,84 @@
+<?php
+
+function datadogTraceMethod(string $class, string $method, Closure $posthook, bool $recurse = false, bool $whenLimited = false): void
+{
+    if (!extension_loaded('ddtrace')) {
+        return;
+    }
+
+    \DDTrace\trace_method($class, $method, [
+        'posthook' => $posthook,
+        'recurse' => $recurse,
+        'instrument_when_limited' => $whenLimited ? 1 : 0,
+    ]);
+}
+
+/**
+ * @param (Closure(DDTrace\SpanData, array<int, mixed>, mixed, ?Throwable, ?object): void)|null $enrich
+ */
+function traceMethod(string $class, string $method, string $operationPrefix, ?Closure $enrich = null, bool $recurse = false, bool $whenLimited = false): void
+{
+    datadogTraceMethod(
+        $class,
+        $method,
+        function (DDTrace\SpanData $span, array $args, mixed $retval, ?Throwable $exception) use ($class, $method, $operationPrefix, $enrich): void {
+            $instance = isset($this) ? $this : null;
+
+            // Resolved per call so hook registration never autoloads application classes.
+            if (null !== $instance && $instance::class !== $class) {
+                setDatadogResource($span, $instance::class, $operationPrefix, $method);
+            } else {
+                setDatadogOperation($span, $operationPrefix, $method);
+            }
+
+            if (null !== $enrich) {
+                $enrich($span, $args, $retval, $exception, $instance);
+            }
+        },
+        $recurse,
+        $whenLimited,
+    );
+}
+
+function setDatadogOperation(DDTrace\SpanData $span, string $operationPrefix, string $method): void
+{
+    $span->name = sprintf('app.%s.%s', $operationPrefix, $method);
+}
+
+function setDatadogResource(DDTrace\SpanData $span, string $class, string $operationPrefix, string $method): void
+{
+    setDatadogOperation($span, $operationPrefix, $method);
+    $span->resource = $class.'::'.$method;
+}
+
+function setDatadogError(DDTrace\SpanData $span, string $type, string $message): void
+{
+    $span->meta['error.type'] = $type;
+    $span->meta['error.message'] = $message;
+}
+
+/** @param array<string, string> $metadata */
+function setDatadogRootContext(array $metadata): void
+{
+    $rootSpan = \function_exists('DDTrace\root_span') ? \DDTrace\root_span() : null;
+    if (null === $rootSpan) {
+        return;
+    }
+
+    foreach ($metadata as $key => $value) {
+        $rootSpan->meta[$key] = $value;
+    }
+}
+
+function setDatadogRootError(string $type, string $message): void
+{
+    setDatadogRootContext([
+        'error.type' => $type,
+        'error.message' => $message,
+    ]);
+}
+
+function boundedDatadogValue(string $value, int $maxLength = 4096): string
+{
+    return mb_strimwidth($value, 0, $maxLength, '…');
+}
