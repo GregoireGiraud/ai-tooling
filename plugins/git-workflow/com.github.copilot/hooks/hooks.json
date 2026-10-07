@@ -4,7 +4,7 @@
     "sessionStart": [
       {
         "type": "command",
-        "bash": "bash \"${PLUGIN_ROOT}/hooks/bash/git-repo-status.sh\"",
+        "bash": "root=\"${PLUGIN_ROOT}\"; case \"$root\" in [A-Za-z]:[\\\\/]*) root=\"$(wslpath -u \"$root\")\" ;; esac; bash \"$root/hooks/bash/git-repo-status.sh\"",
         "timeoutSec": 5
       }
     ]

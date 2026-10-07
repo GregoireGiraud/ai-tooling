@@ -15,6 +15,20 @@ Python 3, and GNU `timeout` must be available in the hook execution environment;
 `glab` is optional. This is a Bash hook, so use a Linux/WSL extension host rather
 than assuming a native Windows PowerShell session can execute it.
 
+## Windows VS Code with WSL
+
+When VS Code is installed on Windows and the hook runs in WSL, the editor can pass
+a Windows plugin root such as `C:\Users\me\.vscode\agent-plugins\...`. Bash then
+reports `No such file or directory`. Since 0.9.3, the Copilot adapter converts
+drive-letter roots with `wslpath -u` and leaves POSIX roots unchanged.
+
+If the error persists:
+
+1. Update the Git Workflow plugin and reload the window.
+2. Check that `wslpath -u 'C:\Users'` works in the WSL shell.
+3. Alternatively, install the plugin from inside WSL, for example with Copilot
+   CLI, so its root is already a Linux path.
+
 ## Deterministic checks
 
 Run `make validate test` or the full `make lint`. Tests execute the

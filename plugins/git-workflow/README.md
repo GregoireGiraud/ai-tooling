@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.9.2** | [ai-tooling marketplace](../..)
+**Version: 0.9.3** | [ai-tooling marketplace](../..)
 
 Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and Claude Code.
 
@@ -39,6 +39,10 @@ See [verified compatibility](../../README.md#verified-compatibility-and-codex-li
 The branch and MR workflow uses the optional upstream [visual-pr plugin](../../docs/upstream-plugins.md) to compose a concise review description. It creates the GitLab MR directly and prints its URL. The ticket workflow selects useful inline views and may use the optional `show-me` plugin for representation guidance; it also works without that plugin.
 
 ## History
+
+### v0.9.3
+
+- Convert a Windows `PLUGIN_ROOT` with `wslpath` when VS Code installed on Windows runs the Copilot hook in WSL.
 
 ### v0.9.2
 

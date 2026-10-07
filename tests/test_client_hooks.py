@@ -67,6 +67,18 @@ class ClientHookTest(unittest.TestCase):
                 validator.validate_hook_command(self.plugin, self.command(client), client)
                 self.execute(client)
 
+    def test_copilot_converts_windows_root_for_wsl(self):
+        bin_dir = self.root / 'bin'
+        bin_dir.mkdir()
+        fake = bin_dir / 'wslpath'
+        fake.write_text(f'#!/usr/bin/env bash\n[[ "$1 $2" == "-u C:\\Users\\me\\plugin" ]] && printf %s "{self.plugin}"\n')
+        fake.chmod(0o755)
+        env = dict(os.environ, PLUGIN_ROOT='C:\\Users\\me\\plugin', PATH=f"{bin_dir}:{os.environ['PATH']}")
+        result = subprocess.run(['bash', '-c', self.command('Copilot')], cwd=self.root, env=env, text=True,
+                                input=json.dumps({'cwd': str(self.repo)}), capture_output=True, timeout=10)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn('workspace repository is on branch main', json.loads(result.stdout)['additionalContext'])
+
     def test_regular_file_stdin(self):
         subprocess.run(['git', 'init', '-q', '-b', 'main', str(self.root / 'decoy')], check=True)
         self.execute('Claude', file_input=True)

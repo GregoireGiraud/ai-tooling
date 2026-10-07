@@ -198,9 +198,15 @@ def validate_mcp(plugin_root: Path, validator: Draft202012Validator) -> None:
                 raise ValueError(f"{config}: missing command for MCP server {name}: {command}")
 
 
+COPILOT_WSL_PREFIX = r'root="${PLUGIN_ROOT}"; case "$root" in [A-Za-z]:[\\/]*) root="$(wslpath -u "$root")" ;; esac; '
+
+
 def validate_hook_command(plugin_root: Path, command: str, client: str) -> None:
     if not isinstance(command, str) or not command.strip():
         raise ValueError(f"{plugin_root}: {client} hook command must be a non-empty string")
+    # Windows-hosted VS Code passes a Windows plugin root to the WSL shell.
+    if client == "Copilot" and command.startswith(COPILOT_WSL_PREFIX):
+        command = command.removeprefix(COPILOT_WSL_PREFIX).replace('"$root/', '"${PLUGIN_ROOT}/', 1)
     try:
         words = shlex.split(command)
     except ValueError as error:
