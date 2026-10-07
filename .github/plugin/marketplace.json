@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "A public marketplace of portable plugins for Codex, GitHub Copilot, and Claude Code.",
-    "version": "0.6.1"
+    "version": "0.7.0"
   },
   "plugins": [
     {

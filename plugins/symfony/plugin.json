@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "symfony",
-  "description": "Integrate isolated external HTTP APIs in Symfony.",
-  "version": "0.1.2",
+  "description": "Symfony conventions for isolated external HTTP APIs and console commands.",
+  "version": "0.1.3",
   "author": {
     "name": "Gregoire Giraud"
   },
@@ -19,8 +19,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Symfony",
-        "shortDescription": "Integrate isolated external HTTP APIs in Symfony.",
-        "longDescription": "Integrate isolated external HTTP APIs in Symfony.",
+        "shortDescription": "Symfony conventions for external HTTP APIs and console commands.",
+        "longDescription": "Symfony conventions for isolated external HTTP API integrations and categorized console commands.",
         "developerName": "Gregoire Giraud",
         "category": "developer-tools",
         "capabilities": [
