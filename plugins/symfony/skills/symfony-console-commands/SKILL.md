@@ -64,7 +64,7 @@ final class NormalizePhoneNumbersCommand
     ) {
     }
 
-    public function __invoke(SymfonyStyle $io, #[Option] bool $dryRun = false): int
+    public function __invoke(SymfonyStyle $io, #[Option] int $batchSize = 500): int
     {
         // ...
 
@@ -89,7 +89,7 @@ tests green.
 ### SFC-05: One-shots are safe to rerun
 
 A one-shot only touches rows that still need the change, so a second run (after a crash or by
-mistake) is harmless. When it writes data, it offers `--dry-run` reporting what it would change.
+mistake) is harmless.
 
 ### SFC-06: Renames move schedules in the same release
 

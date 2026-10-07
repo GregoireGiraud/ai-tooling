@@ -31,24 +31,35 @@ fully live everywhere?" No means `release`.
 
 ### FF-02: One registry per repository
 
-The registry lives at `docs/tech/feature-flags.md`, one table for the whole repository. A flag read
+The registry lives at `docs/tech/feature-flags.md`, with one table per kind (`## Release flags`,
+`## Ops flags`), so the kind is the heading and needs no column. A flag read
 under several names (for example `CONTACT_MERGE_ENABLED` and `PUBLIC_CONTACT_MERGE_ENABLED`) is one
 row listing every name, because they retire together.
 
 ### FF-03: Required columns
 
+| Table     | Columns                          |
+| --------- | -------------------------------- |
+| `release` | Flag, Purpose, Retirement, Added |
+| `ops`     | Flag, Purpose, Added             |
+
 | Column     | Content                                                         |
 | ---------- | --------------------------------------------------------------- |
 | Flag       | Variable name(s) exactly as read by the code                    |
-| Kind       | `release` or `ops`                                              |
 | Purpose    | What the flag gates, in one sentence a newcomer understands     |
-| Retirement | `release`: a date or a verifiable condition. `ops`: `permanent` |
+| Retirement | A date or a verifiable condition (release flags only)           |
+| Added      | Date the flag reached the default branch, with a link to its MR |
 
-Repositories may add columns (per-environment values, owner, introduced in, ticket, notes).
-Optional columns may be left empty; required columns may not.
+`ops` flags are permanent, so they carry no retirement column. Repositories may add columns
+(per-environment values, owner, ticket, notes). Optional columns may be left empty; required
+columns may not. Review-time columns such as a keep or remove decision are temporary: drop them
+once the decisions are applied.
 
 A good retirement condition is observable by someone else: "after vCard import is live for every address book",
 "2026-12-31", "once 1.25.0 is in production for two weeks". "Later" or "TBD" are invalid.
+
+`Added` tells a reader how long a `release` flag has been waiting. For an existing flag, find the first commit with
+`git log --reverse -S <FLAG>` and ask the forge which merged MR contains it. Link the commit when no MR does.
 
 ### FF-04: Update the registry in the same merge request
 
@@ -98,6 +109,13 @@ Done when every flag read by the code has exactly one row and every overdue row 
 
 Rules: [feature-flags-registry](https://gitlab.com/GregoireGiraud/ai-tooling/-/blob/main/plugins/documentation/skills/feature-flags-registry/SKILL.md)
 
-| Flag | Kind | Purpose | Retirement |
-| ---- | ---- | ------- | ---------- |
+## Release flags
+
+| Flag | Purpose | Retirement | Added |
+| ---- | ------- | ---------- | ----- |
+
+## Ops flags
+
+| Flag | Purpose | Added |
+| ---- | ------- | ----- |
 ```

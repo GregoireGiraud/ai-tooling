@@ -5,7 +5,7 @@ description: "Maintain a repository's console command catalog in docs/tech/comma
 
 # Commands catalog
 
-Every console command an application ships is listed in one Markdown catalog with its category,
+Every console command an application ships is listed in one Markdown catalog, in the table for its category,
 so one-shot commands are visible debt with a planned deletion instead of code nobody dares remove.
 A command that is not in the catalog is a review finding.
 
@@ -28,20 +28,33 @@ schedule must be removed once it has done its work.
 
 ### CMD-02: One catalog per application
 
-The catalog lives at `docs/tech/commands.md`, one table per application. Detailed
+The catalog lives at `docs/tech/commands.md`, with one table per category (`## Cron`, `## Ops`,
+`## One-shots`), so the category is the heading and needs no column. Detailed
 per-command documentation is optional and reserved for complex `ops` commands; link it from the row.
 
 ### CMD-03: Required columns
 
-| Column     | Content                                                          |
-| ---------- | ---------------------------------------------------------------- |
-| Command    | Command name exactly as invoked                                  |
-| Category   | `cron`, `ops`, or `oneShot`                                      |
-| Purpose    | What it does, in one sentence a newcomer understands             |
-| Retirement | `oneShot`: a date or a verifiable condition. Others: `permanent` |
+| Table     | Columns                             |
+| --------- | ----------------------------------- |
+| `cron`    | Command, Purpose, Added             |
+| `ops`     | Command, Purpose, Added             |
+| `oneShot` | Command, Purpose, Retirement, Added |
 
-Repositories may add columns (domain, schedule, environments run in, ran in production on, owner,
-ticket). Optional columns may be left empty; required columns may not.
+| Column     | Content                                                            |
+| ---------- | ------------------------------------------------------------------ |
+| Command    | Command name exactly as invoked                                    |
+| Purpose    | What it does, in one sentence a newcomer understands               |
+| Retirement | A date or a verifiable condition (one-shots only)                  |
+| Added      | Date the command reached the default branch, with a link to its MR |
+
+`cron` and `ops` commands are permanent, so they carry no retirement column. Repositories may add
+columns (domain, schedule, environments run in, ran in production on, owner, ticket). Optional
+columns may be left empty; required columns may not. Review-time columns such as a keep or remove
+decision are temporary: drop them once the decisions are applied.
+
+`Added` tells a reader how long a `oneShot` has been waiting. For an existing command, find the
+first commit with `git log --reverse -S <command-name>` and ask the forge which merged MR contains
+it. Link the commit when no MR does.
 
 A good retirement condition is observable by someone else: "after it ran in production",
 "once 1.25.0 is deployed everywhere", "2026-12-31". "Later" or "TBD" are invalid.
@@ -106,6 +119,18 @@ Done when every registered command has exactly one row and every overdue row is 
 
 Rules: [commands-catalog](https://gitlab.com/GregoireGiraud/ai-tooling/-/blob/main/plugins/documentation/skills/commands-catalog/SKILL.md)
 
-| Command | Category | Purpose | Retirement |
-| ------- | -------- | ------- | ---------- |
+## Cron
+
+| Command | Purpose | Added |
+| ------- | ------- | ----- |
+
+## Ops
+
+| Command | Purpose | Added |
+| ------- | ------- | ----- |
+
+## One-shots
+
+| Command | Purpose | Retirement | Added |
+| ------- | ------- | ---------- | ----- |
 ```
