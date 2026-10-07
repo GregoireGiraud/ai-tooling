@@ -18,10 +18,10 @@ Rules carry stable IDs (`FF-xx`) so reviewers can cite them in merge request com
 A **feature flag** is a switch that turns application behavior on or off without a code change.
 Every flag has exactly one kind:
 
-| Kind      | Meaning                                                                        | Retirement  |
-| --------- | ------------------------------------------------------------------------------ | ----------- |
-| `release` | Temporary. Ships code dark, or rolls a feature out environment by environment. | Required    |
-| `ops`     | Permanent. Kill switch, integration toggle, maintenance mode.                  | `permanent` |
+| Kind      | Meaning                                                                        | Retirement |
+| --------- | ------------------------------------------------------------------------------ | ---------- |
+| `release` | Temporary. Ships code dark, or rolls a feature out environment by environment. | Required   |
+| `ops`     | Permanent. Kill switch, integration toggle, maintenance mode.                  | None       |
 
 These are configuration, and stay out of the registry: URLs, credentials, timeouts, batch sizes,
 environment identity, and per-entity product settings stored in the database.

@@ -1,6 +1,6 @@
 # documentation
 
-**Version: 0.2.0** | [ai-tooling marketplace](../..)
+**Version: 0.2.1** | [ai-tooling marketplace](../..)
 
 The `documentation` plugin packages a documentation-first workflow as a reusable Copilot agent and portable skill,
 plus stack-agnostic registries that keep feature flags, console commands, and deployment steps documented in the repository.
@@ -16,6 +16,10 @@ plus stack-agnostic registries that keep feature flags, console commands, and de
 | [documentation](com.github.copilot/agents/documentation.agent.md) | Agent | Copilot-specific selectable documentation persona                                               |
 
 ## History
+
+### v0.2.1
+
+- Category tables in `feature-flags-registry` and `commands-catalog` show `None` instead of `permanent` for permanent items, matching their missing retirement column.
 
 ### v0.2.0
 

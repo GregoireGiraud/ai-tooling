@@ -16,11 +16,11 @@ Framework-specific layout and syntax live in stack skills (for Symfony: `symfony
 
 ### CMD-01: Every command has one category
 
-| Category  | Meaning                                                                    | Retirement  |
-| --------- | -------------------------------------------------------------------------- | ----------- |
-| `cron`    | Runs on a schedule (Kubernetes CronJob, crontab, framework scheduler).     | `permanent` |
-| `ops`     | Permanent and run by hand: maintenance, diagnostics, recovery, reindexing. | `permanent` |
-| `oneShot` | Runs once per environment (or a bounded number of times), then is deleted. | Required    |
+| Category  | Meaning                                                                    | Retirement |
+| --------- | -------------------------------------------------------------------------- | ---------- |
+| `cron`    | Runs on a schedule (Kubernetes CronJob, crontab, framework scheduler).     | None       |
+| `ops`     | Permanent and run by hand: maintenance, diagnostics, recovery, reindexing. | None       |
+| `oneShot` | Runs once per environment (or a bounded number of times), then is deleted. | Required   |
 
 A command that "might be useful again someday" after its run is a `oneShot`; reuse is rare and
 git history keeps it. A `oneShot` running on a schedule is a smell: either it is a `cron`, or the
