@@ -98,3 +98,14 @@ class ClientHookTest(unittest.TestCase):
                 with self.subTest(client=client, command=command):
                     with self.assertRaises(ValueError):
                         validator.validate_hook_command(self.plugin, command, client)
+
+    def test_shared_hook_has_lf_checkout_policy(self):
+        script = 'plugins/git-workflow/hooks/bash/git-repo-status.sh'
+        result = subprocess.run(
+            ['git', 'check-attr', 'eol', '--', script],
+            cwd=ROOT,
+            check=True,
+            text=True,
+            capture_output=True,
+        )
+        self.assertEqual(f'{script}: eol: lf\n', result.stdout)

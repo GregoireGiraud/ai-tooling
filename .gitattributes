@@ -1,0 +1,1 @@
+plugins/git-workflow/hooks/bash/git-repo-status.sh text eol=lf

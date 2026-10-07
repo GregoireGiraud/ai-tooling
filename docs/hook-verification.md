@@ -22,6 +22,11 @@ a Windows plugin root such as `C:\Users\me\.vscode\agent-plugins\...`. Bash then
 reports `No such file or directory`. Since 0.9.3, the Copilot adapter converts
 drive-letter roots with `wslpath -u` and leaves POSIX roots unchanged.
 
+Errors such as `set: -\r: invalid option` indicate that the shared script was
+checked out with CRLF line endings. Since 0.9.4, a Git attribute keeps the script
+at LF on Windows checkouts. Refresh an existing plugin installation to apply the
+attribute; if needed, normalize `hooks/bash/git-repo-status.sh` to LF manually.
+
 If the error persists:
 
 1. Update the Git Workflow plugin and reload the window.
