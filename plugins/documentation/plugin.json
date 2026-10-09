@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "documentation",
-  "description": "Create and maintain documentation grounded in the code, including feature flag, command, and release note registries.",
-  "version": "0.2.1",
+  "description": "Create, audit, and maintain repository documentation against its sources, including feature flag, command, and release note registries.",
+  "version": "0.2.2",
   "author": {
     "name": "Gregoire Giraud"
   },
@@ -18,15 +18,15 @@
     "com.openai": {
       "interface": {
         "displayName": "Documentation",
-        "shortDescription": "Create and maintain documentation grounded in the code.",
-        "longDescription": "Create and maintain documentation grounded in the code, including feature flag, console command, and release note registries.",
+        "shortDescription": "Write and audit repository documentation against its sources.",
+        "longDescription": "Decide when documentation adds durable value, then write or audit it against implementation and other sources, including feature flag, console command, and release note registries.",
         "developerName": "Gregoire Giraud",
         "category": "documentation",
         "capabilities": [
           "Interactive",
           "Write"
         ],
-        "defaultPrompt": "Update this project's documentation."
+        "defaultPrompt": "Check whether this project's documentation needs an update."
       }
     }
   }
