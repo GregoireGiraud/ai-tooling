@@ -1,9 +1,25 @@
 #!/usr/bin/env bash
 set -u
 
+readonly GLAB_TIMEOUT='2s'
+
 # Wrapper for git commands with timeout protection
 git_timeout() {
     timeout 1 git "$@" 2>/dev/null
+}
+
+# Run glab under the timeout and store its output and exit code in the given directory
+run_glab() {
+    local name="$1"
+    local result_dir="$2"
+    local output=""
+    local exit_code=0
+    shift 2
+
+    output="$(timeout --kill-after=0.1 "$GLAB_TIMEOUT" glab "$@" 2>&1)"
+    exit_code=$?
+    printf '%s' "$output" >"$result_dir/$name.out"
+    printf '%s' "$exit_code" >"$result_dir/$name.code"
 }
 
 emit_continue() {
@@ -181,6 +197,7 @@ mr_context() {
     local comments_exit_code=0
     local unresolved_comments_count=""
     local comments_context_value=""
+    local result_dir=""
 
     if [[ "$branch" == 'detached' ]]; then
         printf '%s\n' 'MR: unavailable(detached)'
@@ -197,7 +214,7 @@ mr_context() {
         return 0
     fi
 
-    list_output="$(timeout --kill-after=0.1 1s glab mr list --repo "$remote_url" --source-branch="$branch" --per-page=1 --output=json 2>&1)"
+    list_output="$(timeout --kill-after=0.1 "$GLAB_TIMEOUT" glab mr list --repo "$remote_url" --source-branch="$branch" --per-page=1 --output=json 2>&1)"
     list_exit_code=$?
     if [[ "$list_exit_code" -ne 0 ]]; then
         printf 'MR lookup unavailable (glab %s)\n' "$(glab_failure_status "$list_exit_code" "$list_output")"
@@ -221,8 +238,16 @@ mr_context() {
         return 0
     fi
 
-    details_output="$(timeout --kill-after=0.1 1s glab api "projects/$project_id/merge_requests/${iid#!}" 2>&1)"
-    details_exit_code=$?
+    result_dir="$(mktemp -d)"
+    run_glab details "$result_dir" api "projects/$project_id/merge_requests/${iid#!}" &
+    run_glab comments "$result_dir" api "projects/$project_id/merge_requests/${iid#!}/discussions?per_page=100" &
+    wait
+    details_output="$(<"$result_dir/details.out")"
+    details_exit_code="$(<"$result_dir/details.code")"
+    comments_output="$(<"$result_dir/comments.out")"
+    comments_exit_code="$(<"$result_dir/comments.code")"
+    rm -rf "$result_dir"
+
     if [[ "$details_exit_code" -ne 0 ]]; then
         pipeline_context_value="CI unavailable (glab $(glab_failure_status "$details_exit_code" "$details_output"))"
     else
@@ -233,8 +258,6 @@ mr_context() {
         pipeline_context_value="$(pipeline_context "$pipeline_status")"
     fi
 
-    comments_output="$(timeout --kill-after=0.1 1s glab api "projects/$project_id/merge_requests/${iid#!}/discussions?per_page=100" 2>&1)"
-    comments_exit_code=$?
     if [[ "$comments_exit_code" -ne 0 ]]; then
         comments_context_value="unresolved comments unavailable (glab $(glab_failure_status "$comments_exit_code" "$comments_output"))"
     else
@@ -424,8 +447,16 @@ if (( ${#repo_targets[@]} == 1 )); then
     include_pipeline="true"
 fi
 
-for repo_root in "${repo_targets[@]}"; do
-    summary="$(summarize_repo "$repo_root" "$include_pipeline")"
+summary_dir="$(mktemp -d)"
+trap 'rm -rf "$summary_dir"' EXIT
+
+for index in "${!repo_targets[@]}"; do
+    summarize_repo "${repo_targets[$index]}" "$include_pipeline" >"$summary_dir/$index" &
+done
+wait
+
+for index in "${!repo_targets[@]}"; do
+    summary="$(<"$summary_dir/$index")"
     if [[ -n "$summary" ]]; then
         summaries+=("$summary")
     fi

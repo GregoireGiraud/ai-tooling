@@ -67,6 +67,17 @@ class GitRepoStatusHookTest(unittest.TestCase):
         context = self.run_hook(repo, str(fake_bin))["hookSpecificOutput"]["additionalContext"]
         self.assertIn("MR lookup unavailable (glab invalid response)", context)
 
+    def test_slow_glab_lookup_within_timeout_succeeds(self):
+        repo = self.init_repo("example")
+        subprocess.run(["git", "-C", str(repo), "remote", "add", "origin", "https://gitlab.com/example/project.git"], check=True)
+        fake_bin = self.root / "bin"
+        fake_bin.mkdir()
+        glab = fake_bin / "glab"
+        glab.write_text("#!/bin/sh\nsleep 1.5\nprintf '[]\\n'\n")
+        glab.chmod(0o755)
+        context = self.run_hook(repo, str(fake_bin))["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("No MR opened", context)
+
 
 if __name__ == "__main__":
     unittest.main()

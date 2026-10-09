@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.9.4** | [ai-tooling marketplace](../..)
+**Version: 0.9.5** | [ai-tooling marketplace](../..)
 
 Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and Claude Code.
 
@@ -39,6 +39,11 @@ See [verified compatibility](../../README.md#verified-compatibility-and-codex-li
 The branch and MR workflow uses the optional upstream [visual-pr plugin](../../docs/upstream-plugins.md) to compose a concise review description. It creates the GitLab MR directly and prints its URL. The ticket workflow selects useful inline views and may use the optional `show-me` plugin for representation guidance; it also works without that plugin.
 
 ## History
+
+### v0.9.5
+
+- Raise the `glab` lookup timeout from one to two seconds to reduce spurious `glab timeout` states.
+- Run repository summaries and the pipeline and discussion lookups in parallel to keep session start fast.
 
 ### v0.9.4
 
