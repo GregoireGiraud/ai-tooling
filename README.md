@@ -35,14 +35,14 @@ The root aggregate bundle has been removed: install the plugins you need individ
 
 ## Available plugins
 
-| Plugin                                             | Description                                      |
-| -------------------------------------------------- | ------------------------------------------------ |
-| [customizations](plugins/customizations/README.md) | Promote reusable development customizations      |
-| [datadog](plugins/datadog/README.md)               | Decide and write custom Datadog spans in PHP     |
-| [documentation](plugins/documentation/README.md)   | Decide when durable documentation is needed      |
-| [git-workflow](plugins/git-workflow/README.md)     | Manage Git, GitLab, reviews, and tickets         |
-| [review](plugins/review/README.md)                 | Review maintainability and structural simplicity |
-| [symfony](plugins/symfony/README.md)               | Integrate isolated external HTTP APIs in Symfony |
+| Plugin                                             | Description                                       |
+| -------------------------------------------------- | ------------------------------------------------- |
+| [customizations](plugins/customizations/README.md) | Promote reusable development customizations       |
+| [datadog](plugins/datadog/README.md)               | Decide and write custom Datadog spans in PHP      |
+| [documentation](plugins/documentation/README.md)   | Decide when durable documentation is needed       |
+| [git-workflow](plugins/git-workflow/README.md)     | Manage Git, GitLab, reviews, and tickets          |
+| [review](plugins/review/README.md)                 | Review maintainability and structural simplicity  |
+| [symfony](plugins/symfony/README.md)               | Design Symfony integrations, commands, and errors |
 
 Upstream plugins are also available without copying their skills: [show-me and visual-pr](docs/upstream-plugins.md). Local package versions are listed in each plugin README.
 

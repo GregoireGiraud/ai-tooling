@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "symfony",
-  "description": "Symfony conventions for isolated external HTTP APIs and console commands.",
-  "version": "0.2.0",
+  "description": "Symfony conventions for external HTTP APIs, console commands, and error contracts.",
+  "version": "0.3.0",
   "author": {
     "name": "Gregoire Giraud"
   },
@@ -19,8 +19,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Symfony",
-        "shortDescription": "Symfony conventions for external HTTP APIs and console commands.",
-        "longDescription": "Symfony conventions for isolated external HTTP API integrations and categorized console commands.",
+        "shortDescription": "Symfony conventions for integrations, commands, and errors.",
+        "longDescription": "Symfony conventions for isolated external HTTP APIs, categorized console commands, and RFC 9457 error contracts.",
         "developerName": "Gregoire Giraud",
         "category": "developer-tools",
         "capabilities": [
