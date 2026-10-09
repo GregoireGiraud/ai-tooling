@@ -39,7 +39,7 @@ The root aggregate bundle has been removed: install the plugins you need individ
 | -------------------------------------------------- | ------------------------------------------------ |
 | [customizations](plugins/customizations/README.md) | Promote reusable development customizations      |
 | [datadog](plugins/datadog/README.md)               | Decide and write custom Datadog spans in PHP     |
-| [documentation](plugins/documentation/README.md)   | Maintain documentation grounded in the code      |
+| [documentation](plugins/documentation/README.md)   | Decide when durable documentation is needed      |
 | [git-workflow](plugins/git-workflow/README.md)     | Manage Git, GitLab, reviews, and tickets         |
 | [review](plugins/review/README.md)                 | Review maintainability and structural simplicity |
 | [symfony](plugins/symfony/README.md)               | Integrate isolated external HTTP APIs in Symfony |
@@ -78,6 +78,22 @@ claude plugin install git-workflow@ai-tooling
 For the remote catalog: `make claude-gitlab-marketplace`.
 All five local plugins expose their skills to Claude Code; the documentation persona remains specific
 to Copilot. The Git hook uses a shared script and client-specific configuration formats.
+
+### Refresh Codex and Copilot
+
+Add this optional function to your shell configuration, then run `freshMarket` after marketplace changes are merged:
+
+```bash
+freshMarket() {
+    echo "==> Codex: refresh marketplaces"
+    codex plugin marketplace upgrade || return $?
+
+    echo "==> Copilot: refresh marketplaces and update plugins"
+    copilot plugin marketplace update && copilot plugin update --all
+}
+```
+
+This refreshes every configured marketplace and updates every installed Copilot plugin. Check the installed plugin version with `codex plugin list --json` and `copilot plugin list`; start a new conversation to load updated skills.
 
 ### Verified compatibility and Codex limitation
 
