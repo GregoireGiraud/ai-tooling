@@ -43,6 +43,7 @@ The root aggregate bundle has been removed: install the plugins you need individ
 | [git-workflow](plugins/git-workflow/README.md)     | Manage Git, GitLab, reviews, and tickets          |
 | [review](plugins/review/README.md)                 | Review maintainability and structural simplicity  |
 | [symfony](plugins/symfony/README.md)               | Design Symfony integrations, commands, and errors |
+| [writing](plugins/writing/README.md)               | Edit English and French prose with unslop         |
 
 Upstream plugins are also available without copying their skills: [show-me and visual-pr](docs/upstream-plugins.md). Local package versions are listed in each plugin README.
 
@@ -76,7 +77,7 @@ claude plugin install git-workflow@ai-tooling
 ```
 
 For the remote catalog: `make claude-gitlab-marketplace`.
-All five local plugins expose their skills to Claude Code; the documentation persona remains specific
+Local plugins expose their skills to Claude Code; the documentation persona remains specific
 to Copilot. The Git hook uses a shared script and client-specific configuration formats.
 
 ### Refresh Codex and Copilot
@@ -97,8 +98,9 @@ This refreshes every configured marketplace and updates every installed Copilot 
 
 ### Verified compatibility and Codex limitation
 
-All five plugins install with Codex CLI **0.158.0**, Copilot CLI **1.0.87**, and Claude Code
-**2.1.288**. Codex and Copilot discover all 17 skills; Claude Code inventories the same skills
+The October 3, 2026 compatibility check covered five plugins with Codex CLI **0.158.0**,
+Copilot CLI **1.0.87**, and Claude Code **2.1.288**. Codex and Copilot discovered all 17 skills;
+Claude Code inventoried the same skills
 and its `SessionStart` hook.
 
 **Codex CLI 0.158.0 ignores hooks in Agent Plugins packages**, even with a legacy compatibility

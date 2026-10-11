@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "writing",
+  "description": "Edit prose to remove AI writing patterns, with shared rules and English and French references.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Gregoire Giraud"
+  },
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "editing",
+    "unslop",
+    "english",
+    "french"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Writing",
+        "shortDescription": "Remove AI writing patterns from English and French prose.",
+        "longDescription": "Edit docs, READMEs, tickets, pull request descriptions, articles, and messages with shared editing rules and language-specific examples.",
+        "developerName": "Gregoire Giraud",
+        "category": "documentation",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "defaultPrompt": "Use unslop to edit this text while preserving its meaning and language."
+      }
+    }
+  }
+}

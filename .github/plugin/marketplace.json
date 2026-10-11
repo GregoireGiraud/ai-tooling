@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "A public marketplace of portable plugins for Codex, GitHub Copilot, and Claude Code.",
-    "version": "0.7.4"
+    "version": "0.7.5"
   },
   "plugins": [
     {
@@ -31,6 +31,10 @@
     {
       "name": "symfony",
       "source": "./plugins/symfony"
+    },
+    {
+      "name": "writing",
+      "source": "./plugins/writing"
     },
     {
       "name": "show-me",
