@@ -118,8 +118,9 @@ language defaults.
 
 ## Versions and checks
 
-For a published local-package change, increment its patch version once in the canonical manifest and
-README. Keep the Copilot and Claude catalog revisions equal. Keep plugin names and order aligned across all catalogs. Update remote pins through `scripts/upstream-plugins.json` and its client adapters.
+Use the repository-local [versioning skill](.agents/skills/versioning/SKILL.md) to classify plugin
+and marketplace changes and select their versions. Keep plugin names and order aligned across all
+catalogs. Update remote pins through `scripts/upstream-plugins.json` and its client adapters.
 
 ```bash
 make format
