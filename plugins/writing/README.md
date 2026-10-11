@@ -10,8 +10,9 @@ Edit prose to remove AI writing patterns, with shared rules and English and Fren
 
 ## Usage
 
-Invoke `unslop` for documentation, READMEs, tickets, pull request descriptions, articles,
-or messages. The skill remains explicitly invoked, as in the upstream version.
+The description requires agents to apply `unslop` whenever they write or edit prose,
+including every reply, progress update, document, ticket, pull request description,
+article, and message. Automatic invocation is enabled; explicit invocation remains available.
 It edits prose; it does not create tickets, publish messages, or manage documentation placement.
 
 The shared rules live in `SKILL.md`. It selects [English](skills/unslop/references/en.md)
@@ -44,6 +45,8 @@ explanations for language-specific entries into `references/en.md`,
 and adds French examples in `references/fr.md`. Numbers are bold labels so formatters preserve
 the upstream gaps. Meaning, tone, and material qualifications remain part of the editing contract;
 the adaptation does not add the personality-writing step from the separate `noodle` version.
+It also enables automatic invocation and makes the upstream "Must always apply" intent explicit
+for every prose response and artifact, without requiring poteto-mode.
 
 ## History
 
@@ -51,4 +54,5 @@ the adaptation does not add the personality-writing step from the separate `nood
 
 - Add `unslop`, adapted from poteto's pstack skill, with the shared rules and their stable identifiers.
 - Select English and French references by passage language, including bilingual text.
+- Apply automatically to all prose, including user replies and progress updates.
 - Publish the same skill for Codex, GitHub Copilot, and Claude Code, with upstream attribution and the MIT license.

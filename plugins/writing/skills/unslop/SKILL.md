@@ -1,11 +1,16 @@
 ---
 name: unslop
-description: Remove AI writing patterns from prose while preserving meaning and tone, with English and French references.
-disable-model-invocation: true
+description: >-
+  Always apply when writing or editing prose, including every reply to the user,
+  progress update, document, ticket, pull request description, article, and message.
+  Remove AI writing patterns while preserving meaning and tone, with English and French references.
 license: MIT
 ---
 
 # Unslop
+
+Apply these rules as you write any prose, including intermediate updates and final replies.
+Select the relevant language reference before drafting; check the result before sending or saving it.
 
 Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Preserve meaning
 and match the intended tone. Keep facts, material qualifications, technical identifiers,
