@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shlex
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -23,6 +25,7 @@ PLUGIN_SCHEMA = ROOT / "scripts" / "schemas" / "plugin.schema.json"
 MCP_SCHEMA = ROOT / "scripts" / "schemas" / "mcp.schema.json"
 CLAUDE_MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
 UPSTREAM_PLUGINS = ROOT / "scripts" / "upstream-plugins.json"
+BASE_REF = os.environ.get("VALIDATE_BASE_REF", "origin/main")
 VERSION_RE = re.compile(r"\*\*Version:\s*([^*]+)\*\*")
 SKILL_NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -417,12 +420,73 @@ def validate_agents_all() -> None:
         validate_agents(root)
 
 
+def git_lines(*args: str) -> list[str]:
+    result = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        raise ValueError(f"git {args[0]} failed: {result.stderr.strip()}")
+    return result.stdout.splitlines()
+
+
+def base_blob(relative_path: str) -> str | None:
+    result = subprocess.run(
+        ["git", "-C", str(ROOT), "show", f"{BASE_REF}:{relative_path}"], capture_output=True, text=True, check=False
+    )
+    return result.stdout if result.returncode == 0 else None
+
+
+def changed_plugin_names() -> set[str]:
+    if subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "--verify", "--quiet", f"{BASE_REF}^{{commit}}"],
+        capture_output=True,
+        check=False,
+    ).returncode != 0:
+        raise ValueError(f"base ref {BASE_REF} is unavailable; fetch it or set VALIDATE_BASE_REF")
+    paths = git_lines("diff", "--name-only", BASE_REF, "--", "plugins")
+    paths += git_lines("ls-files", "--others", "--exclude-standard", "--", "plugins")
+    return {path.split("/")[1] for path in paths if len(path.split("/")) > 2 and path.startswith("plugins/")}
+
+
+def parse_version(value: Any, label: str) -> tuple[int, ...]:
+    if not isinstance(value, str) or re.fullmatch(r"\d+\.\d+\.\d+", value) is None:
+        raise ValueError(f"{label} must have a MAJOR.MINOR.PATCH version")
+    return tuple(int(part) for part in value.split("."))
+
+
+def validate_version_bumps() -> None:
+    changed = changed_plugin_names()
+    if not changed:
+        return
+    for name in sorted(changed):
+        manifest = PLUGINS_ROOT / name / "plugin.json"
+        if not manifest.is_file():
+            continue
+        relative = manifest.relative_to(ROOT).as_posix()
+        base_text = base_blob(relative)
+        if base_text is None:
+            continue
+        current_text = load_json(manifest).get("version")
+        previous_text = json.loads(base_text).get("version")
+        if parse_version(current_text, relative) <= parse_version(previous_text, f"{BASE_REF}:{relative}"):
+            raise ValueError(f"{name} changed; version {current_text} must be greater than {BASE_REF} version {previous_text}")
+
+    for catalog in (COPILOT_MARKETPLACE, CLAUDE_MARKETPLACE):
+        relative = catalog.relative_to(ROOT).as_posix()
+        base_text = base_blob(relative)
+        if base_text is None:
+            continue
+        current_text = load_json(catalog).get("metadata", {}).get("version")
+        previous_text = json.loads(base_text).get("metadata", {}).get("version")
+        if parse_version(current_text, relative) <= parse_version(previous_text, f"{BASE_REF}:{relative}"):
+            raise ValueError(f"{relative} revision must be greater than {BASE_REF} when a plugin changes: {current_text}")
+
+
 CHECKS = {
     "packaging": validate_packaging,
     "schemas": validate_schemas,
     "skills": validate_skills,
     "references": validate_references,
     "catalogs": validate_catalogs,
+    "versions": validate_version_bumps,
     "hooks": validate_hooks_all,
     "agents": validate_agents_all,
 }

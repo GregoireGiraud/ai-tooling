@@ -121,8 +121,11 @@ language defaults.
 ## Versions and checks
 
 Use the repository-local [versioning skill](.agents/skills/versioning/SKILL.md) to classify plugin
-and marketplace changes and select their versions. Keep plugin names and order aligned across all
-catalogs. Update remote pins through `scripts/upstream-plugins.json` and its client adapters.
+and marketplace changes and select their versions. A change under `plugins/<name>/` must raise that
+package's manifest version above `origin/main`, and the Copilot and Claude catalog revisions must rise
+with it. `make validate` enforces both. Keep the README version equal to the manifest. Keep plugin
+names and order aligned across all catalogs. Update remote pins through `scripts/upstream-plugins.json`
+and its client adapters.
 
 ```bash
 make format
@@ -139,15 +142,16 @@ The hook tests also require Bash, Git, and GNU `timeout` (`coreutils` on Alpine)
 
 `make lint` runs the same four checks as the merge request pipeline:
 
-| CI job     | Local command        | Responsibility                                                    |
-| ---------- | -------------------- | ----------------------------------------------------------------- |
-| `format`   | `make format-check`  | Markdown formatting                                               |
-| `markdown` | `make markdown-lint` | Markdown lint rules                                               |
-| `validate` | `make validate`      | Schemas, metadata, local links, packaging, and catalog invariants |
-| `tests`    | `make test`          | Validator regression fixtures and simulated hook execution        |
+| CI job     | Local command        | Responsibility                                                                   |
+| ---------- | -------------------- | -------------------------------------------------------------------------------- |
+| `format`   | `make format-check`  | Markdown formatting                                                              |
+| `markdown` | `make markdown-lint` | Markdown lint rules                                                              |
+| `validate` | `make validate`      | Schemas, metadata, local links, packaging, catalog invariants, and version bumps |
+| `tests`    | `make test`          | Validator regression fixtures and simulated hook execution                       |
 
 `python3 scripts/validate-marketplaces.py` takes no arguments and runs all validation
-checks. It reports errors by category and exits with code 1 if any category fails.
+checks. It reports errors by category and exits with code 1 if any category fails. The version check compares
+against `VALIDATE_BASE_REF` (default `origin/main`), which must resolve in the local clone.
 Repository instructions remain in `AGENTS.md`; `.github/copilot-instructions.md`
 and `CLAUDE.md` point to it.
 

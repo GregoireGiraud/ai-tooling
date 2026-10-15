@@ -36,6 +36,11 @@ markdown:
 
 validate:
   extends: .python-check
+  before_script:
+    - apk add --no-cache git make python3 py3-jsonschema py3-yaml
+    - git fetch --no-tags origin "+refs/heads/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}:refs/remotes/origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}"
+  variables:
+    VALIDATE_BASE_REF: origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
   script:
     - make validate
 

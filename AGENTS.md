@@ -26,7 +26,7 @@ GitHub Copilot, and Claude Code.
 
 - Keep catalogs aligned by plugin name and order. Local source paths and pinned upstream sources must match their client formats.
 - Catalogs identify locations; portable metadata belongs in plugin manifests.
-- Use the repository-local [versioning skill](.agents/skills/versioning/SKILL.md) to choose plugin and marketplace versions before publishing a change or amending its release classification.
+- Use the repository-local [versioning skill](.agents/skills/versioning/SKILL.md) to choose plugin and marketplace versions before publishing a change or amending its release classification. Choose that version once per change and keep it throughout review iterations before publication.
 - Align the plugin README version, then run `make format` and `make lint` before publishing.
 - Keep the catalog revision equal in the Copilot and Claude Code catalogs. Keep upstream pins in `scripts/upstream-plugins.json` and all three client catalogs.
 - Prefer plugins with one coherent capability and make personal preferences explicit in their contract.

@@ -43,6 +43,12 @@ class MarketplaceContractTest(unittest.TestCase):
         self.write_json(self.claude_catalog, json.loads(self.shared_catalog.read_text()))
         self.upstream_registry = self.root / "scripts/upstream-plugins.json"
         self.write_json(self.upstream_registry, {"plugins": {}})
+        self.changed_plugins = set()
+        self.base_files = {
+            "plugins/example/plugin.json": json.dumps({"name": "example", "version": "1.0.0"}),
+            ".github/plugin/marketplace.json": json.dumps({"metadata": {"version": "1.0.0"}}),
+            ".claude-plugin/marketplace.json": json.dumps({"metadata": {"version": "1.0.0"}}),
+        }
         (self.plugin / ".claude-plugin").mkdir()
         (self.plugin / ".claude-plugin/plugin.json").symlink_to("../plugin.json")
         (self.plugin / "README.md").write_text("**Version: 1.0.0**\n")
@@ -53,6 +59,8 @@ class MarketplaceContractTest(unittest.TestCase):
             COPILOT_MARKETPLACE=self.shared_catalog, CODEX_MARKETPLACE=self.codex_catalog,
             CLAUDE_MARKETPLACE=self.claude_catalog,
             UPSTREAM_PLUGINS=self.upstream_registry,
+            changed_plugin_names=lambda: self.changed_plugins,
+            base_blob=lambda path: self.base_files.get(path),
         )
         self.patcher.start()
         self.addCleanup(self.patcher.stop)
@@ -128,6 +136,29 @@ class MarketplaceContractTest(unittest.TestCase):
         catalog["plugins"][1]["source"]["sha"] = "b" * 40
         self.write_json(self.codex_catalog, catalog)
         self.assertIn("Codex upstream source differs", self.validate()[1])
+
+    def test_changed_plugin_requires_version_bump(self):
+        self.changed_plugins = {"example"}
+        self.assertIn("must be greater than", self.validate()[1])
+
+    def test_changed_plugin_requires_catalog_revision_bump(self):
+        self.changed_plugins = {"example"}
+        self.base_files["plugins/example/plugin.json"] = json.dumps({"name": "example", "version": "0.9.0"})
+        self.assertIn("revision must be greater than", self.validate()[1])
+
+    def test_bumped_plugin_and_catalog_revision_pass(self):
+        self.changed_plugins = {"example"}
+        self.base_files["plugins/example/plugin.json"] = json.dumps({"name": "example", "version": "0.9.0"})
+        for path in (".github/plugin/marketplace.json", ".claude-plugin/marketplace.json"):
+            self.base_files[path] = json.dumps({"metadata": {"version": "0.9.0"}})
+        self.assertEqual((0, ""), self.validate())
+
+    def test_new_plugin_needs_no_base_version(self):
+        self.changed_plugins = {"example"}
+        del self.base_files["plugins/example/plugin.json"]
+        for path in (".github/plugin/marketplace.json", ".claude-plugin/marketplace.json"):
+            self.base_files[path] = json.dumps({"metadata": {"version": "0.9.0"}})
+        self.assertEqual((0, ""), self.validate())
 
     def test_malformed_and_duplicate_yaml_are_rejected(self):
         skill = self.plugin / "skills/example/SKILL.md"
