@@ -44,9 +44,12 @@ one. Preserve its settled requirements and tracker fields except for changes the
    sections that add information; never leave empty sections. Apply the visual-selection rules in
    the common reference when a view would make the expected behavior easier to understand.
 7. When the request is clear, create or update the ticket without an additional administrative approval
-   step. Use an existing skill, connector, CLI, or other available tool when appropriate. If no
-   specialized helper exists, perform the equivalent operation with the available interface. Do
-   not claim creation when the required tool or authentication is unavailable.
+   step. The write goes through a **tracker adapter**: a skill dedicated to that tracker or its
+   CLI. Load it before building the request and follow it for field IDs, payload shape, and
+   validation; this skill hands it the settled content and fields. Without an adapter, read the
+   tracker's project metadata (types, components, required fields) once, then build the request
+   from it so that the first write is the one that lands. Do not claim creation when the required
+   tool or authentication is unavailable.
 8. Use values explicitly supplied by the user for tracker fields such as project, team, status,
    priority, labels, parent, due date, or assignee. Infer a value only when the request or its
    available context supports one unambiguous interpretation. If multiple values are plausible, or

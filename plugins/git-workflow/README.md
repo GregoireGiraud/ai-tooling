@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.10.0** | [ai-tooling marketplace](../..)
+**Version: 0.10.1** | [ai-tooling marketplace](../..)
 
 Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and Claude Code.
 
@@ -47,6 +47,11 @@ MR creation or update; CI monitoring is left to human review. Explicit local-onl
 keep delivery local.
 
 ## History
+
+### v0.10.1
+
+- Route ticket writes through a tracker adapter skill when one exists, otherwise read the
+  tracker metadata once before writing, so the first write lands without trial payloads.
 
 ### v0.10.0
 
