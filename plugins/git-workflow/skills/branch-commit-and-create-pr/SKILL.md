@@ -125,7 +125,7 @@ Before push, check if the detected base branch has new commits since branch crea
 
 ### 8. Create Merge Request
 
-After the Git workflow, create the MR directly. Save the multiline description in a temporary file, load it with `mr_description="$(cat "$mr_description_file")"`, then run `glab mr create --title "$mr_title" --description "$mr_description" --target-branch "$target_branch" --yes` or an equivalent GitLab API call. Verify the created MR and print its URL in the terminal and final response. Invoking this skill means creating the MR, rather than opening a browser form.
+After the Git workflow, create the MR directly. Write the multiline description to a temporary file, then run the `glab` skill's `../glab/scripts/mr-create.sh "$repo_dir" "$target_branch" "$mr_title" "$mr_description_file"`. It passes the source branch explicitly, checks that GitLab has the pushed commit, returns the existing open MR instead of creating a duplicate, and prints the MR URL. Print that URL in the terminal and final response. Invoking this skill means creating the MR: never use `glab mr create --web` or `--fill`.
 
 If the command fails at any point:
 

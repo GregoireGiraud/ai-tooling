@@ -19,13 +19,58 @@ Invoke when the user needs to:
 
 ## Prerequisites
 
-Verify glab installation before executing commands:
+The bundled scripts require glab 1.123.0 or newer and `jq`; they stop with an explicit
+message otherwise. Older releases lack flags such as `mr create --description-file`.
 
 ```bash
 glab --version
 ```
 
-If not installed, inform the user and provide platform-specific installation guidance.
+If glab is missing or too old, stop and give the user the upgrade command for their platform
+(for example the `.deb` from the GitLab CLI releases page). Do not work around an old version
+with ad hoc flags.
+
+## Scripted Recipes (Use These First)
+
+Agents run the scripts in this skill's `scripts/` directory for the operations below. Each
+script takes the absolute path of the target repository as its first argument, derives the
+GitLab host and project from that repository's `origin` remote, and never depends on the
+current directory. This matters in multi-repository workspaces whose root is not a Git
+repository.
+
+| Need                                      | Command                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------ |
+| Create an MR, or find the open one        | `mr-create.sh <repo-dir> <target-branch> <title> <description-file> [--draft]` |
+| Read an MR, its discussions and CI jobs   | `mr-snapshot.sh <repo-dir> <mr-iid> [--refresh]`                               |
+| Reply in a discussion, optionally resolve | `mr-reply.sh <repo-dir> <mr-iid> <discussion-id> <body-file> [--resolve]`      |
+| Read a job log                            | `ci-job.sh <repo-dir> <job-id> [--tail <lines>]`                               |
+| Fetch one artifact file or the archive    | `ci-job.sh <repo-dir> <job-id> --artifact <path>` / `--artifacts`              |
+
+- `mr-create.sh` uses the current branch of `<repo-dir>` unless `--source <branch>` is given,
+  requires that branch to be on GitLab at the local commit, returns the existing open MR
+  instead of creating a duplicate, and prints the created MR as JSON. `--dry-run` prints the
+  `glab mr create` command.
+- `mr-snapshot.sh` prints one JSON summary (MR state, head pipeline, failed jobs, discussion
+  counts) and caches the full responses under `~/.cache/glab-snapshots/<host>/<project>/`.
+  Read `review.json`, `discussions.json` or `jobs.json` from the paths it prints instead of
+  calling the API again. A rerun only refetches when the MR or its pipeline changed.
+- `mr-reply.sh` reads the reply from a file, so Markdown, quotes and backticks need no shell
+  escaping. It accepts only a 40-character discussion ID (not a note ID), refuses `--resolve`
+  on non-resolvable discussions, and prints the verified discussion state.
+- `ci-job.sh` caches finished jobs, strips ANSI codes and CI timestamps from logs, and prints
+  the log path plus its last lines. Search that file with grep rather than downloading again.
+
+Rules that apply to every glab call, scripted or not:
+
+- Never use `--web` or `--fill` from an agent: `--web` opens a browser form and creates nothing.
+- Pass `-R <https://host/group/project>` to `glab` subcommands outside a script; never rely on
+  the current directory to pick the repository.
+- Write multi-line bodies (MR descriptions, replies) to a file and pass the file.
+- Do not poll pipelines in shell loops. Run `mr-snapshot.sh` again when the user asks for a
+  status update or after a meaningful wait; it is cheap when nothing changed.
+- `glab api --output` selects `json` or `ndjson`; redirect stdout to save a file.
+- On a 404, check the project path and the ID type (IID vs global ID, discussion vs note)
+  before retrying; repeating the same call will not help.
 
 ## Authentication Quick Start
 
@@ -52,13 +97,13 @@ export GITLAB_HOST=gitlab.example.org  # for self-hosted
 
 ```bash
 # 1. Ensure branch is pushed
-git push -u origin feature-branch
+git -C "$repo_dir" push -u origin feature-branch
 
-# 2. Create MR
-glab mr create --title "Add feature" --description "Implements X"
+# 2. Create MR (description in a file, no prompt, no browser)
+scripts/mr-create.sh "$repo_dir" develop "feat(scope): add feature" "$description_file"
 
-# With reviewers and labels
-glab mr create --title "Fix bug" --reviewer=alice,bob --label="bug,urgent"
+# Reviewers and labels: add them after creation
+glab mr update <iid> -R "$repo_url" --reviewer=alice,bob --label="bug,urgent"
 ```
 
 ### Reviewing Merge Requests
@@ -132,9 +177,8 @@ glab repo clone gitlab.example.org/owner/repo
 
 ### Listing Unresolved MR Comments
 
-```bash
-glab api "projects/:id/merge_requests/{mr}/discussions?per_page=100" | jq '[.[] | select(.notes[0].resolvable == true and .notes[0].resolved == false) | {id: .notes[0].id, body: .notes[0].body[0:100], path: .notes[0].position.new_path, line: .notes[0].position.new_line}]'
-```
+Run `scripts/mr-snapshot.sh <repo-dir> <mr-iid>` and read `unresolved_discussions` from the
+`review.json` file it prints.
 
 ### Automation and Scripting
 
@@ -167,26 +211,15 @@ review discussions.
 
 ### Replying to MR Notes/Threads
 
-`glab mr note` creates standalone comments. To reply within a discussion thread, use the API:
+`glab mr note` creates standalone comments. To reply within a discussion thread, take the
+`discussion_id` from `review.json` (see `mr-snapshot.sh`), write the reply to a file, then:
 
 ```bash
-# 1. Find the discussion_id containing the note
-glab api "projects/:id/merge_requests/{mr}/discussions" | jq '.[] | select(.notes[].id == {note_id}) | .id'
-
-# 2. Post reply to the discussion thread
-glab api --method POST "projects/:id/merge_requests/{mr}/discussions/{discussion_id}/notes" --field body="Your reply"
+scripts/mr-reply.sh "$repo_dir" 1013 5356c3552e72e7b4c49276eb4dacfe3efe5c2c5c "$reply_file"
 ```
 
-Example:
-
-```bash
-# Get discussion_id for note 13698970
-glab api "projects/:id/merge_requests/1013/discussions" | jq '.[] | select(.notes[].id == 13698970) | {id}'
-# Returns: {"id": "5356c3552e72e7b4c49276eb4dacfe3efe5c2c5c"}
-
-# Reply to that thread
-glab api --method POST "projects/:id/merge_requests/1013/discussions/5356c3552e72e7b4c49276eb4dacfe3efe5c2c5c/notes" --field body="Thanks for the review!"
-```
+The script posts with `--raw-field`. `--field` would infer types from the body (numbers,
+`true`, `@file`, JSON), so never use it for free text.
 
 ### Using the API Command
 
@@ -275,8 +308,9 @@ For detailed troubleshooting, load **references/troubleshooting.md**.
 
 ## Notes
 
-- glab auto-detects repository context from Git remote
-- Most commands have `--web` flag to open in browser
+- glab auto-detects repository context from the current directory's Git remote; agents pass
+  `-R` or use the scripts instead
+- `--web` opens a browser and is for humans only
 - Use `--output=json` for scripting and automation
 - Multiple GitLab accounts can be authenticated simultaneously
 - Commands respect Git configuration and current repository context

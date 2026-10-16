@@ -474,11 +474,15 @@ failed to download artifacts
 
 **Solutions:**
 
-1. Check if job has artifacts:
+1. Check if job has artifacts, then download them by job ID:
 
    ```bash
-   glab ci view <pipeline-id>
+   scripts/ci-job.sh <repo-dir> <job-id> --artifacts
    ```
+
+   `glab job artifact` takes a ref and a job name and only reads the latest successful
+   pipeline, so it cannot fetch artifacts from a failed job. `glab api --output` selects
+   `json` or `ndjson`; it is not a file path.
 
 2. Verify artifacts haven't expired (check project settings)
 

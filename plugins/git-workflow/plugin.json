@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "git-workflow",
   "description": "Manage Git, GitLab, reviews, and ticket creation.",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "author": {
     "name": "Gregoire Giraud"
   },

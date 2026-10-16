@@ -19,7 +19,7 @@ glab mr list --assignee=@me        # MRs assigned to me
 glab mr list --reviewer=@me        # MRs for me to review
 
 # Creating
-glab mr create                     # Interactive creation
+glab mr create                     # Interactive creation (agents: scripts/mr-create.sh)
 glab mr create --title "Fix" --description "Desc"
 glab mr create --draft             # Create draft MR
 glab mr create --reviewer=alice,bob

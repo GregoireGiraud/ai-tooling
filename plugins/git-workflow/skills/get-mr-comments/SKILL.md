@@ -28,110 +28,40 @@ The session-start hook may provide the current MR number and, for a single repos
 count of unresolved human review threads. Treat that summary as a routing hint only: it is not a
 complete comment listing and does not replace the detailed query below.
 
-Resolve the current branch's merge request with `glab mr view --comments --output=json`. Use `glab mr view <mr> --repo <namespace/project>` when the user provides another repository.
+Resolve the target to an absolute repository directory and an MR IID. When the session-start
+context does not give the current branch's IID, run
+`glab mr list -R <repo-url> --source-branch <branch> --output json` once.
 
 ## Default Command
 
-Default to unresolved threaded human discussions and all standalone human notes. Keep every human note in a discussion in chronological order, including existing replies.
+Run the `glab` skill's snapshot script, then read its `review.json` file:
 
 ```bash
-glab auth status
-glab mr view <mr> --comments --output=json | jq '
-  def human_notes:
-    [.notes[]? | select(.system == false) | {
-      note_id: (.id | tostring),
-      author: .author.username,
-      resolvable: (.resolvable // false),
-      resolved: (.resolved // false),
-      body
-    }];
-  def location:
-    ([.notes[]?
-      | select(.system == false)
-      | {
-          path: (.position.new_path // .position.old_path // null),
-          line: (.position.new_line // .position.old_line // null)
-        }
-      | select(.path != null or .line != null)] | first)
-    // {path: null, line: null};
-  {
-    unresolved_discussions: [
-      .Discussions[]?
-      | select(.individual_note == false)
-      | select(any(.notes[]?;
-          .system == false
-          and (.resolvable // false)
-          and ((.resolved // false) == false)))
-      | (location) as $location
-      | {
-          discussion_id: (.id | tostring),
-          path: $location.path,
-          line: $location.line,
-          notes: human_notes
-        }
-    ],
-    non_threaded_notes: [
-      .Discussions[]?
-      | select(.individual_note == true)
-      | . as $discussion
-      | .notes[]?
-      | select(.system == false)
-      | {
-          discussion_id: ($discussion.id | tostring),
-          note_id: (.id | tostring),
-          author: .author.username,
-          body
-        }
-    ]
-  }'
+../glab/scripts/mr-snapshot.sh <repo-dir> <mr-iid>
+jq . <files.review path printed by the script>
 ```
 
-## Variants
+`review.json` contains three lists, each discussion keeping its ID, file location, and every
+human note in chronological order (`note_id`, `author`, `resolvable`, `resolved`, `body`):
 
-### Resolved discussions
+- `unresolved_discussions`: threads with at least one unresolved resolvable human note (default)
+- `resolved_discussions`: resolvable threads whose notes are all resolved
+- `non_threaded_notes`: standalone human notes with their `discussion_id` and `note_id`
+
+Default to `unresolved_discussions` plus `non_threaded_notes`. Use `resolved_discussions` only
+when the user asks for resolved threads. For all human comments, filter the cached
+`discussions.json` file instead of calling the API again:
 
 ```bash
-glab mr view <mr> --comments --output=json | jq '[
-  .Discussions[]?
-  | select(.individual_note == false)
-  | select(any(.notes[]?;
-      .system == false
-      and (.resolvable // false)
-      and (.resolved // false)))
-  | {
-      discussion_id: (.id | tostring),
-      notes: [.notes[]? | select(.system == false) | {
-        note_id: (.id | tostring),
-        author: .author.username,
-        resolvable: (.resolvable // false),
-        resolved: (.resolved // false),
-        body
-      }]
-    }
-]'
+jq '[.[] | {discussion_id: .id, individual_note,
+  notes: [.notes[]? | select(.system == false) | {note_id: (.id | tostring), author: .author.username,
+    resolvable: (.resolvable // false), resolved: (.resolved // false),
+    path: (.position.new_path // .position.old_path // null),
+    line: (.position.new_line // .position.old_line // null), body}]}
+  | select(.notes | length > 0)]' <files.discussions path>
 ```
 
-### All human comments
-
-```bash
-glab mr view <mr> --comments --output=json | jq '[
-  .Discussions[]?
-  | {
-      discussion_id: (.id | tostring),
-      individual_note,
-      notes: [.notes[]? | select(.system == false) | {
-        note_id: (.id | tostring),
-        author: .author.username,
-        resolvable: (.resolvable // false),
-        resolved: (.resolved // false),
-        path: (.position.new_path // .position.old_path // null),
-        line: (.position.new_line // .position.old_line // null),
-        body
-      }]
-    }
-  | select(.notes | length > 0)
-]'
-```
+Pass `--refresh` only when the user says comments changed but the MR's `updated_at` did not.
 
 ## Human Output
 
@@ -165,7 +95,7 @@ Always retain the structured JSON when another workflow will use the result.
 ## Procedure
 
 1. Resolve the repository and merge request using the target precedence.
-2. Run the default query unless the user explicitly requests resolved or all comments.
+2. Run `mr-snapshot.sh` once, then read the requested list from its cached files.
 3. Return unresolved discussions in MR order, followed by non-threaded notes.
 4. Include file and line when available; label missing locations as `General`.
 

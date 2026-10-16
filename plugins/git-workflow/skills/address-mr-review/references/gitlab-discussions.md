@@ -14,43 +14,24 @@ Use stable GitLab discussion IDs for replies, resolution, and verification. Neve
 
 ## API Mechanics
 
-Run commands from the target repository so `glab` resolves `projects/:id` correctly. For another repository, use `glab -R <namespace/project>` where the command supports it or change to that repository first.
+Use the `glab` skill's scripts (`../glab/scripts/` from this skill's directory) with the absolute repository directory;
+they never depend on the current directory.
 
-Reply to one discussion:
-
-```bash
-glab api \
-  --method POST \
-  "projects/:id/merge_requests/$mr_iid/discussions/$discussion_id/notes" \
-  --raw-field body="$reply"
-```
-
-Resolve one explicitly authorized discussion:
+Reply to one discussion, writing the approved reply to a file first:
 
 ```bash
-glab api \
-  --method PUT \
-  "projects/:id/merge_requests/$mr_iid/discussions/$discussion_id" \
-  --field resolved=true
+../glab/scripts/mr-reply.sh "$repo_dir" "$mr_iid" "$discussion_id" "$reply_file"
 ```
 
-Verify the exact touched discussion:
+Reply and resolve one explicitly authorized discussion:
 
 ```bash
-glab api \
-  "projects/:id/merge_requests/$mr_iid/discussions/$discussion_id" |
-jq '{
-  id,
-  individual_note,
-  notes: [.notes[]? | select(.system == false) | {
-    id,
-    author: .author.username,
-    resolvable: (.resolvable // false),
-    resolved: (.resolved // false),
-    body
-  }]
-}'
+../glab/scripts/mr-reply.sh "$repo_dir" "$mr_iid" "$discussion_id" "$reply_file" --resolve
 ```
+
+The script refetches the discussion and prints `reply_present` and `resolved`; use that output
+as the verification. To inspect a touched discussion again, run `mr-snapshot.sh --refresh` and
+read it from `review.json`.
 
 After each mutation, compare the returned discussion ID and state with the intended operation. Do not continue to the next discussion until verification succeeds.
 

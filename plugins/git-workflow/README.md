@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.10.1** | [ai-tooling marketplace](../..)
+**Version: 0.11.0** | [ai-tooling marketplace](../..)
 
 Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and Claude Code.
 
@@ -21,7 +21,7 @@ Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and C
 | [feedback-chronicle](skills/feedback-chronicle/SKILL.md)                   | Skill | Analyze feedback and propose rules                        |
 | [feedback-record](skills/feedback-record/SKILL.md)                         | Skill | Record validated rules                                    |
 | [feedback-preflight](skills/feedback-preflight/SKILL.md)                   | Skill | Check applicable feedback rules                           |
-| [glab](skills/glab/SKILL.md)                                               | Skill | Use the GitLab CLI                                        |
+| [glab](skills/glab/SKILL.md)                                               | Skill | Use the GitLab CLI with tested MR and CI scripts          |
 | [Codex hook](com.openai/hooks.json)                                        | Hook  | Declare Git context for a compatible Codex client         |
 | [Copilot hook](com.github.copilot/hooks/hooks.json)                        | Hook  | Load Git context at Copilot session start                 |
 | [Claude hook](hooks/hooks.json)                                            | Hook  | Load Git context at Claude Code session start             |
@@ -47,6 +47,16 @@ MR creation or update; CI monitoring is left to human review. Explicit local-onl
 keep delivery local.
 
 ## History
+
+### v0.11.0
+
+- Add tested `glab` scripts that take an absolute repository path: non-interactive MR creation,
+  a cached MR snapshot (metadata, discussions, pipeline jobs), discussion replies from a body
+  file with verification, and cached CI job logs and artifacts.
+- Route `get-mr-comments`, `address-mr-review`, and `branch-commit-and-create-pr` through those
+  scripts; forbid `--web` and `--fill` for agents.
+- Require glab 1.123.0 or newer and fix the wrong `glab ci artifact <job-id>` reference.
+- Amend with `--no-edit` so `amend-and-force-push` never opens an editor.
 
 ### v0.10.1
 

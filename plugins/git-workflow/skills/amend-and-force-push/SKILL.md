@@ -128,9 +128,9 @@ Once all verifications pass, present **all remaining operations as a single chai
 **Command pattern** (substitute file paths):
 
 ```bash
-git add path/to/file1 path/to/file2 && \
-git commit --amend --no-verify && \
-git push --force-with-lease
+git -C "$repo_dir" add path/to/file1 path/to/file2 && \
+git -C "$repo_dir" commit --amend --no-edit --no-verify && \
+git -C "$repo_dir" push --force-with-lease
 ```
 
 **Presentation**: Show this complete command to the user **before executing any step**. Ask for approval to proceed with the entire chain at once.
@@ -139,6 +139,8 @@ git push --force-with-lease
 
 - always use `--force-with-lease` instead of `--force` for safety (prevents overwriting others' changes)
 - always use `--no-verify` to skip pre-commit hooks (you likely verified before pushing originally)
+- always use `--no-edit` to keep the message; without it git opens an editor and the agent's terminal hangs. To change the message, use `-m "<message>"` (or `-F <file>` for a body) instead
+- run every command with `git -C <absolute repo path>` so the workspace root or another repository is never targeted
 - only proceed after user approves the single command
 - if specific files were not provided, auto-detect from `git status`
 

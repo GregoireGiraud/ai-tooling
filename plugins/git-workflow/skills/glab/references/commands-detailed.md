@@ -26,7 +26,7 @@ glab mr list --all
 
 ```bash
 # Create MR from current branch (interactive)
-glab mr create
+glab mr create  # interactive: agents use scripts/mr-create.sh instead
 
 # Create MR with title and description
 glab mr create --title "Fix bug" --description "Fixes issue #123"
@@ -266,11 +266,12 @@ glab ci lint --path=.gitlab-ci.yml
 # View CI configuration
 glab ci config
 
-# Get CI job artifacts
-glab ci artifact <job-id>
+# Download artifacts of the latest successful pipeline for a ref (not a job ID)
+glab job artifact <ref-name> <job-name>
+glab job artifact refs/merge-requests/<iid>/head <job-name> --path=path/to/download
 
-# Download artifacts to specific path
-glab ci artifact <job-id> -p path/to/download
+# Artifacts or logs of one specific job, including failed jobs: use the bundled script
+scripts/ci-job.sh <repo-dir> <job-id> --artifacts
 ```
 
 ## Repository Operations
