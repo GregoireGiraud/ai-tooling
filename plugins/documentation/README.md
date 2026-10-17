@@ -1,6 +1,6 @@
 # documentation
 
-**Version: 0.2.2** | [ai-tooling marketplace](../..)
+**Version: 0.3.0** | [ai-tooling marketplace](../..)
 
 The `documentation` plugin packages a source-grounded documentation workflow as a reusable Copilot agent and portable skill,
 plus stack-agnostic registries that keep feature flags, console commands, and deployment steps documented in the repository.
@@ -12,10 +12,16 @@ plus stack-agnostic registries that keep feature flags, console commands, and de
 | [documentation](skills/documentation/SKILL.md)                    | Skill | Decide when documentation adds value, then write or audit it against its sources                |
 | [feature-flags-registry](skills/feature-flags-registry/SKILL.md)  | Skill | Classify feature flags and keep `docs/tech/feature-flags.md` current with retirement conditions |
 | [commands-catalog](skills/commands-catalog/SKILL.md)              | Skill | Categorize console commands as cron, ops, or oneShot in `docs/tech/commands.md`                 |
-| [release-notes](skills/release-notes/SKILL.md)                    | Skill | Write operational release notes in `docs/releases/` from each merge request                     |
+| [deployment-notes](skills/deployment-notes/SKILL.md)              | Skill | Write actionable deployment instructions in `docs/deployments/` from each merge request         |
 | [documentation](com.github.copilot/agents/documentation.agent.md) | Agent | Copilot-specific selectable documentation persona                                               |
 
 ## History
+
+### v0.3.0
+
+- Rename `release-notes` to `deployment-notes`; update explicit invocations to `documentation:deployment-notes`.
+- Store upcoming and unreleased deployment notes in `docs/deployments/`, separate from tag changelogs.
+- Focus each note on required operator actions, verification, and recovery; preserve deployed archives and existing `REL-xx` citations.
 
 ### v0.2.2
 

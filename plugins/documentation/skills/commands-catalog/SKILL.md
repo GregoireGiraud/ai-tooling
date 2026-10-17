@@ -63,7 +63,7 @@ A good retirement condition is observable by someone else: "after it ran in prod
 
 The merge request that adds, renames, re-categorizes, schedules, or deletes a command updates the
 catalog row in the same diff. When a deployment must run, schedule, or unschedule a command, the
-same merge request adds that step to the upcoming release note (see the `release-notes` skill).
+same merge request adds that step to the upcoming deployment note (see the `deployment-notes` skill).
 
 ### CMD-05: A one-shot is deletable in one move
 
@@ -80,7 +80,7 @@ or external APIs, processes large volumes in batches, runs long, or must run onl
 switched on or an operator decides.
 
 Every change applied to a production database is a committed artifact (a migration or a command)
-referenced by the release note. Hand-written SQL run in production without a committed artifact
+referenced by the deployment note. Hand-written SQL run in production without a committed artifact
 is out of process, including reverts; revert migrations with the migration tool's down path.
 
 ## Procedures
@@ -90,18 +90,18 @@ is out of process, including reverts; revert migrations with the migration tool'
 1. Pick the category (CMD-01) and, for data changes, confirm a command beats a migration (CMD-06).
 2. Create `docs/tech/commands.md` from the template below if it does not exist.
 3. Add the row with every required column (CMD-03).
-4. If a deployment must run or schedule it, add the step to `docs/releases/next.md`.
+4. If a deployment must run or schedule it, add the step to `docs/deployments/next.md`.
 
-Done when the row is complete and the release note lists every deployment step the command needs.
+Done when the row is complete and the deployment note lists every deployment step the command needs.
 
 ### Delete a command
 
 1. Search the repository and its deployment configuration (schedules, infrastructure-as-code values,
    Makefiles, CI, docs) for every reference to the command name.
 2. Delete the command location (CMD-05) and the row.
-3. If it was scheduled, add the unscheduling step to `docs/releases/next.md`.
+3. If it was scheduled, add the unscheduling step to `docs/deployments/next.md`.
 
-Done when a search for the command name returns no hit outside release notes.
+Done when a search for the command name returns no hit outside deployment notes and historical release notes.
 
 ### Audit the catalog
 

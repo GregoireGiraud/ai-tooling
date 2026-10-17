@@ -64,8 +64,8 @@ A good retirement condition is observable by someone else: "after vCard import i
 ### FF-04: Update the registry in the same merge request
 
 The merge request that adds, renames, re-scopes, or removes a flag updates the registry row in the
-same diff. The same merge request adds a line to the upcoming release note
-(see the `release-notes` skill) with the values to set or delete per environment.
+same diff. The same merge request adds a line to the upcoming deployment note
+(see the `deployment-notes` skill) with the values to set or delete per environment.
 
 ### FF-05: Retire on time
 
@@ -81,18 +81,18 @@ and the reason; silently overdue rows are a review finding.
 1. Classify it (FF-01). If it is configuration, stop: it does not belong here.
 2. Create `docs/tech/feature-flags.md` from the template below if it does not exist.
 3. Add or update the row with every required column (FF-03).
-4. Add the per-environment values to `docs/releases/next.md` under environment variables.
+4. Add the per-environment values to `docs/deployments/next.md` under environment variables.
 
-Done when the row is complete and the release note lists every environment that needs a value.
+Done when the row is complete and the deployment note lists every environment that needs a value.
 
 ### Remove a flag
 
 1. Search the whole repository (code, `.env*`, tests, CI, docs) for every name in the row.
 2. Delete the reads and keep only the surviving behavior.
 3. Delete the row.
-4. Add a line to `docs/releases/next.md` to delete the variable in each environment.
+4. Add a line to `docs/deployments/next.md` to delete the variable in each environment.
 
-Done when a repository-wide search for each flag name returns no hit outside release notes.
+Done when a repository-wide search for each flag name returns no hit outside deployment notes and historical release notes.
 
 ### Audit the registry
 

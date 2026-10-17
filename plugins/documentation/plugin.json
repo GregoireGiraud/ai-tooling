@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "documentation",
-  "description": "Create, audit, and maintain repository documentation against its sources, including feature flag, command, and release note registries.",
-  "version": "0.2.2",
+  "description": "Create, audit, and maintain repository documentation against its sources, including feature flag and command registries and deployment instructions.",
+  "version": "0.3.0",
   "author": {
     "name": "Gregoire Giraud"
   },
@@ -12,14 +12,14 @@
     "markdown",
     "architecture",
     "feature-flags",
-    "release-notes"
+    "deployment-notes"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Documentation",
         "shortDescription": "Write and audit repository documentation against its sources.",
-        "longDescription": "Decide when documentation adds durable value, then write or audit it against implementation and other sources, including feature flag, console command, and release note registries.",
+        "longDescription": "Decide when documentation adds durable value, then write or audit it against implementation and other sources, including feature flag and console command registries and deployment instructions.",
         "developerName": "Gregoire Giraud",
         "category": "documentation",
         "capabilities": [
