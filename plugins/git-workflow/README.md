@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.11.0** | [ai-tooling marketplace](../..)
+**Version: 0.12.0** | [ai-tooling marketplace](../..)
 
 Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and Claude Code.
 
@@ -47,6 +47,14 @@ MR creation or update; CI monitoring is left to human review. Explicit local-onl
 keep delivery local.
 
 ## History
+
+### v0.12.0
+
+- Use the guidance bundled with the installed `glab` for command syntax, and remove copied
+  command catalogs that had drifted from glab 1.123.0.
+- Keep GitLab responses compact in MR workflows, document the CLI fallback path, and preserve
+  branch lookup errors during MR creation. The session-start hook stays unchanged because
+  bundled scripts already check their required version when invoked.
 
 ### v0.11.0
 

@@ -30,7 +30,10 @@ fi
 [[ "$source_branch" != "$target" ]] || die "source and target are both '$target'"
 
 branch_enc="$(jq -rn --arg b "$source_branch" '$b | @uri')"
-remote_sha="$(gl_api "repository/branches/$branch_enc" 2>/dev/null | jq -r '.commit.id // empty' || true)"
+branch_json="$(gl_api "repository/branches/$branch_enc")" ||
+    die "cannot inspect branch '$source_branch' on GitLab; check authentication and network access"
+remote_sha="$(jq -r '.commit.id // empty' <<<"$branch_json")" ||
+    die "invalid branch response for '$source_branch'"
 [[ -n "$remote_sha" ]] || die "branch '$source_branch' is not on GitLab; run: git -C $REPO_DIR push -u origin $source_branch"
 local_sha="$(git -C "$REPO_DIR" rev-parse --verify --quiet "refs/heads/$source_branch" || true)"
 if [[ -n "$local_sha" && "$local_sha" != "$remote_sha" ]]; then
