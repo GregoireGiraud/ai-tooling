@@ -49,36 +49,82 @@ Upstream plugins are also available without copying their skills: [show-me and v
 
 ## Installation
 
+Register the marketplace once per client, then install the plugins you need. Every plugin of the
+catalog is listed below; keep only the lines you want.
+
 ### GitHub Copilot CLI
 
 ```bash
-make copilot-local-marketplace
-copilot plugin install git-workflow@ai-tooling
+copilot plugin marketplace add https://gitlab.com/GregoireGiraud/ai-tooling.git
 ```
 
-To register the remote catalog: `make copilot-gitlab-marketplace`.
-Replace `git-workflow` with the plugin you want to install.
+```bash
+copilot plugin install customizations@ai-tooling
+copilot plugin install datadog@ai-tooling
+copilot plugin install documentation@ai-tooling
+copilot plugin install git-workflow@ai-tooling
+copilot plugin install review@ai-tooling
+copilot plugin install symfony@ai-tooling
+copilot plugin install writing@ai-tooling
+copilot plugin install show-me@ai-tooling
+copilot plugin install visual-pr@ai-tooling
+```
+
+VS Code 1.120 and later also discovers plugins installed with Copilot CLI.
 
 ### Codex
 
 ```bash
-make codex-local-marketplace
-codex plugin add git-workflow@ai-tooling
+codex plugin marketplace add https://gitlab.com/GregoireGiraud/ai-tooling.git
 ```
 
-For the remote catalog: `make codex-gitlab-marketplace`.
+```bash
+codex plugin add customizations@ai-tooling
+codex plugin add datadog@ai-tooling
+codex plugin add documentation@ai-tooling
+codex plugin add git-workflow@ai-tooling
+codex plugin add review@ai-tooling
+codex plugin add symfony@ai-tooling
+codex plugin add writing@ai-tooling
+codex plugin add show-me@ai-tooling
+codex plugin add visual-pr@ai-tooling
+```
+
 After an update, start a new conversation to load the updated skills.
 
 ### Claude Code
 
 ```bash
-make claude-local-marketplace
-claude plugin install git-workflow@ai-tooling
+claude plugin marketplace add https://gitlab.com/GregoireGiraud/ai-tooling.git
 ```
 
-For the remote catalog: `make claude-gitlab-marketplace`.
+```bash
+claude plugin install customizations@ai-tooling
+claude plugin install datadog@ai-tooling
+claude plugin install documentation@ai-tooling
+claude plugin install git-workflow@ai-tooling
+claude plugin install review@ai-tooling
+claude plugin install symfony@ai-tooling
+claude plugin install writing@ai-tooling
+claude plugin install show-me@ai-tooling
+claude plugin install visual-pr@ai-tooling
+```
+
 Local plugins expose their skills to Claude Code; the documentation persona remains specific
 to Copilot. The Git hook uses a shared script and client-specific configuration formats.
+
+### Use a local clone
+
+To test unpublished changes, register the clone instead of the GitLab URL. The marketplace keeps
+the name `ai-tooling`, so remove the registered one first:
+
+```bash
+copilot plugin marketplace remove ai-tooling
+copilot plugin marketplace add /path/to/ai-tooling
+```
+
+Codex and Claude Code use the same `plugin marketplace remove` and `plugin marketplace add`
+subcommands.
 
 ### Refresh Codex and Copilot
 

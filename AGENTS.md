@@ -25,6 +25,7 @@ GitHub Copilot, and Claude Code.
 ## Editing guidance
 
 - Keep catalogs aligned by plugin name and order. Local source paths and pinned upstream sources must match their client formats.
+- When adding, renaming, or removing a plugin, update its install lines for every client in the README `Installation` section.
 - Catalogs identify locations; portable metadata belongs in plugin manifests.
 - Use the repository-local [versioning skill](.agents/skills/versioning/SKILL.md) to choose plugin and marketplace versions before publishing a change or amending its release classification. Choose that version once per change and keep it throughout review iterations before publication.
 - Align the plugin README version, then run `make format` and `make lint` before publishing.
