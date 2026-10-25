@@ -96,7 +96,8 @@ such as `recorded`, `answered`, `skipped`, or `no-action`.
 2. Retrieve complete human discussion threads, including replies and stable source identifiers.
    For every selected MR, invoke `$git-workflow:get-mr-comments` with an explicit repository and
    the `all human comments` scope. This is important for Chronicle: resolved discussions and old
-   replies are evidence too. Reuse that skill's parsing, stable IDs, chronology, and pagination
+   replies are evidence too. Agent implementation notes are context when a person replies, not
+   separate feedback evidence. Reuse that skill's parsing, stable IDs, chronology, and pagination
    conventions instead of duplicating `glab api`/`jq` extraction in Chronicle. The default
    unresolved-only mode is appropriate for addressing current work, not for historical learning.
 3. Exclude system notes unless they are necessary to understand the thread state.

@@ -26,6 +26,10 @@ Implement the agreed scope, using relevant domain skills when their contracts ap
 `documentation:documentation` when the change may affect existing documentation or introduce
 a durable contract worth recording.
 
+As noteworthy choices or unexpected constraints arise, retain a brief record of what was chosen
+and the evidence for it. Pass that record to `git-workflow:mr-implementation-notes` after MR
+delivery; do not reconstruct an unsupported rationale at the end.
+
 Add or update behavior tests appropriate to the change; use TDD when useful or requested.
 Run focused checks during implementation and the repository's required local checks before
 delivery. Report unavailable checks and their blockers accurately.
@@ -55,6 +59,10 @@ target branch, and validation results. If the task branch already has an open MR
 `git-workflow:git-commit` to add a new commit and push to that branch, reusing the MR.
 Amend or force-push only on explicit request. Respect a request for local-only work.
 
-Finish when the MR is created or updated and its URL is returned, with a concise summary
-of the change and local validation. CI monitoring belongs to the subsequent human review;
-do not poll CI or start post-publication checks. Report an exact blocker if delivery fails.
+When an MR exists, invoke `git-workflow:mr-implementation-notes` to prepare selective private
+notes on its final diff. Report their draft IDs and locations; zero notes is normal. Respect
+local-only work by omitting the GitLab note step.
+
+Finish when the MR and any selected private notes are created or updated and its URL is
+returned, with a concise summary of the change and local validation. CI monitoring belongs
+to the subsequent human review; do not poll CI. Report an exact blocker if delivery fails.

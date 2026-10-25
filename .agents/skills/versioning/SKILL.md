@@ -12,18 +12,19 @@ including for incompatible changes, and explain compatibility impacts explicitly
 
 ## Choose the release level
 
-| Scope           | Change                                                                                                    | Release level     |
-| --------------- | --------------------------------------------------------------------------------------------------------- | ----------------- |
-| Local plugin    | Add a published skill                                                                                     | Always minor      |
-| Local plugin    | Significantly change a workflow, capability, default, dependency, or client support                       | Minor             |
-| Local plugin    | Small behavior or packaging fix that preserves the established workflow                                   | Patch             |
-| Marketplace     | Materially change installation, discovery, distribution, or the client catalog contract                   | Minor             |
-| Marketplace     | Routine catalog entry, source correction, metadata edit, or upstream pin refresh preserving that contract | Patch             |
-| Repository only | Documentation, agent instructions, or local skills with no distributed behavior or catalog change         | No version change |
+| Scope           | Change                                                                                            | Release level     |
+| --------------- | ------------------------------------------------------------------------------------------------- | ----------------- |
+| Local plugin    | Add a published skill                                                                             | Always minor      |
+| Local plugin    | Significantly change a workflow, capability, default, dependency, or client support               | Minor             |
+| Local plugin    | Small behavior or packaging fix that preserves the established workflow                           | Patch             |
+| Marketplace     | Materially change installation, discovery, distribution, or the client catalog contract           | Minor             |
+| Marketplace     | Plugin release or routine catalog change that preserves the distribution contract                 | Patch             |
+| Repository only | Documentation, agent instructions, or local skills with no distributed behavior or catalog change | No version change |
 
-A plugin minor does not imply a marketplace minor. Adding a skill inside an existing plugin
-changes that plugin's version; bump the marketplace only if its catalog or distribution
-contract also changes. A new local skill under `.agents/skills/` is repository tooling.
+A plugin release also increments the marketplace revision so clients can identify the updated
+package. A plugin minor does not imply a marketplace minor: use a marketplace patch unless the
+catalog or distribution contract changes materially. A new local skill under `.agents/skills/`
+is repository tooling.
 
 Judge significance by the consumer's contract: a new required dependency, a changed delivery
 outcome, or newly supported client behavior warrants a plugin minor even if the diff is small.
@@ -49,6 +50,6 @@ from the upstream plugin's own version.
 5. Run `make format` and `make lint` before publishing. Report each selected version and
    its reason, including any scope whose version needs no change.
 
-For example, adding a skill to `git-workflow 0.9.5` selects `0.10.0`. Correcting a hook timeout
-without changing its workflow selects `0.9.6`. Neither changes the marketplace revision when
-its catalog and distribution contract are untouched.
+For example, adding a skill to `git-workflow 0.9.5` selects plugin `0.10.0` and the next
+marketplace patch if its distribution contract is unchanged. Correcting a hook timeout without
+changing its workflow selects plugin `0.9.6` and the next marketplace patch.

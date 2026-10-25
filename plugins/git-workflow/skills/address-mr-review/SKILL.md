@@ -21,9 +21,12 @@ Orchestrate one GitLab merge request review round from analysis through verified
 
 1. Read repository instructions, MR metadata and diff, relevant code, and focused tests.
 2. Invoke `get-mr-comments` and retain its structured discussion and note IDs.
+   Classify only `review_feedback` notes. Keep `agent_implementation_note` notes as context;
+   a human reply to one makes that reply actionable, including when both share an author account.
 3. Consult the configured issue tracker only when scope, acceptance criteria, or a disputed business decision requires it.
 4. When a comment expresses a general coding rule, inspect the entire MR for similar occurrences.
-5. Classify every discussion and standalone note as one of:
+5. Classify every `review_feedback` note or actionable discussion, using agent notes only as
+   context, as one of:
    - `Needs decision`
    - `Disagree`
    - `Accept`
@@ -39,7 +42,7 @@ complete human discussion state before classifying or addressing feedback. Captu
 
 Show `Needs decision` and `Disagree` items first. Preserve MR order for the remainder. Keep every item individually visible, even when several share a theme.
 
-Report every classified item directly in the current session, using the proposal format below,
+Report every classified feedback item directly in the current session, using the proposal format below,
 before waiting for approval. The inbox is future-session evidence and must never be the only place
 where the assessment, proposed action, or proposed reply is shown. Routine inbox capture is
 invisible to the user; report only a capture failure or an ambiguous store target.
@@ -66,11 +69,12 @@ Proposed reply:
 
 ## Feedback Knowledge Capture
 
-Capture feedback after analysis has established its classification, assessment, and proposed
+Capture human feedback after analysis has established its classification, assessment, and proposed
 action or reply. Do this before execution or a user decision so the triage decision cannot be
 forgotten:
 
-1. Invoke `feedback-inbox` with the exact discussion data plus the classification, assessment,
+1. Invoke `feedback-inbox` with the exact human feedback and agent-note context, if present,
+   plus the classification, assessment,
    proposed action, proposed reply, and any user decision already recorded. Do this silently;
    the current-session report remains the user-facing record of the analysis.
 2. Let `feedback-inbox` persist the item as compact local evidence with its triage metadata. It
@@ -142,7 +146,7 @@ GitLab:
 
 ## Completion Checklist
 
-- [ ] Every human discussion and standalone note classified
+- [ ] Every review feedback note classified; agent explanations used only as context
 - [ ] Classified feedback persisted in `feedback-inbox`, or the capture was explicitly skipped
 - [ ] Decision blockers and disagreements presented first
 - [ ] Exact actions and replies explicitly approved

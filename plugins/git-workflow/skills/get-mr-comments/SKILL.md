@@ -41,27 +41,32 @@ Run the `glab` skill's snapshot script, then read its `review.json` file:
 jq . <files.review path printed by the script>
 ```
 
-`review.json` contains three lists, each discussion keeping its ID, file location, and every
-human note in chronological order (`note_id`, `author`, `resolvable`, `resolved`, `body`):
+`review.json` contains the lists below. Each discussion keeps its ID, file location, and every
+non-system note in chronological order (`note_id`, `author`, `origin`, `resolvable`, `resolved`,
+`body`). `origin` is `agent_implementation_note` only when the note starts with the exact
+marker from `mr-implementation-notes`; other notes are `review_feedback`:
 
-- `unresolved_discussions`: threads with at least one unresolved resolvable human note (default)
+- `unresolved_discussions`: threads with review feedback and an unresolved resolvable note (default)
 - `resolved_discussions`: resolvable threads whose notes are all resolved
+- `resolved_agent_reply_discussions`: resolved agent-note threads with a human reply
 - `non_threaded_notes`: standalone human notes with their `discussion_id` and `note_id`
+- `all_feedback_discussions`: every discussion with at least one review feedback note
+- `agent_implementation_notes`: agent explanations, including notes in mixed discussions
 
-Default to `unresolved_discussions` plus `non_threaded_notes`. Use `resolved_discussions` only
-when the user asks for resolved threads. For all human comments, filter the cached
-`discussions.json` file instead of calling the API again:
+Default to `unresolved_discussions`, `resolved_agent_reply_discussions`, and
+`non_threaded_notes`. Use other `resolved_discussions` only when the user asks for resolved
+threads. For all human comments, use the cached
+`all_feedback_discussions` list rather than calling the API again:
 
 ```bash
-jq '[.[] | {discussion_id: .id, individual_note,
-  notes: [.notes[]? | select(.system == false) | {note_id: (.id | tostring), author: .author.username,
-    resolvable: (.resolvable // false), resolved: (.resolved // false),
-    path: (.position.new_path // .position.old_path // null),
-    line: (.position.new_line // .position.old_line // null), body}]}
-  | select(.notes | length > 0)]' <files.discussions path>
+jq '.all_feedback_discussions' <files.review path>
 ```
 
 Pass `--refresh` only when the user says comments changed but the MR's `updated_at` did not.
+An agent-only discussion is context, not review feedback. When a person replies to an agent
+note, keep the full discussion and surface the reply as feedback, even if both notes appear
+under the same GitLab username. A reply left in a resolved agent-note discussion also appears
+in the default list. It remains available for classification even if GitLab did not reopen it.
 
 ## Human Output
 
@@ -71,26 +76,32 @@ Render the structured result without truncating or rewriting bodies:
 MR !1234 - title
 source-branch -> target-branch
 
-Unresolved discussions: 2
+Unresolved discussions: 1
+Resolved agent-note discussions with replies: 1
 Non-threaded notes: 1
 
 1. Discussion abc123 - src/Foo.php:42
-> Reviewer:
+> Reviewer [review_feedback]:
 > Original comment
 
-> Author:
+> Author [review_feedback]:
 > Existing response
 
-2. Discussion def456 - General
-> Reviewer:
+2. Resolved agent-note discussion def456 - General
+> Author [agent_implementation_note]:
+> Original implementation explanation
+
+> Reviewer [review_feedback]:
 > General MR feedback
 
 Non-threaded note ghi789
-> Reviewer:
+> Reviewer [review_feedback]:
 > Standalone note
 ```
 
 Always retain the structured JSON when another workflow will use the result.
+Show `origin` beside each author in mixed discussions so a shared GitLab username does not
+hide whether a note is an explanation or a review reply.
 
 ## Procedure
 
@@ -101,8 +112,9 @@ Always retain the structured JSON when another workflow will use the result.
 
 ## Quality Checks
 
-- Default mode excludes system notes but includes standalone human notes.
+- Default mode excludes system notes and agent-only discussions, but includes standalone human notes.
 - Keep complete discussion chronology, discussion IDs, note IDs, path, and line.
+- Preserve agent explanations as context in discussions containing a human reply.
 - Keep bodies exact and untruncated.
 - Never treat a standalone note as resolved merely because another comment appears to answer it.
 - If nothing matches, say so explicitly.

@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.12.0** | [ai-tooling marketplace](../..)
+**Version: 0.13.0** | [ai-tooling marketplace](../..)
 
 Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and Claude Code.
 
@@ -17,6 +17,7 @@ Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and C
 | [merge-ready-prs](skills/merge-ready-prs/SKILL.md)                         | Skill | Merge MRs that are actually ready                         |
 | [get-mr-comments](skills/get-mr-comments/SKILL.md)                         | Skill | Retrieve exact GitLab discussions                         |
 | [address-mr-review](skills/address-mr-review/SKILL.md)                     | Skill | Address authorized review feedback                        |
+| [mr-implementation-notes](skills/mr-implementation-notes/SKILL.md)         | Skill | Manage private implementation notes on an MR              |
 | [feedback-inbox](skills/feedback-inbox/SKILL.md)                           | Skill | Capture human feedback                                    |
 | [feedback-chronicle](skills/feedback-chronicle/SKILL.md)                   | Skill | Analyze feedback and propose rules                        |
 | [feedback-record](skills/feedback-record/SKILL.md)                         | Skill | Record validated rules                                    |
@@ -43,10 +44,17 @@ The `implement` workflow is selected for implementation requests, including afte
 It requires the separately installed `mattpocock-skills:code-review` skill and subagent support
 for independent Standards and Spec reviews, including uncommitted changes. It runs local
 validation before delivery, reuses an existing MR with an additional commit, and finishes at
-MR creation or update; CI monitoring is left to human review. Explicit local-only requests
-keep delivery local.
+MR creation or update after preparing any useful private implementation notes; CI monitoring
+is left to human review. Explicit local-only requests keep delivery local.
 
 ## History
+
+### v0.13.0
+
+- Add private, line-anchored agent implementation notes that can be published or discarded
+  individually after human review.
+- Distinguish these explanations from review feedback while preserving human replies in the
+  same discussion for `get-mr-comments` and `address-mr-review`.
 
 ### v0.12.0
 

@@ -454,7 +454,13 @@ def parse_version(value: Any, label: str) -> tuple[int, ...]:
 
 def validate_version_bumps() -> None:
     changed = changed_plugin_names()
-    if not changed:
+    catalog_changed = False
+    for catalog in (COPILOT_MARKETPLACE, CODEX_MARKETPLACE, CLAUDE_MARKETPLACE):
+        base_text = base_blob(catalog.relative_to(ROOT).as_posix())
+        if base_text is not None and load_json(catalog) != json.loads(base_text):
+            catalog_changed = True
+            break
+    if not changed and not catalog_changed:
         return
     for name in sorted(changed):
         manifest = PLUGINS_ROOT / name / "plugin.json"
@@ -477,7 +483,7 @@ def validate_version_bumps() -> None:
         current_text = load_json(catalog).get("metadata", {}).get("version")
         previous_text = json.loads(base_text).get("metadata", {}).get("version")
         if parse_version(current_text, relative) <= parse_version(previous_text, f"{BASE_REF}:{relative}"):
-            raise ValueError(f"{relative} revision must be greater than {BASE_REF} when a plugin changes: {current_text}")
+            raise ValueError(f"{relative} revision must be greater than {BASE_REF} when a plugin or catalog changes: {current_text}")
 
 
 CHECKS = {

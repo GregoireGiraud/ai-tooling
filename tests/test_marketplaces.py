@@ -46,8 +46,9 @@ class MarketplaceContractTest(unittest.TestCase):
         self.changed_plugins = set()
         self.base_files = {
             "plugins/example/plugin.json": json.dumps({"name": "example", "version": "1.0.0"}),
-            ".github/plugin/marketplace.json": json.dumps({"metadata": {"version": "1.0.0"}}),
-            ".claude-plugin/marketplace.json": json.dumps({"metadata": {"version": "1.0.0"}}),
+            ".github/plugin/marketplace.json": self.shared_catalog.read_text(),
+            ".agents/plugins/marketplace.json": self.codex_catalog.read_text(),
+            ".claude-plugin/marketplace.json": self.claude_catalog.read_text(),
         }
         (self.plugin / ".claude-plugin").mkdir()
         (self.plugin / ".claude-plugin/plugin.json").symlink_to("../plugin.json")
@@ -130,6 +131,8 @@ class MarketplaceContractTest(unittest.TestCase):
         for path, source in sources:
             catalog = json.loads(path.read_text())
             catalog["plugins"].append({"name": "visual", "source": source})
+            if path != self.codex_catalog:
+                catalog["metadata"]["version"] = "1.0.1"
             self.write_json(path, catalog)
         self.assertEqual((0, ""), self.validate())
         catalog = json.loads(self.codex_catalog.read_text())
@@ -144,6 +147,13 @@ class MarketplaceContractTest(unittest.TestCase):
     def test_changed_plugin_requires_catalog_revision_bump(self):
         self.changed_plugins = {"example"}
         self.base_files["plugins/example/plugin.json"] = json.dumps({"name": "example", "version": "0.9.0"})
+        self.assertIn("revision must be greater than", self.validate()[1])
+
+    def test_changed_catalog_requires_revision_bump(self):
+        for path in (self.shared_catalog, self.claude_catalog):
+            catalog = json.loads(path.read_text())
+            catalog["metadata"]["summary"] = "Updated catalog"
+            self.write_json(path, catalog)
         self.assertIn("revision must be greater than", self.validate()[1])
 
     def test_bumped_plugin_and_catalog_revision_pass(self):

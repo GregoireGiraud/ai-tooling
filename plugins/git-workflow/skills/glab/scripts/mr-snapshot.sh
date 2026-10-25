@@ -35,25 +35,8 @@ else
     fi
 fi
 
-# Unresolved threads plus standalone human notes, in the shape used by get-mr-comments.
-jq '
-  def human_notes: [.notes[]? | select(.system == false) | {
-    note_id: (.id | tostring), author: .author.username,
-    resolvable: (.resolvable // false), resolved: (.resolved // false), body}];
-  def location: ([.notes[]? | select(.system == false)
-      | {path: (.position.new_path // .position.old_path // null), line: (.position.new_line // .position.old_line // null)}
-      | select(.path != null or .line != null)] | first) // {path: null, line: null};
-  {
-    unresolved_discussions: [.[] | select(.individual_note == false)
-      | select(any(.notes[]?; .system == false and (.resolvable // false) and ((.resolved // false) == false)))
-      | location as $l | {discussion_id: .id, path: $l.path, line: $l.line, notes: human_notes}],
-    resolved_discussions: [.[] | select(.individual_note == false)
-      | select(any(.notes[]?; .system == false and (.resolvable // false)))
-      | select(all(.notes[]? | select(.resolvable // false); .resolved // false))
-      | location as $l | {discussion_id: .id, path: $l.path, line: $l.line, notes: human_notes}],
-    non_threaded_notes: [.[] | select(.individual_note == true) | . as $d | .notes[]? | select(.system == false)
-      | {discussion_id: $d.id, note_id: (.id | tostring), author: .author.username, body}]
-  }' "$dir/discussions.json" >"$dir/review.json"
+# Keep agent explanations as context when a reviewer replies to them.
+jq -f "$(dirname "${BASH_SOURCE[0]}")/review-notes.jq" "$dir/discussions.json" >"$dir/review.json"
 
 jq -n --arg dir "$dir" --argjson reused "$reused" \
     --slurpfile mr "$dir/mr.json" --slurpfile jobs "$dir/jobs.json" --slurpfile review "$dir/review.json" '
@@ -65,6 +48,7 @@ jq -n --arg dir "$dir" --argjson reused "$reused" \
     failed_jobs: [$jobs[0][] | select(.status == "failed") | {id, name, stage, allow_failure, web_url}],
     unfinished_jobs: [$jobs[0][] | select(.status | IN("created", "pending", "running", "waiting_for_resource", "preparing")) | {id, name, status}] | length,
     unresolved_discussions: ($r.unresolved_discussions | length),
+    resolved_agent_reply_discussions: ($r.resolved_agent_reply_discussions | length),
     non_threaded_notes: ($r.non_threaded_notes | length),
     reused_cache: $reused,
     files: {mr: "\($dir)/mr.json", discussions: "\($dir)/discussions.json", review: "\($dir)/review.json", jobs: "\($dir)/jobs.json"}

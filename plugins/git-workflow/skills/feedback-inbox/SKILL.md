@@ -19,6 +19,7 @@ target repository or workspace.
 - `address-mr-review` has retrieved a new review round.
 - `feedback-chronicle` has harvested discussions from the user's merge requests.
 - Another workflow has structured human review feedback that must remain available for triage.
+  Agent implementation notes may accompany a human reply as context, but are not feedback entries.
 
 ## Store Resolution
 
