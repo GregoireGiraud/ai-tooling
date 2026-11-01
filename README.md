@@ -110,8 +110,8 @@ claude plugin install show-me@ai-tooling
 claude plugin install visual-pr@ai-tooling
 ```
 
-Local plugins expose their skills to Claude Code; the documentation persona remains specific
-to Copilot. The Git hook uses a shared script and client-specific configuration formats.
+Local plugins expose their skills to Claude Code. The Git hook uses a shared script and
+client-specific configuration formats.
 
 ### Use a local clone
 

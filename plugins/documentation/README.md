@@ -1,21 +1,25 @@
 # documentation
 
-**Version: 0.4.0** | [ai-tooling marketplace](../..)
+**Version: 0.5.0** | [ai-tooling marketplace](../..)
 
-The `documentation` plugin packages a source-grounded documentation workflow as a reusable Copilot agent and portable skill,
-plus stack-agnostic registries that keep feature flags, console commands, and deployment steps documented in the repository.
+The `documentation` plugin provides portable skills for source-grounded documentation,
+feature flag and command registries, and production deployment instructions.
 
 ## Components
 
-| Name                                                              | Type  | Description                                                                                     |
-| ----------------------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------- |
-| [documentation](skills/documentation/SKILL.md)                    | Skill | Decide when documentation adds value, then write or audit it against its sources                |
-| [feature-flags-registry](skills/feature-flags-registry/SKILL.md)  | Skill | Classify feature flags and keep `docs/tech/feature-flags.md` current with retirement conditions |
-| [commands-catalog](skills/commands-catalog/SKILL.md)              | Skill | Categorize console commands as cron, ops, or oneShot in `docs/tech/commands.md`                 |
-| [deployment-notes](skills/deployment-notes/SKILL.md)              | Skill | Write actionable deployment instructions in `docs/deployments/` from each merge request         |
-| [documentation](com.github.copilot/agents/documentation.agent.md) | Agent | Copilot-specific selectable documentation persona                                               |
+| Name                                                             | Type  | Description                                                                                     |
+| ---------------------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------- |
+| [documentation](skills/documentation/SKILL.md)                   | Skill | Decide when documentation adds value, then write or audit it against its sources                |
+| [feature-flags-registry](skills/feature-flags-registry/SKILL.md) | Skill | Classify feature flags and keep `docs/tech/feature-flags.md` current with retirement conditions |
+| [commands-catalog](skills/commands-catalog/SKILL.md)             | Skill | Categorize console commands as cron, ops, or oneShot in `docs/tech/commands.md`                 |
+| [deployment-notes](skills/deployment-notes/SKILL.md)             | Skill | Write actionable deployment instructions in `docs/deployments/` from each merge request         |
 
 ## History
+
+### v0.5.0
+
+- Remove the Copilot documentation agent; invoke the portable `documentation` skill directly.
+- Keep the documentation, registry, and deployment workflows available across supported clients.
 
 ### v0.4.0
 
