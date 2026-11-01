@@ -1,6 +1,6 @@
 # documentation
 
-**Version: 0.3.0** | [ai-tooling marketplace](../..)
+**Version: 0.4.0** | [ai-tooling marketplace](../..)
 
 The `documentation` plugin packages a source-grounded documentation workflow as a reusable Copilot agent and portable skill,
 plus stack-agnostic registries that keep feature flags, console commands, and deployment steps documented in the repository.
@@ -16,6 +16,13 @@ plus stack-agnostic registries that keep feature flags, console commands, and de
 | [documentation](com.github.copilot/agents/documentation.agent.md) | Agent | Copilot-specific selectable documentation persona                                               |
 
 ## History
+
+### v0.4.0
+
+- Make deployment notes a concise human brief of extra manual actions in production, using checkboxes or environment-variable table rows.
+- Provide four fixed sections by default and preserve repository customizations; inspect deployment automation before writing and review every line for necessity.
+- Route deployment impact and release preparation from the documentation workflow to `deployment-notes`.
+- Store the default template as a separate asset with its rules link and variable table scaffold.
 
 ### v0.3.0
 

@@ -5,6 +5,9 @@ description: Write, revise, or audit repository documentation against its source
 
 # Documentation workflow
 
+For deployment impact or release preparation, use `documentation:deployment-notes`
+to determine the extra manual actions required in production and maintain the operator brief.
+
 1. Identify the reader's question and the relevant repository conventions. Locate the existing page, if any, and inspect the code, tests, configuration, or operational evidence needed to answer it.
 2. Decide whether repository documentation adds durable value. Record the answer in an existing page when possible; create a page only when the topic needs its own reference. A code change can require no documentation edit.
 3. If an edit is warranted, keep the answer and its rationale together. Link to the authoritative implementation or reference for details that readers can retrieve there. Update navigation only when the route to the answer changes.
