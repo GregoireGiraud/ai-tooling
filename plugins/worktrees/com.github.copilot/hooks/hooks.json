@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "root=\"${PLUGIN_ROOT}\"; case \"$root\" in [A-Za-z]:[\\\\/]*) root=\"$(wslpath -u \"$root\")\" ;; esac; bash \"$root/hooks/bash/worktree-status.sh\"",
+        "timeoutSec": 20
+      }
+    ]
+  }
+}

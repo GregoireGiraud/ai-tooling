@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${PLUGIN_ROOT}/hooks/bash/worktree-status.sh\"",
+            "timeout": 20,
+            "statusMessage": "Checking Git worktrees"
+          }
+        ]
+      }
+    ]
+  }
+}

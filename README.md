@@ -44,6 +44,7 @@ The root aggregate bundle has been removed: install the plugins you need individ
 | [review](plugins/review/README.md)                 | Review maintainability and structural simplicity  |
 | [symfony](plugins/symfony/README.md)               | Design Symfony integrations, commands, and errors |
 | [writing](plugins/writing/README.md)               | Edit English and French prose with unslop         |
+| [worktrees](plugins/worktrees/README.md)           | Parallel Git worktrees with private Docker stacks |
 
 Upstream plugins are also available without copying their skills: [show-me and visual-pr](docs/upstream-plugins.md). Local package versions are listed in each plugin README.
 
@@ -68,6 +69,7 @@ installer directement un plugin. VS Code demande confirmation avant de poursuivr
 - [review](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=review)
 - [symfony](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=symfony)
 - [writing](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=writing)
+- [worktrees](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=worktrees)
 - [show-me](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=show-me)
 - [visual-pr](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=visual-pr)
 
@@ -95,6 +97,7 @@ copilot plugin install git-workflow@ai-tooling
 copilot plugin install review@ai-tooling
 copilot plugin install symfony@ai-tooling
 copilot plugin install writing@ai-tooling
+copilot plugin install worktrees@ai-tooling
 copilot plugin install show-me@ai-tooling
 copilot plugin install visual-pr@ai-tooling
 ```
@@ -115,6 +118,7 @@ codex plugin add git-workflow@ai-tooling
 codex plugin add review@ai-tooling
 codex plugin add symfony@ai-tooling
 codex plugin add writing@ai-tooling
+codex plugin add worktrees@ai-tooling
 codex plugin add show-me@ai-tooling
 codex plugin add visual-pr@ai-tooling
 ```
@@ -135,6 +139,7 @@ claude plugin install git-workflow@ai-tooling
 claude plugin install review@ai-tooling
 claude plugin install symfony@ai-tooling
 claude plugin install writing@ai-tooling
+claude plugin install worktrees@ai-tooling
 claude plugin install show-me@ai-tooling
 claude plugin install visual-pr@ai-tooling
 ```

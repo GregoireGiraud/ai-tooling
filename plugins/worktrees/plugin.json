@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "worktrees",
+  "description": "Run parallel Git worktrees, each with a private Docker stack, from the main clone.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Gregoire Giraud"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "git",
+    "worktree",
+    "docker",
+    "compose",
+    "parallel",
+    "agents",
+    "isolation"
+  ],
+  "homepage": "https://gitlab.com/GregoireGiraud/ai-tooling",
+  "repository": "https://gitlab.com/GregoireGiraud/ai-tooling",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Worktrees",
+        "shortDescription": "Parallel Git worktrees with private Docker stacks.",
+        "longDescription": "Make a project worktree-ready, then create, start, list, and prune Git worktrees that each run a private Docker Compose stack, driven from the main clone.",
+        "developerName": "Gregoire Giraud",
+        "category": "developer-tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "defaultPrompt": "Check whether to work in the main clone or a worktree."
+      },
+      "hooks": "./com.openai/hooks.json"
+    }
+  }
+}
