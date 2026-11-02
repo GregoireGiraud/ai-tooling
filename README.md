@@ -52,6 +52,35 @@ Upstream plugins are also available without copying their skills: [show-me and v
 Register the marketplace once per client, then install the plugins you need. Every plugin of the
 catalog is listed below; keep only the lines you want.
 
+### VS Code
+
+Avec VS Code 1.144 ou ultérieur, ouvrir un lien pour ajouter la marketplace ou
+installer directement un plugin. VS Code demande confirmation avant de poursuivre.
+
+[Ajouter la marketplace AI Tooling](vscode://chat-plugin/add-marketplace?ref=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git)
+
+**Installer un plugin dans VS Code :**
+
+- [customizations](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=customizations)
+- [datadog](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=datadog)
+- [documentation](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=documentation)
+- [git-workflow](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=git-workflow)
+- [review](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=review)
+- [symfony](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=symfony)
+- [writing](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=writing)
+- [show-me](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=show-me)
+- [visual-pr](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=visual-pr)
+
+Pour ajouter la marketplace manuellement, ouvrir **Chat: Open Customizations**,
+puis **Browse → Configure Marketplaces → Add Marketplace** et saisir
+`https://gitlab.com/GregoireGiraud/ai-tooling.git`. Revenir à **Browse** pour
+choisir les plugins à installer.
+
+VS Code peut aussi découvrir les plugins installés avec Copilot CLI. Pour les
+actualiser, utiliser **Chat: Update Plugins** ou les commandes de mise à jour
+[ci-dessous](#refresh-codex-and-copilot). Voir la
+[documentation VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins).
+
 ### GitHub Copilot CLI
 
 ```bash
