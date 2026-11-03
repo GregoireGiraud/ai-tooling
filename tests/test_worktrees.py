@@ -17,7 +17,9 @@ HOOK = PLUGIN / "hooks/bash/worktree-status.sh"
 SPEC = importlib.util.spec_from_file_location("marketplaces", ROOT / "scripts/validate-marketplaces.py")
 validator = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(validator)
-CLEAN_ENV = {key: value for key, value in os.environ.items() if not key.startswith(("GIT_", "WT_", "MAKE"))}
+# Neutral Git configuration: user excludes (for example **/.make/worktree*) must not change the fixtures.
+CLEAN_ENV = {key: value for key, value in os.environ.items() if not key.startswith(("GIT_", "WT_", "MAKE", "XDG_CONFIG_HOME"))}
+CLEAN_ENV.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", XDG_CONFIG_HOME=os.devnull)
 MAKEFILE = """\
 include .make/worktree.mk
 worktree-env-bootstrap:
@@ -102,7 +104,7 @@ class WorktreeMakeTest(WorktreeFixture):
         self.assertEqual("worktree source\n", test.stdout)
         self.assertEqual("main source\n", (self.main / "source.txt").read_text())
         self.run_make("down", "feat/example")
-        self.run_make("rm", "feat/example", FORCE=1)
+        self.run_make("rm", "feat/example", WT_FORCE=1)
         self.assertFalse(path.exists())
         self.assertNotIn("unexpected-docker", self.log.read_text())
         self.assertEqual("feat/example", git("branch", "--list", "feat/example", "--format=%(refname:short)", cwd=self.main))
@@ -129,7 +131,7 @@ class WorktreeMakeTest(WorktreeFixture):
         self.run_make("create", "one")
         self.assertIn("WT_MAX=1", self.run_make("create", "two", WT_MAX=1, check=False).stderr)
         (self.main / ".worktree.conf").unlink()
-        self.assertIn("contrat absent", self.run_make("create", "three", check=False).stderr)
+        self.assertIn("no worktree contract", self.run_make("create", "three", check=False).stderr)
 
     def test_settings_override_config_without_sourcing_it(self):
         (self.main / ".worktree.conf").write_text('WT_MAX=5\nUNKNOWN=$(touch owned)\nWT_BRANCH_PATTERN=^[a-z]+$\n')
@@ -165,8 +167,8 @@ class WorktreeMakeTest(WorktreeFixture):
         (self.main / "Makefile").write_text(MAKEFILE.replace('@printf \'bootstrap', '@false\n\t@printf \'bootstrap'))
         self.assertNotEqual(0, self.run_make("bootstrap", "repair", check=False).returncode)
         self.assertFalse(self.marker(path).exists())
-        self.assertIn("préparation absente ou invalide", self.run_make("up", "repair", check=False).stderr)
-        self.assertIn("Non préparés : repair", self.run_make("check").stdout)
+        self.assertIn("is not bootstrapped", self.run_make("up", "repair", check=False).stderr)
+        self.assertIn("Not bootstrapped (environment not isolated): repair", self.run_make("check").stdout)
         (self.main / "Makefile").write_text(MAKEFILE)
         self.run_make("bootstrap", "repair")
         self.run_make("up", "repair")
@@ -183,9 +185,10 @@ class WorktreeMakeTest(WorktreeFixture):
         self.run_make("create", "busy")
         path = self.path("busy")
         (path / "wip.txt").write_text("wip")
-        self.assertIn("non commités", self.run_make("rm", "busy", check=False).stderr)
+        self.assertIn("uncommitted changes", self.run_make("rm", "busy", check=False).stderr)
+        self.assertIn("uncommitted changes", self.run_make("rm", "busy", FORCE=1, DRY_RUN=1, check=False).stderr)
         git("worktree", "lock", str(path), cwd=self.main)
-        self.assertIn("verrouillé", self.run_make("rm", "busy", FORCE=1, check=False).stderr)
+        self.assertIn("locked", self.run_make("rm", "busy", WT_FORCE=1, check=False).stderr)
         self.assertNotIn("worktree-env-rm", self.log.read_text())
 
     def test_advise_reports_git_and_project_activity_without_docker(self):
@@ -209,14 +212,14 @@ class WorktreeMakeTest(WorktreeFixture):
         git("push", "-q", "origin", "--delete", "merged", "squashed", "dirty", cwd=self.main)
         (self.path("dirty") / "wip.txt").write_text("wip")
         git("fetch", "-q", "--prune", "origin", cwd=self.main)
-        dry = self.run_make("prune", DRY_RUN=1).stdout
-        self.assertIn("retirerait merged", dry)
+        dry = self.run_make("prune", WT_DRY_RUN=1).stdout
+        self.assertIn("would rm  merged", dry)
         self.assertTrue(self.path("merged").exists())
         out = self.run_make("prune").stdout
-        self.assertIn("retiré    merged", out)
-        self.assertIn("jamais poussée", out)
-        self.assertIn("non intégrée", out)
-        self.assertIn("non commités", out)
+        self.assertIn("removed   merged", out)
+        self.assertIn("never pushed", out)
+        self.assertIn("not merged into", out)
+        self.assertIn("uncommitted changes", out)
         self.assertFalse(self.path("merged").exists())
         self.assertEqual("", git("branch", "--list", "merged", cwd=self.main))
 
@@ -236,7 +239,7 @@ class WorktreeMakeTest(WorktreeFixture):
         self.run_make("create", "missing")
         shutil.rmtree(self.path("missing"))
         before = git("worktree", "list", "--porcelain", cwd=self.main)
-        self.run_make("prune", DRY_RUN=1)
+        self.run_make("prune", WT_DRY_RUN=1)
         self.assertEqual(before, git("worktree", "list", "--porcelain", cwd=self.main))
 
     def test_status_commands_leave_git_index_unchanged(self):
@@ -250,6 +253,21 @@ class WorktreeMakeTest(WorktreeFixture):
         for command in ("check", "list", "advise"):
             self.run_make(command)
             self.assertEqual(before, [(index.read_bytes(), index.stat().st_mtime_ns) for index in indexes])
+
+    def test_public_targets_are_listed_by_make_help(self):
+        targets = [line.split(":")[0] for line in (ASSETS / "worktree.mk").read_text().splitlines() if ": ##" in line]
+        self.assertEqual(10, len(targets))
+        self.assertTrue(all(target.startswith("worktree-") for target in targets))
+
+    def test_fixture_ignores_user_git_excludes(self):
+        excludes = self.root / "xdg/git/ignore"
+        excludes.parent.mkdir(parents=True)
+        excludes.write_text("**/.make/worktree*\n")
+        user = dict(os.environ, XDG_CONFIG_HOME=str(self.root / "xdg"))
+        user.pop("GIT_CONFIG_GLOBAL", None)
+        ignored = subprocess.run(["git", "check-ignore", "-q", "--no-index", ".make/worktree.mk"], cwd=self.main, env=user)
+        self.assertEqual(0, ignored.returncode)
+        self.assertEqual(".make/worktree.mk", git("ls-files", "--error-unmatch", ".make/worktree.mk", cwd=self.main))
 
     def test_path_reports_existing_or_planned_path_without_creating_it(self):
         self.assertEqual(str(self.path("planned")), self.run_make("path", "planned").stdout.strip())
@@ -284,9 +302,25 @@ class WorktreeHookTest(WorktreeFixture):
         empty.mkdir()
         self.assertEqual({"continue": True}, self.run_hook(empty))
 
+    def test_hook_warns_about_worktrees_of_repositories_without_contract(self):
+        (self.main / ".worktree.conf").unlink()
+        git("worktree", "add", "-q", "-b", "ext", str(self.root / "external"), cwd=self.main)
+        self.assertEqual({"continue": True}, self.run_hook(self.main))
+        (self.main / "compose.yaml").write_text("services: {}\n")
+        context = self.run_hook(self.main)["additionalContext"]
+        self.assertIn("app has 1 linked worktree(s) but no worktree contract", context)
+        self.assertNotIn("unexpected", context)
+
+    def test_hook_finds_repositories_two_levels_below_workspace(self):
+        nested = self.root / "group" / "nested"
+        git("clone", "-q", str(self.root / "remote.git"), str(nested), cwd=self.root)
+        context = self.run_hook(self.root)["additionalContext"]
+        self.assertIn("[worktrees] app is worktree-ready", context)
+        self.assertIn("[worktrees] nested is worktree-ready", context)
+
     def test_hook_exposes_missing_status_target_as_incomplete_contract(self):
         (self.main / "Makefile").write_text("other:\n\t@:\n")
-        self.assertIn("worktree-check indisponible", self.run_hook(self.main)["additionalContext"])
+        self.assertIn("worktree-check target unavailable", self.run_hook(self.main)["additionalContext"])
 
     def test_hook_flags_unprepared_and_prunable_worktrees_without_mutation(self):
         self.run_make("create", "done")
@@ -295,7 +329,7 @@ class WorktreeHookTest(WorktreeFixture):
         git("worktree", "add", "-q", "-b", "ext", str(self.root / "external"), cwd=self.main)
         context = self.run_hook(self.main)["additionalContext"]
         self.assertIn("done (merged, PRUNABLE)", context)
-        self.assertIn("Non préparés : ext", context)
+        self.assertIn("Not bootstrapped (environment not isolated): ext", context)
         self.assertTrue(self.path("done").exists())
 
     def test_relocated_hook_commands_work_for_all_clients(self):
@@ -313,7 +347,7 @@ class WorktreeHookTest(WorktreeFixture):
                 result = subprocess.run(["bash", "-c", command], input=json.dumps({"cwd": str(self.main)}), env=env,
                                         text=True, capture_output=True, timeout=30, cwd=self.root)
                 self.assertEqual(0, result.returncode, result.stderr)
-                self.assertIn("contrat Make disponible", json.loads(result.stdout)["additionalContext"])
+                self.assertIn("is worktree-ready", json.loads(result.stdout)["additionalContext"])
 
     def test_scripts_have_lf_checkout_policy(self):
         for script in (ASSETS / "worktree.sh", HOOK):

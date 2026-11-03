@@ -7,7 +7,7 @@ MARKER='worktree-bootstrapped'
 CONF_KEYS=' WT_BASE WT_MAX WT_BRANCH_PATTERN WT_ACTIVE_MINUTES WT_GLAB_TIMEOUT '
 
 usage() {
-    echo "Utiliser make worktree-{check,advise,create,bootstrap,up,down,rm,list,prune,path}."
+    echo "Use make worktree-{check,advise,create,bootstrap,up,down,rm,list,prune,path}."
 }
 
 die() { printf 'worktree: %s\n' "$*" >&2; exit 1; }
@@ -21,7 +21,7 @@ with_timeout() {
 repo_dir="."
 if [ "${1:-}" = "-C" ]; then
     repo_dir="${2:-}"
-    [ -n "$repo_dir" ] || die "-C demande un dossier"
+    [ -n "$repo_dir" ] || die "-C needs a directory"
     shift 2
 fi
 cmd="${1:-help}"
@@ -30,8 +30,8 @@ cmd="${1:-help}"
 case "$cmd" in help | -h | --help) usage; exit 0 ;; esac
 
 common="$(git -C "$repo_dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" ||
-    die "Hors dépôt Git : $repo_dir"
-[ "$(basename "$common")" = ".git" ] || die "Disposition Git non prise en charge : $common"
+    die "not a Git repository: $repo_dir"
+[ "$(basename "$common")" = ".git" ] || die "unsupported Git layout (bare or separate git dir): $common"
 main="$(dirname "$common")"
 repo="$(basename "$main")"
 conf="$main/.worktree.conf"
@@ -48,7 +48,7 @@ if [ -f "$conf" ]; then
         value="${value#"${value%%[![:space:]]*}"}"
         value="${value%"${value##*[![:space:]]}"}"
         case "$value" in \"*\" | \'*\') value="${value:1:${#value}-2}" ;; esac
-        case "$CONF_KEYS" in *" $key "*) CONF[$key]="$value" ;; *) warn "Clé inconnue ignorée dans $conf: $key" ;; esac
+        case "$CONF_KEYS" in *" $key "*) CONF[$key]="$value" ;; *) warn "ignoring unknown key in $conf: $key" ;; esac
     done <"$conf"
 fi
 
@@ -130,16 +130,16 @@ resolve() {
 }
 
 require_ready() {
-    [ -f "$conf" ] || die "$repo : contrat absent (.worktree.conf). Suivre les instructions du dépôt pour le préparer."
+    [ -f "$conf" ] || die "$repo has no worktree contract (.worktree.conf). Follow the repository instructions to set it up."
 }
 
 require_target() {
-    [ -n "${1:-}" ] || die "$cmd demande une branche ou un chemin de worktree"
+    [ -n "${1:-}" ] || die "$cmd needs WT_BRANCH=<branch> or WT_PATH=<worktree path>"
     local found
-    found="$(resolve "$1")" || die "Aucun worktree pour '$1' dans $repo. Utiliser : $make_command worktree-list"
+    found="$(resolve "$1")" || die "no worktree for '$1' in $repo. See: $make_command worktree-list"
     target_path="${found%%$'\t'*}"
     target_branch="${found#*$'\t'}"
-    [ -d "$target_path" ] || die "Dossier absent : $target_path (git worktree prune nettoie son inscription)"
+    [ -d "$target_path" ] || die "worktree folder is missing: $target_path (git worktree prune cleans the record)"
 }
 
 project_make() {
@@ -150,23 +150,23 @@ project_make() {
 
 do_bootstrap() {
     local path="$1" branch="$2" marker
-    marker="$(marker_path "$path")" || die "Métadonnées Git introuvables pour $path"
-    rm -f "$marker" || die "Impossible d'invalider la préparation : $path"
-    project_make worktree-env-bootstrap "$path" "$branch" || die "Préparation échouée : $path. Relancer $make_command worktree-bootstrap WT_BRANCH=$branch"
-    environment_id "$path" >"$marker" || die "Impossible d'enregistrer la préparation : $path"
+    marker="$(marker_path "$path")" || die "Git metadata not found for $path"
+    rm -f "$marker" || die "cannot invalidate the bootstrap marker: $path"
+    project_make worktree-env-bootstrap "$path" "$branch" || die "bootstrap failed: $path. Fix it, then run: $make_command worktree-bootstrap WT_BRANCH=$branch"
+    environment_id "$path" >"$marker" || die "cannot record the bootstrap marker: $path"
 }
 
 cmd_create() {
     local branch="${1:-}" path base count
     require_ready
-    [ -n "$branch" ] || die "worktree-create demande WT_BRANCH=<branche>"
-    [[ "$branch" =~ $branch_pattern ]] || die "la branche '$branch' ne respecte pas WT_BRANCH_PATTERN ($branch_pattern)"
+    [ -n "$branch" ] || die "worktree-create needs WT_BRANCH=<branch>"
+    [[ "$branch" =~ $branch_pattern ]] || die "branch '$branch' does not match WT_BRANCH_PATTERN ($branch_pattern)"
     path="$(branch_path "$branch")"
-    [ ! -e "$path" ] || die "Dossier déjà présent : $path. Réparation : $make_command worktree-bootstrap WT_BRANCH=$branch"
+    [ ! -e "$path" ] || die "already exists: $path. To repair it: $make_command worktree-bootstrap WT_BRANCH=$branch"
     count="$(linked_count)"
-    [ "$count" -lt "$max" ] || die "$count worktrees existent (WT_MAX=$max). Consulter $make_command worktree-list avant un retrait demandé par l’utilisateur."
+    [ "$count" -lt "$max" ] || die "$count worktree(s) already exist (WT_MAX=$max). See $make_command worktree-list; removing one is the user's decision."
     if git -C "$main" remote get-url origin >/dev/null 2>&1; then
-        with_timeout 30 git -C "$main" fetch --quiet origin || warn "Récupération distante échouée ; références locales utilisées, potentiellement anciennes."
+        with_timeout 30 git -C "$main" fetch --quiet origin || warn "git fetch failed; using local refs, which may be stale."
     fi
     mkdir -p "$root"
     if git -C "$main" show-ref --verify --quiet "refs/heads/$branch"; then
@@ -175,39 +175,39 @@ cmd_create() {
         git -C "$main" worktree add --track -b "$branch" "$path" "origin/$branch" || exit 1
     else
         base="$(base_ref)"
-        [ -n "$base" ] || die "Branche de base absente : définir WT_BASE dans $conf"
+        [ -n "$base" ] || die "no base branch: set WT_BASE in $conf"
         git -C "$main" worktree add --no-track -b "$branch" "$path" "$base" || exit 1
     fi
     do_bootstrap "$path" "$branch"
-    printf '\nWorktree prêt sur la branche %s: %s\n' "$branch" "$path"
-    printf 'Démarrer son environnement : %s worktree-up WT_BRANCH=%s\n' "$make_command" "$branch"
+    printf '\nWorktree ready on branch %s: %s\n' "$branch" "$path"
+    printf 'To start its environment: %s worktree-up WT_BRANCH=%s\n' "$make_command" "$branch"
 }
 
 cmd_bootstrap() {
     require_ready
     require_target "${1:-}"
     do_bootstrap "$target_path" "$target_branch"
-    printf 'Préparé : %s\n' "$target_path"
+    printf 'Bootstrapped: %s\n' "$target_path"
 }
 
 cmd_up() {
     require_ready
     require_target "${1:-}"
-    bootstrapped "$target_path" || die "$target_path : préparation absente ou invalide. Utiliser $make_command worktree-bootstrap WT_BRANCH=$target_branch"
+    bootstrapped "$target_path" || die "$target_path is not bootstrapped (missing or invalid marker). Run: $make_command worktree-bootstrap WT_BRANCH=$target_branch"
     project_make worktree-env-up "$target_path" "$target_branch"
 }
 
 cmd_down() {
     require_ready
     require_target "${1:-}"
-    bootstrapped "$target_path" || die "$target_path : préparation absente ou invalide ; arrêt refusé."
+    bootstrapped "$target_path" || die "$target_path is not bootstrapped: refusing to stop an environment it may not own."
     project_make worktree-env-down "$target_path" "$target_branch"
 }
 
 remove_worktree() {
     local path="$1" branch="$2" force="$3"
     # An environment recipe is safe only after successful bootstrap.
-    [ ! -f "$(git -C "$path" rev-parse --absolute-git-dir)/locked" ] || { warn "Worktree verrouillé : $path"; return 1; }
+    [ ! -f "$(git -C "$path" rev-parse --absolute-git-dir)/locked" ] || { warn "worktree is locked: $path"; return 1; }
     if [ -f "$conf" ] && bootstrapped "$path"; then
         project_make worktree-env-rm "$path" "$branch" || return 1
     fi
@@ -220,10 +220,10 @@ cmd_rm() {
     [ "${1:-}" = "--force" ] && { force=1; set -- "${2:-}"; }
     require_target "${1:-}"
     if [ -z "$force" ] && [ -n "$(git -C "$target_path" status --porcelain)" ]; then
-        die "$target_path contient des changements non commités. Les committer, ou demander explicitement FORCE=1 pour les supprimer."
+        die "$target_path has uncommitted changes. Commit them, or pass WT_FORCE=1 to discard them."
     fi
     remove_worktree "$target_path" "$target_branch" "$force" || exit 1
-    printf 'Worktree retiré : %s ; branche %s conservée\n' "$target_path" "$target_branch"
+    printf 'Removed %s (branch %s kept)\n' "$target_path" "$target_branch"
 }
 
 # "<state> <sha>" of the latest MR whose source branch is $1; state: opened|merged|closed|none|unknown.
@@ -250,16 +250,16 @@ else:
 # Git-only fallback: the remote branch was deleted and HEAD is merged into the base.
 git_done() {
     local path="$1" branch="$2" remote merge base
-    remote="$(git -C "$main" config "branch.$branch.remote" 2>/dev/null)" || { echo "sans MR, jamais poussée"; return 1; }
+    remote="$(git -C "$main" config "branch.$branch.remote" 2>/dev/null)" || { echo "no MR, never pushed"; return 1; }
     merge="$(git -C "$main" config "branch.$branch.merge" 2>/dev/null)"
     if git -C "$main" show-ref --verify --quiet "refs/remotes/$remote/${merge#refs/heads/}"; then
-        echo "sans MR, branche encore sur $remote"; return 1
+        echo "no MR, branch still on $remote"; return 1
     fi
     base="$(base_ref)"
     if [ -n "$base" ] && git -C "$main" merge-base --is-ancestor "$(git -C "$path" rev-parse HEAD)" "$base" 2>/dev/null; then
         return 0
     fi
-    echo "branche distante supprimée mais non intégrée dans ${base:-the base}: vérification manuelle nécessaire"
+    echo "remote branch deleted but not merged into ${base:-the base}: check manually"
     return 1
 }
 
@@ -268,18 +268,18 @@ evaluate() {
     local path branch state sha head reason
     while IFS=$'\t' read -r path branch; do
         if [ ! -d "$path" ]; then
-            printf 'keep\t%s\t%s\t-\tdossier absent (inscription Git à nettoyer)\n' "$branch" "$path"
+            printf 'keep\t%s\t%s\t-\tfolder missing (git worktree prune cleans the record)\n' "$branch" "$path"
             continue
         fi
         read -r state sha < <(mr_info "$branch")
         head="$(git -C "$path" rev-parse HEAD 2>/dev/null)"
         reason=""
-        if ! managed "$path"; then reason="créé hors de $root, non géré"
-        elif [ "$branch" = "(detached)" ]; then reason="HEAD détaché"
-        elif [ -n "$(git --no-optional-locks -C "$path" status --porcelain)" ]; then reason="changements non commités"
-        elif [ "$state" = "opened" ]; then reason="MR ouverte"
+        if ! managed "$path"; then reason="created outside $root, not managed"
+        elif [ "$branch" = "(detached)" ]; then reason="detached HEAD"
+        elif [ -n "$(git --no-optional-locks -C "$path" status --porcelain)" ]; then reason="uncommitted changes"
+        elif [ "$state" = "opened" ]; then reason="MR open"
         elif [ "$state" = "merged" ] || [ "$state" = "closed" ]; then
-            [ "$head" = "$sha" ] || reason="commits absents de la MR"
+            [ "$head" = "$sha" ] || reason="commits not in the MR"
         else
             reason="$(git_done "$path" "$branch")" || true
         fi
@@ -297,29 +297,29 @@ cmd_list() {
         rows=$((rows + 1))
         when="$(git -C "$path" log -1 --format=%cr 2>/dev/null || echo '-')"
         flag=""
-        [ -d "$path" ] && [ -f "$conf" ] && ! bootstrapped "$path" && flag=" [non préparé]"
+        [ -d "$path" ] && [ -f "$conf" ] && ! bootstrapped "$path" && flag=" [not bootstrapped]"
         printf '%-30s %-16s %-8s %s%s\n    %s\n' "$branch" "$when" "$state" \
-            "$([ "$verdict" = PRUNABLE ] && echo PRUNABLE || echo "conserver : $detail")" "$flag" "$path"
+            "$([ "$verdict" = PRUNABLE ] && echo PRUNABLE || echo "keep: $detail")" "$flag" "$path"
     done < <(evaluate)
-    [ "$rows" -gt 0 ] || echo "Aucun worktree."
+    [ "$rows" -gt 0 ] || echo "No worktree."
 }
 
 cmd_prune() {
     local dry="" verdict branch path state detail
     [ "${1:-}" = "--dry-run" ] && dry=1
-    [ "${DRY_RUN:-0}" = 1 ] && dry=1
+    [ "${WT_DRY_RUN:-0}" = 1 ] && dry=1
     if [ -z "$dry" ] && git -C "$main" remote get-url origin >/dev/null 2>&1; then
-        with_timeout 30 git -C "$main" fetch --quiet --prune origin || die "Récupération distante échouée ; aucun nettoyage."
+        with_timeout 30 git -C "$main" fetch --quiet --prune origin || die "git fetch failed: nothing pruned."
     fi
     [ -n "$dry" ] || git -C "$main" worktree prune
     while IFS=$'\t' read -r verdict branch path state detail; do
         if [ "$verdict" != PRUNABLE ]; then
-            printf 'conserver %s (%s)\n' "$branch" "$detail"
+            printf 'keep      %s (%s)\n' "$branch" "$detail"
         elif [ -n "$dry" ]; then
-            printf 'retirerait %s (%s)\n' "$branch" "$path"
+            printf 'would rm  %s (%s)\n' "$branch" "$path"
         else
             remove_worktree "$path" "$branch" "" && git -C "$main" branch -D "$branch" >/dev/null &&
-                printf 'retiré    %s (%s)\n' "$branch" "$path"
+                printf 'removed   %s (%s)\n' "$branch" "$path"
         fi
     done < <(evaluate)
 }
@@ -330,21 +330,21 @@ cmd_advise() {
     base="$(base_ref)"
     base_branch="${base#*/}"
     dirty="$(git --no-optional-locks -C "$main" status --porcelain | grep -c . || true)"
-    [ "$dirty" -gt 0 ] && reasons+=("$dirty fichier(s) non commités")
+    [ "$dirty" -gt 0 ] && reasons+=("$dirty uncommitted file(s)")
     # Commits, checkouts and rebases count off the base branch; a pull on the base is not work.
     ts="$(git -C "$main" log -g -1 --date=unix --format=%gd HEAD 2>/dev/null | tr -cd '0-9')"
     if [ -n "$ts" ] && [ "$branch" != "$base_branch" ]; then
         idle=$((($(date +%s) - ts) / 60))
-        [ "$idle" -lt "$active_minutes" ] && reasons+=("HEAD modifié il y a $idle min")
+        [ "$idle" -lt "$active_minutes" ] && reasons+=("HEAD moved $idle min ago")
     fi
-    activity="$(make -C "$main" --silent --no-print-directory worktree-env-busy)" || die "Impossible de lire l'activité de l'environnement"
+    activity="$(make -C "$main" --silent --no-print-directory worktree-env-busy)" || die "cannot read environment activity (worktree-env-busy failed)"
     [ -n "$activity" ] && reasons+=("$activity")
     count="$(linked_count)"
     if [ "${#reasons[@]}" -gt 0 ]; then
-        printf 'BUSY : checkout principal sur %s (%s). Sauf si ce travail est le vôtre, utiliser %s worktree-create WT_BRANCH=<branche> (%s/%s worktrees).\n' \
+        printf 'BUSY: main clone on branch %s (%s). Unless your task IS that work, leave it untouched and run: %s worktree-create WT_BRANCH=<branch> (%s/%s worktrees used).\n' \
             "$branch" "$(IFS=';'; echo "${reasons[*]}" | sed 's/;/, /g')" "$make_command" "$count" "$max"
     else
-        printf 'FREE : checkout principal sur %s, propre et inactif ; travailler ici (%s/%s worktrees).\n' \
+        printf 'FREE: main clone on branch %s, clean and idle; work there, no worktree needed (%s/%s worktrees used).\n' \
             "$branch" "$count" "$max"
     fi
 }
@@ -359,11 +359,11 @@ cmd_check() {
         else items+=("$branch ($detail)"); fi
         [ -d "$path" ] && ! bootstrapped "$path" && unbooted+=("$branch")
     done < <(evaluate)
-    msg="$repo : contrat Make disponible ($count/$max worktrees"
+    msg="$repo is worktree-ready ($count/$max worktrees"
     [ "$count" -gt 0 ] && msg+=": $(printf '%s; ' "${items[@]}" | sed 's/; $//')"
-    msg+="). Avant la première modification : $make_command worktree-advise."
-    [ "$prunable" -gt 0 ] && msg+=" Worktrees supprimables : $make_command worktree-prune DRY_RUN=1 ; nettoyage sur demande de l’utilisateur."
-    [ "${#unbooted[@]}" -gt 0 ] && msg+=" Non préparés : ${unbooted[*]}. Utiliser $make_command worktree-bootstrap WT_BRANCH=<branche> avant de démarrer leur environnement."
+    msg+="). Before the first edit of a task in $repo, run: $make_command worktree-advise."
+    [ "$prunable" -gt 0 ] && msg+=" Prunable worktrees: tell the user, who previews with $make_command worktree-prune WT_DRY_RUN=1."
+    [ "${#unbooted[@]}" -gt 0 ] && msg+=" Not bootstrapped (environment not isolated): ${unbooted[*]}; run $make_command worktree-bootstrap WT_BRANCH=<branch> before starting it."
     printf '%s\n' "$msg"
 }
 
@@ -374,10 +374,10 @@ case "$cmd" in
     bootstrap) cmd_bootstrap "$target" ;;
     up) cmd_up "$target" ;;
     down) cmd_down "$target" ;;
-    rm) cmd_rm "$target" "$([ "${FORCE:-0}" = 1 ] && echo --force)" ;;
+    rm) cmd_rm "$target" "$([ "${WT_FORCE:-0}" = 1 ] && echo --force)" ;;
     list) cmd_list ;;
-    prune) cmd_prune "$([ "${DRY_RUN:-0}" = 1 ] && echo --dry-run)" ;;
-    path) [ -n "${WT_BRANCH:-}" ] || die "worktree-path demande WT_BRANCH=<branche>"
+    prune) cmd_prune "$([ "${WT_DRY_RUN:-0}" = 1 ] && echo --dry-run)" ;;
+    path) [ -n "${WT_BRANCH:-}" ] || die "worktree-path needs WT_BRANCH=<branch>"
           resolve "$WT_BRANCH" | cut -f1 | grep . || { branch_path "$WT_BRANCH"; echo; } ;;
     check) cmd_check ;;
     *) usage >&2; exit 2 ;;

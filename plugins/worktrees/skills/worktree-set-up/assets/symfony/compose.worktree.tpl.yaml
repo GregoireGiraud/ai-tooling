@@ -1,4 +1,6 @@
-# Adapt services and volumes to the repository before adopting this example.
+# Rendered by `make worktree-bootstrap` into compose.worktree.yaml inside each worktree.
+# __PROJECT__ becomes the worktree's Compose project; __MAIN__ the main clone's absolute path.
+# Adapt service and volume names; check the result with `docker compose config`.
 name: __PROJECT__
 services:
   app:
@@ -9,10 +11,16 @@ services:
     environment:
       DB_HOST: db
       DD_TRACE_ENABLED: "0"
+    # Mounts that only an untracked override of the main clone provides, kept read-only:
+    # volumes:
+    #   - __MAIN__/../packages/example:/packages/example:ro
   db:
     container_name: !reset null
     ports: !reset []
     networks: !override [default]
+  # Development-only services (web server, mail catcher, consumers) stay in the main clone.
+  web:
+    profiles: [main-clone-only]
 volumes:
   postgres-data:
     name: !reset null

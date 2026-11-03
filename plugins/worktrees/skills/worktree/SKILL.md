@@ -1,35 +1,35 @@
 ---
 name: worktree
-description: Choisir entre le checkout principal et un worktree, puis utiliser les cibles Make du dépôt pour créer, préparer, démarrer, lister et nettoyer les worktrees. À consulter avant la première modification dans un dépôt équipé de .worktree.conf, après un résumé du hook ou à la demande de l'utilisateur.
+description: Choose between the main clone and a Git worktree, then use the repository's `make worktree-*` targets to create, bootstrap, start, list, and clean worktrees. Use before the first edit of a task in a repository with a `.worktree.conf`, after a worktree summary from the session hook, or when the user asks for a worktree.
 ---
 
 # Worktree
 
-Utiliser les cibles `make worktree-*` du dépôt et ses instructions, normalement dans `docs/worktrees.md`. Elles fonctionnent sans ce skill et sans le plugin. Leur implémentation appartient au dépôt et peut utiliser Docker, des outils natifs ou Git seul.
+Use the repository's `make worktree-*` targets and its instructions, usually `docs/worktrees.md`. They work without this skill and without the plugin. Their implementation belongs to the repository and may use Docker, native tools, or Git alone. Reply in the user's language.
 
-## Choisir le contexte
+## Choose the checkout
 
-Depuis un workspace, identifier d'abord le dépôt propriétaire de la tâche. Appeler `make -C <dépôt> worktree-advise` une fois avant la première modification :
+From a workspace, first identify the repository that owns the task. Run `make -C <repository> worktree-advise` once, before the first edit:
 
-- `FREE` : travailler dans le checkout principal.
-- `BUSY` : un travail y est détecté. Sauf si la tâche concerne ce travail, préserver le checkout et créer un worktree.
+- `FREE`: work in the main clone.
+- `BUSY`: work is detected there. Unless the task _is_ that work, leave the main clone as it is and create a worktree.
 
-Le verdict est un conseil, pas une réservation. Les modifications de la tâche rendent ensuite le checkout occupé ; conserver le premier verdict. Si l'utilisateur désigne une branche ou un worktree, suivre ce choix.
+The verdict is advice, not a reservation. The task's own edits make the clone look busy afterwards: keep the first verdict. When the user names a branch or a worktree, follow that choice.
 
-Sans contrat, proposer `worktree-set-up` ou les instructions de préparation du dépôt. Ce skill ne crée pas à lui seul les cibles manquantes.
+Without the contract, propose `worktree-set-up` or the repository's own set-up instructions. This skill does not create missing targets.
 
-## Créer et travailler
+## Create and work
 
-1. `make -C <principal> worktree-create WT_BRANCH=<branche>`, avec le nom prévu par le workflow du projet. Respecter les refus du contrat : limite, motif ou dossier déjà présent.
-2. Retrouver le chemin avec `make -C <principal> worktree-path WT_BRANCH=<branche>`. Utiliser ce dossier dans chaque commande d'édition et de vérification.
-3. Pour un worktree externe ou une préparation échouée : `make -C <principal> worktree-bootstrap WT_PATH=<chemin>`. Attendre le succès avant de démarrer son environnement.
-4. Si des services sont nécessaires, appeler `make -C <principal> worktree-up WT_BRANCH=<branche>`, puis les commandes de tests habituelles depuis le worktree. Une tâche documentaire peut ne demander aucun service.
-5. Committer, pousser et ouvrir la MR depuis le worktree. La branche existe déjà ; les stashes sont communs aux worktrees du dépôt.
+1. `make -C <main> worktree-create WT_BRANCH=<branch>`, named as the project's branching workflow names it. Report refusals (limit, pattern, existing folder) to the user rather than working around them.
+2. `make -C <main> worktree-path WT_BRANCH=<branch>` gives the folder. Use it, with absolute paths, in every edit and check command.
+3. For a worktree created by another tool, or after a failed bootstrap: `make -C <main> worktree-bootstrap WT_PATH=<path>`. Wait for success before starting its environment.
+4. When services are needed, `make -C <main> worktree-up WT_BRANCH=<branch>`, then the usual test targets from inside the worktree. A documentation task may need no service.
+5. Commit, push, and open the MR from the worktree. The branch already exists; stashes are shared by every worktree of the repository, so commit instead.
 
-Les cibles habituelles de tests doivent sélectionner les fichiers et ressources du worktree. Si cette condition n'est pas démontrée, suivre le guide du dépôt avant toute exécution susceptible d'utiliser le checkout principal.
+The usual test targets must select the worktree's files and resources. When that is not demonstrated, follow the repository guide before running anything that could reach the main clone.
 
-## Terminer
+## Finish
 
-Après ouverture de la MR, garder le worktree pour les ajustements de revue. Son retrait reste une décision de l'utilisateur : `make worktree-prune DRY_RUN=1` donne un aperçu, `make worktree-rm WT_BRANCH=<branche>` retire un worktree, et `make worktree-prune` nettoie les travaux terminés selon les règles du dépôt. Les appeler seulement sur demande de retrait ou de nettoyage.
+After the MR is open, keep the worktree for review changes. Removal is the user's decision: `make worktree-prune WT_DRY_RUN=1` previews, `make worktree-rm WT_BRANCH=<branch>` removes one worktree, and `make worktree-prune` cleans finished work by the repository's rules. Run them only when the user asks for removal or cleanup.
 
-Le hook et `make worktree-check` signalent l'état ; ils ne prennent pas cette décision et ne créent pas de worktree.
+The hook and `make worktree-check` report state; they make no decision and create nothing.

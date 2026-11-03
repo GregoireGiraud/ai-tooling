@@ -1,43 +1,49 @@
 ---
 name: worktree-set-up
-description: Équiper un dépôt d'un contrat Make autonome pour ses worktrees Git, avec ou sans Docker. À utiliser pour installer les cibles, adapter un environnement, vérifier son isolation ou réparer un contrat signalé incomplet par le hook.
+description: Equip a repository with a self-contained Make contract for Git worktrees, with or without Docker. Use to install the targets, adapt an environment, verify its isolation, or repair a contract the session hook reports as incomplete.
 ---
 
-# Préparer les worktrees
+# Worktree set-up
 
-Installer dans le dépôt un outillage utilisable par les personnes, les agents et les scripts sans ce plugin. Le plugin définit le [contrat Make](references/make-contract.md) ; le dépôt possède son implémentation. Consulter `documentation:documentation` pour intégrer ses instructions existantes.
+Install tooling that people, agents, and scripts use without this plugin. The plugin defines the [Make contract](references/make-contract.md); the repository owns its implementation. Use `documentation:documentation` to merge its instructions into the existing docs.
 
-## 1. Examiner le dépôt
+## 1. Audit the repository
 
-Lire les consignes, les commandes de tests et la base Git. Identifier les fichiers ignorés nécessaires et les ressources modifiables. Pour Compose, appliquer l'[audit d'isolation](references/compose-isolation.md) et vérifier les cibles ordinaires, y compris leurs fichiers `-f` explicites. Pour un environnement natif, repérer dépendances, caches, ports et bases de test.
+Read the instructions, test commands, and Git base. Identify the ignored files the tests need and every resource a second checkout could modify. For Compose, apply the [isolation audit](references/compose-isolation.md), including:
 
-Terminer quand chaque ressource est attribuée au checkout principal, au worktree ou à un partage en lecture seule. Préserver les règles qui limitent actuellement les worktrees tant que cette préparation n'est pas validée.
+- ordinary targets passing their own `-f`, `-p`, or `--env-file`;
+- untracked Compose files of the main clone (`git status --ignored --short -- '*compose*'`): a worktree does not load them;
+- components with their own `compose.yaml` and `Makefile` (`backend/`, `frontend/`): see [split repositories](references/make-contract.md#split-repositories).
 
-## 2. Définir l'adaptation
+For a native environment, list dependencies, caches, ports, and test databases.
 
-Présenter les fichiers et décisions nécessaires : base, limite, branches admises, copie ou installation des dépendances, emplacement des worktrees et accès depuis l'IDE. Faire décider les changements touchant les ressources existantes, par exemple renommer les volumes du principal. Réutiliser une décision déjà donnée par l'utilisateur.
+Done when each resource is assigned to the main clone, the worktree, or a read-only share. Keep any existing rule restricting worktrees until this set-up is verified.
 
-Docker est facultatif. L'exemple Git seul fournit des opérations d'environnement vides ; les recettes du dépôt peuvent ajouter des outils natifs ou des services. L'exemple Symfony couvre les tests et la qualité ; le serveur de développement et les tests navigateur restent dans le principal.
+## 2. Decide the adaptation
 
-## 3. Installer le contrat
+Present the files and decisions: base branch, limit, branch pattern, copying or installing dependencies, worktree location and IDE access, and each untracked override (carry its mounts into the template or ignore it). Get a decision on any change to existing resources, such as renaming the main clone's volumes. Reuse decisions the user already gave.
 
-- Copier [worktree.mk](assets/worktree.mk) et son aide [worktree.sh](assets/worktree.sh) dans `.make/`, puis inclure `.make/worktree.mk` depuis le Makefile racine. Le script devient une aide du dépôt, adaptable comme les autres fichiers copiés.
-- Adapter [worktree.conf](assets/worktree.conf) et le copier en `.worktree.conf`. Ne pas y mettre le chemin personnel `WT_HOME`.
-- Si nécessaire, écrire les recettes `worktree-env-*`. Pour Symfony/Compose, copier les trois fichiers de [l'adaptateur](assets/symfony/worktree-env.mk) dans `.make/`, et son [modèle Compose](assets/symfony/compose.worktree.tpl.yaml) à la racine. Inclure `.make/worktree-env.mk` après le contrat. Adapter les services, volumes, chemins et la cible de préparation de la base.
-- Intégrer les [instructions autonomes](assets/worktrees.md) dans le guide du dépôt, normalement `docs/worktrees.md`. Conserver ses adaptations. Ajouter dans `AGENTS.md` un court renvoi vers ce guide et les cibles Make ; le skill reste une aide facultative.
-- Pour les worktrees hors du workspace, rendre les fichiers accessibles à l'éditeur et à l'agent, et conserver l'accès aux consignes communes. Un workspace contenant plusieurs dépôts conserve un contrat par dépôt.
+Docker is optional. The Git-only example has empty environment recipes; repository recipes can add native tools or services. The Symfony example covers tests and QA; the dev server and browser tests stay in the main clone.
 
-Terminer quand le dépôt contient tous les fichiers exécutés. Aucune cible ne doit référencer le cache d'un plugin ou un chemin personnel de son auteur.
+## 3. Install the contract
 
-## 4. Vérifier sans le plugin
+- Copy [worktree.mk](assets/worktree.mk) and its helper [worktree.sh](assets/worktree.sh) to `.make/`, then include `.make/worktree.mk` from the root Makefile. The script becomes a repository helper, adaptable like any copied file.
+- Adapt [worktree.conf](assets/worktree.conf) and copy it to `.worktree.conf`. Keep the personal `WT_HOME` out of it.
+- When needed, write the `worktree-env-*` recipes. For Symfony/Compose, copy the files of [the adapter](assets/symfony/worktree-env.mk) to `.make/` and its [Compose template](assets/symfony/compose.worktree.tpl.yaml) next to `compose.yaml`. Include `.make/worktree-env.mk` after the contract, and `.make/worktree-compose.mk` in every other Makefile running `docker compose`. Git-ignore the rendered `compose.worktree.yaml`.
+- Merge the [standalone instructions](assets/worktrees.md) into the repository guide, usually `docs/worktrees.md`, and add a short pointer to it from `AGENTS.md`. The skill stays an optional aid.
+- For worktrees outside the workspace, make them reachable by the editor and the agent, with access to shared instructions. A workspace with several repositories keeps one contract per repository.
 
-Dans une copie temporaire du dépôt contenant les fichiers candidats, sans invoquer de fichier du plugin :
+Done when the repository contains every executed file and `git ls-files --error-unmatch` succeeds for each: a global or local ignore rule must not exclude them silently. No target refers to a plugin cache or a personal path.
 
-1. Vérifier les dix cibles avec `make -n worktree-<cible>` ; les cibles `check`, `advise`, `list` et `path` doivent être en lecture seule.
-2. Appeler `worktree-advise`, créer une branche de vérification, préparer son worktree et lancer un test pertinent avec la cible habituelle du dépôt. Démontrer que le test lit le code du worktree.
-3. Pour Compose, comparer les identifiants des conteneurs du principal avant et après, vérifier les ressources résolues et préserver ses données. Utiliser les cibles Make du projet pour cette observation.
-4. Provoquer une réparation échouée : le marqueur doit disparaître et `worktree-up` doit refuser. Réparer puis vérifier une nouvelle préparation réussie.
-5. Retirer le worktree de vérification et ses ressources. Le retrait est autorisé dans ce cycle de vérification du setup ; aucun autre worktree ne doit être retiré.
-6. Vérifier ensuite le hook depuis le dépôt, un worktree et le workspace : il appelle uniquement la cible d'état. Son absence ne doit changer aucune commande du cycle précédent.
+## 4. Verify without the plugin
 
-Terminer quand les étapes applicables passent, sans dépendance au plugin installé. Une configuration Compose seule ne prouve pas que les tests ou l'isolation réelle fonctionnent ; distinguer ces validations dans le compte rendu.
+In a temporary clone of the repository with the candidate files committed, without invoking any plugin file:
+
+1. `make -n worktree-<target>` for the ten targets; `check`, `advise`, `list`, and `path` are read-only.
+2. Run `worktree-advise`, create a verification branch, bootstrap it, and run a relevant test with the repository's usual target. Show that the test reads the worktree's code.
+3. For Compose, compare the main project's container IDs before and after, check the resolved resources, and keep its data. Use the project's Make targets for this observation.
+4. Force a failed repair: the marker disappears and `worktree-up` refuses. Repair, then check a new successful bootstrap.
+5. Remove the verification worktree and its resources. Removal is allowed in this verification cycle only; no other worktree is removed.
+6. Check the hook from the repository, a worktree, and the workspace: it only calls the status target. Its absence changes none of the commands above.
+
+Done when the applicable steps pass with no dependency on the installed plugin. A Compose configuration alone does not prove that tests or real isolation work; report these validations separately.

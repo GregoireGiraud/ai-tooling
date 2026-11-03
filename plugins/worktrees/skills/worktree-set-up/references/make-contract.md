@@ -1,50 +1,73 @@
-# Contrat Make
+# Make contract
 
-Les dix cibles publiques appartiennent au dépôt. Les [instructions à copier](../assets/worktrees.md) en donnent l'usage autonome. Un projet peut remplacer l'exemple tant qu'il conserve les comportements ci-dessous.
+The ten public targets belong to the repository. The [copied instructions](../assets/worktrees.md) describe their standalone use. A project may replace the example as long as it keeps the behaviour below.
 
-## Interface publique
+## Public interface
 
-| Cible                              | Comportement attendu                                                                                    |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `worktree-check`                   | Résumer l'état, les travaux supprimables et les préparations absentes, sans mutation                    |
-| `worktree-advise`                  | Conseiller `FREE` ou `BUSY`, sans réserver ni modifier le checkout                                      |
-| `worktree-create WT_BRANCH=...`    | Créer puis préparer le worktree, sans démarrer ses services                                             |
-| `worktree-bootstrap WT_BRANCH=...` | Préparer ou réparer ; `WT_PATH=...` permet l'adoption d'un worktree externe                             |
-| `worktree-up WT_BRANCH=...`        | Exiger une préparation valide puis démarrer l'environnement                                             |
-| `worktree-down WT_BRANCH=...`      | Arrêter cet environnement en conservant ses données                                                     |
-| `worktree-rm WT_BRANCH=...`        | Retirer environnement et worktree, conserver la branche ; refuser les changements locaux sauf `FORCE=1` |
-| `worktree-list`                    | Lister les worktrees, leurs MR, leur préparation et le motif de conservation                            |
-| `worktree-prune DRY_RUN=1`         | Prévisualiser le nettoyage sans modifier les références, inscriptions, dossiers ou ressources           |
-| `worktree-path WT_BRANCH=...`      | Afficher le chemin existant ou prévu, sans créer de dossier                                             |
+| Target                             | Expected behaviour                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------------------ |
+| `worktree-check`                   | Summarize state, prunable work, and missing bootstraps, read-only                          |
+| `worktree-advise`                  | Advise `FREE` or `BUSY`, without reserving or modifying the checkout                       |
+| `worktree-create WT_BRANCH=...`    | Create then bootstrap the worktree, without starting its services                          |
+| `worktree-bootstrap WT_BRANCH=...` | Bootstrap or repair; `WT_PATH=...` adopts a worktree created by another tool               |
+| `worktree-up WT_BRANCH=...`        | Require a valid bootstrap, then start the environment                                      |
+| `worktree-down WT_BRANCH=...`      | Stop that environment, keeping its data                                                    |
+| `worktree-rm WT_BRANCH=...`        | Remove environment and worktree, keep the branch; refuse local changes unless `WT_FORCE=1` |
+| `worktree-list`                    | List worktrees, their MR, bootstrap state, and why each is kept                            |
+| `worktree-prune WT_DRY_RUN=1`      | Preview cleanup without touching references, records, folders, or resources                |
+| `worktree-path WT_BRANCH=...`      | Print the existing or planned path, without creating a folder                              |
 
-Sans `DRY_RUN=1`, `worktree-prune` récupère les références puis retire les worktrees propres et gérés dont le travail est terminé, avec leur branche locale. Un échec de récupération interrompt le nettoyage. Une MR fusionnée ou fermée n'autorise le retrait que si son dernier SHA égale le HEAD local. Sans données MR utilisables, la branche distante doit être supprimée et le HEAD intégré à la base. Un squash peut donc nécessiter une décision manuelle. `rm` et `prune` restent des actions demandées par l'utilisateur.
+Each target carries a `##` comment so the usual `make help` lists it, provided `help` scans `$(MAKEFILE_LIST)` rather than only the first Makefile. Parameters are prefixed with `WT_` because Make exports them to every recipe of the repository.
 
-## Exemple autonome
+Without `WT_DRY_RUN=1`, `worktree-prune` fetches, then removes clean, managed worktrees whose work is done, with their local branch. A failed fetch stops the cleanup. A merged or closed MR allows removal only when its last SHA equals the local HEAD. Without usable MR data, the remote branch must be deleted and HEAD merged into the base, so a squash may need a manual decision. `rm` and `prune` stay user-requested actions.
 
-Copier `assets/worktree.mk` et `assets/worktree.sh` dans `.make/`, puis inclure le premier depuis le Makefile racine. Le Makefile expose le contrat ; son aide locale porte les opérations Git communes. Elle n'est jamais appelée depuis le cache du plugin. Les dix cibles fonctionnent après copie, même sans skills ni hook.
+## Standalone example
 
-Les recettes facultatives `worktree-env-bootstrap`, `worktree-env-up`, `worktree-env-down` et `worktree-env-rm` adaptent l'environnement. Vides, elles conviennent à Git seul. `worktree-env-busy` peut écrire un motif d'activité, par exemple des tests natifs en cours ; son absence d'output indique qu'elle ne détecte rien. Cette cible doit rester en lecture seule.
+Copy `assets/worktree.mk` and `assets/worktree.sh` to `.make/`, then include the first from the root Makefile. The Makefile exposes the contract; its local helper carries the shared Git operations and is never called from the plugin cache. The ten targets work after the copy, without skills or hook.
 
-Les recettes d'environnement s'exécutent depuis le checkout principal et reçoivent :
+The optional recipes `worktree-env-bootstrap`, `worktree-env-up`, `worktree-env-down`, and `worktree-env-rm` adapt the environment. Left empty, they suit a Git-only workflow. `worktree-env-busy` may print an activity reason, for example native tests running; empty output means nothing detected. It must stay read-only.
 
-| Paramètre   | Sens                                                                   |
-| ----------- | ---------------------------------------------------------------------- |
-| `WT_DEST`   | Chemin absolu du worktree visé                                         |
-| `WT_ID`     | Identité stable de l'environnement, distincte pour deux worktrees liés |
-| `WT_BRANCH` | Branche actuelle du worktree                                           |
+Environment recipes run from the main clone and receive:
 
-Elles doivent refuser une destination vide, le checkout principal et un worktree d'un autre dépôt. Elles doivent pouvoir être relancées. La préparation invalide d'abord son marqueur et ne le réécrit qu'après succès. Les identités de l'exemple utilisent les métadonnées Git propres au worktree ; renommer sa branche ne change pas ses ressources. Les noms de dossiers incluent aussi une empreinte pour distinguer `feat/a`, `feat-a`, `a.b` et `a-b`.
+| Parameter   | Meaning                                                            |
+| ----------- | ------------------------------------------------------------------ |
+| `WT_DEST`   | Absolute path of the target worktree                               |
+| `WT_ID`     | Stable environment identity, distinct for any two linked worktrees |
+| `WT_BRANCH` | Current branch of the worktree                                     |
+
+They must refuse an empty destination, the main clone, and a worktree of another repository, and be safe to rerun. Bootstrap first invalidates its marker and rewrites it only after success. The example derives identities from the worktree's own Git metadata, so renaming its branch keeps its resources. Folder names also carry a digest, so `feat/a`, `feat-a`, `a.b`, and `a-b` never collide.
+
+## Split repositories
+
+A repository whose components each have a `compose.yaml` and a `Makefile` (`backend/`, `frontend/`) keeps **one** contract at its root: one `.worktree.conf`, one set of `worktree-*` targets, one worktree per branch. Extension points, to adapt rather than a turnkey implementation:
+
+1. **Environment recipes delegate per component.** The Symfony adapter handles one Compose folder, given by `WT_COMPOSE_DIR`. The root recipes call it once per component:
+
+   ```make
+   include .make/worktree.mk
+
+   worktree-env-bootstrap worktree-env-up worktree-env-down worktree-env-rm:
+    @$(MAKE) -f .make/worktree-env.mk $@ WT_COMPOSE_DIR=backend
+    @$(MAKE) -f .make/worktree-env.mk $@ WT_COMPOSE_DIR=frontend WT_SERVICES=node WT_DB_SERVICE= WT_TEST_DB_TARGET= WT_COPY=node_modules
+   ```
+
+   Recipe lines start with a tab in a real Makefile.
+
+2. **One Compose project per component.** The adapter names it `<WT_ID>-<folder>`, so `--remove-orphans` never removes the other component's containers. Its relative paths resolve from the component folder.
+3. **One template per component**, next to its `compose.yaml`. Read-only mounts outside the component (`../shared`) stay valid: the writable boundary is the whole worktree.
+4. **Each component Makefile includes `../.make/worktree-compose.mk`**, so its ordinary targets (`make test` from `backend/`) select the worktree overlay. Detection uses `git rev-parse`, which works from any subfolder.
+5. **Advise per component.** `worktree-env-busy` can concatenate the activity of each component's containers.
 
 ## Configuration
 
-`.worktree.conf` contient des lignes `KEY=value`, analysées comme des données. L'exemple ne source jamais ce fichier. L'environnement du processus prime sur la configuration, puis viennent les valeurs par défaut.
+`.worktree.conf` holds `KEY=value` lines, parsed as data and never sourced. Process environment wins over the file, then defaults apply.
 
-| Clé                 | Défaut                    | Sens                                                                |
-| ------------------- | ------------------------- | ------------------------------------------------------------------- |
-| `WT_BASE`           | `origin/HEAD`             | Base des nouvelles branches                                         |
-| `WT_MAX`            | `3`                       | Nombre maximal de worktrees liés hors principal, y compris externes |
-| `WT_BRANCH_PATTERN` | `^[a-z0-9][a-z0-9._/-]*$` | Motif admis pour créer une branche                                  |
-| `WT_ACTIVE_MINUTES` | `30`                      | Activité récente de HEAD hors branche de base                       |
-| `WT_GLAB_TIMEOUT`   | `3`                       | Délai de lecture d'une MR, en secondes                              |
+| Key                 | Default                   | Meaning                                                               |
+| ------------------- | ------------------------- | --------------------------------------------------------------------- |
+| `WT_BASE`           | `origin/HEAD`             | Base of new branches                                                  |
+| `WT_MAX`            | `3`                       | Maximum linked worktrees besides the main one, external ones included |
+| `WT_BRANCH_PATTERN` | `^[a-z0-9][a-z0-9._/-]*$` | Branch names accepted by `worktree-create`                            |
+| `WT_ACTIVE_MINUTES` | `30`                      | Recent HEAD activity off the base branch that marks the clone busy    |
+| `WT_GLAB_TIMEOUT`   | `3`                       | MR lookup timeout, in seconds                                         |
 
-`WT_HOME`, personnel, se définit dans l'environnement. Par défaut, les dossiers sont sous `~/worktrees/<dépôt>/<branche-normalisée>-<empreinte>`. Choisir un emplacement accessible à l'IDE et aux outils autorisés. Une `.worktree.conf` est un marqueur d'adoption ; sa présence ne remplace pas la vérification du contrat.
+`WT_HOME` is personal and set in the environment. By default, folders live under `~/worktrees/<repository>/<normalized-branch>-<digest>`. Choose a location the IDE and allowed tools can reach. `.worktree.conf` marks adoption; its presence does not replace verifying the contract.

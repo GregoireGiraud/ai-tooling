@@ -7,7 +7,7 @@
             "type": "command",
             "command": "bash \"${PLUGIN_ROOT}/hooks/bash/worktree-status.sh\"",
             "timeout": 20,
-            "statusMessage": "Lecture de l’état des worktrees"
+            "statusMessage": "Checking Git worktrees"
           }
         ]
       }

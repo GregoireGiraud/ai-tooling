@@ -1,48 +1,48 @@
-# Utiliser les worktrees du dépôt
+# Worktrees
 
-Le dépôt fournit les cibles `make worktree-*` et leurs aides locales. Le plugin, ses skills et son hook sont facultatifs. Les commandes ci-dessous fonctionnent avec GNU Make, Bash 4+, Git 2.31+, Python 3.9+ et les outils déclarés par le projet. Docker n'est nécessaire que si son environnement l'utilise.
+This repository provides the `make worktree-*` targets and their local helpers. The worktrees plugin, its skills, and its hook are optional. The commands below need GNU Make, Bash 4+, Git 2.31+, Python 3.9+, and the tools the project declares. Docker is needed only if its environment uses it.
 
-## Commencer une tâche
+## Start a task
 
-Depuis le dépôt, appeler `make worktree-advise` avant la première modification. `FREE` conseille le checkout principal ; `BUSY` indique un travail détecté. Sauf si la tâche concerne ce travail, préserver le principal et créer un worktree :
+From the repository, run `make worktree-advise` before the first edit. `FREE` means work in the main clone; `BUSY` means work is detected there. Unless your task is that work, leave the main clone untouched and create a worktree:
 
 ```bash
-make worktree-create WT_BRANCH=feat/exemple
-make worktree-path WT_BRANCH=feat/exemple
-make worktree-up WT_BRANCH=feat/exemple
+make worktree-create WT_BRANCH=feat/example
+make worktree-path WT_BRANCH=feat/example
+make worktree-up WT_BRANCH=feat/example
 ```
 
-Éditer et lancer les tests depuis le chemin affiché, avec les commandes habituelles du projet. Le démarrage et les tests sont distincts. Sans service nécessaire, le démarrage peut ne rien faire. Le verdict est un conseil, pas une réservation entre sessions.
+Edit and run tests from the printed path, with the project's usual commands. Starting services and running tests are separate steps; without needed services, starting does nothing. The verdict is advice, not a reservation between sessions.
 
-La création réutilise la branche locale, suit `origin/<branche>` si elle existe, sinon part de `WT_BASE`. Le principal conserve son checkout ; les références Git sont communes. La préparation peut copier les dépendances et fichiers ignorés selon les recettes du projet. Utiliser `make worktree-bootstrap WT_BRANCH=...` pour réparer, ou `WT_PATH=<chemin>` pour adopter un worktree externe. Un échec de préparation interdit `worktree-up` jusqu'à une nouvelle réussite.
+Creation reuses the local branch, tracks `origin/<branch>` when it exists, or starts from `WT_BASE`. The main clone keeps its checkout; Git references are shared. Bootstrap may copy dependencies and ignored files according to the project's recipes. Use `make worktree-bootstrap WT_BRANCH=...` to repair, or `WT_PATH=<path>` to adopt a worktree created by another tool. A failed bootstrap blocks `worktree-up` until a new success.
 
-## Commandes disponibles
+## Available commands
 
-| Commande                                | Effet                                                        |
-| --------------------------------------- | ------------------------------------------------------------ |
-| `make worktree-check`                   | Résumé en lecture seule, appelé aussi par le hook facultatif |
-| `make worktree-advise`                  | Conseil sur le principal, sans réservation                   |
-| `make worktree-create WT_BRANCH=...`    | Créer et préparer sans démarrer les services                 |
-| `make worktree-bootstrap WT_BRANCH=...` | Préparer ou réparer un worktree lié                          |
-| `make worktree-up WT_BRANCH=...`        | Démarrer son environnement après préparation valide          |
-| `make worktree-down WT_BRANCH=...`      | Arrêter les services en conservant les données               |
-| `make worktree-rm WT_BRANCH=...`        | Retirer l'environnement et le worktree, garder la branche    |
-| `make worktree-list`                    | Inventaire, MR et motifs de conservation                     |
-| `make worktree-prune DRY_RUN=1`         | Aperçu en lecture seule du nettoyage                         |
-| `make worktree-path WT_BRANCH=...`      | Chemin existant ou prévu, sans création                      |
+| Command                                 | Effect                                                    |
+| --------------------------------------- | --------------------------------------------------------- |
+| `make worktree-check`                   | Read-only summary, also used by the optional session hook |
+| `make worktree-advise`                  | Advice about the main clone, no reservation               |
+| `make worktree-create WT_BRANCH=...`    | Create and bootstrap without starting services            |
+| `make worktree-bootstrap WT_BRANCH=...` | Bootstrap or repair a linked worktree                     |
+| `make worktree-up WT_BRANCH=...`        | Start its environment after a valid bootstrap             |
+| `make worktree-down WT_BRANCH=...`      | Stop services, keep data                                  |
+| `make worktree-rm WT_BRANCH=...`        | Remove environment and worktree, keep the branch          |
+| `make worktree-list`                    | Inventory, MR state, and reasons to keep                  |
+| `make worktree-prune WT_DRY_RUN=1`      | Read-only preview of the cleanup                          |
+| `make worktree-path WT_BRANCH=...`      | Existing or planned path, nothing created                 |
 
-Les opérations sur un worktree existant acceptent aussi `WT_PATH=<chemin>`. `FORCE=1` autorise explicitement le retrait de ses changements non commités avec `worktree-rm`. Les worktrees verrouillés restent protégés.
+Commands on an existing worktree also accept `WT_PATH=<path>`. `WT_FORCE=1` explicitly allows `worktree-rm` to discard uncommitted changes. Locked worktrees stay protected.
 
-## Finir une tâche
+## Finish a task
 
-Committer, pousser et ouvrir la MR depuis le worktree. Le garder pour la revue. Le retrait et le nettoyage sont des décisions de l'utilisateur : `make worktree-prune` retire les travaux terminés, avec leurs branches locales. L'aperçu `DRY_RUN=1` utilise les références locales existantes ; le nettoyage réel les rafraîchit et s'arrête si cette récupération échoue.
+Commit, push, and open the MR from the worktree, then keep it for review. Removal and cleanup are the user's decisions: `make worktree-prune` removes finished work with its local branches. The `WT_DRY_RUN=1` preview uses existing local references; the real cleanup fetches first and stops if that fails.
 
-Le nettoyage conserve les worktrees sales, externes au dossier géré, en HEAD détaché ou contenant des commits absents de la MR terminée. Sans données MR utilisables, il exige une branche distante supprimée et un HEAD déjà intégré à la base. Un squash peut donc demander un retrait manuel. Les stashes sont partagés entre les worktrees du dépôt.
+Cleanup keeps worktrees that are dirty, outside the managed folder, on a detached HEAD, or holding commits absent from the finished MR. Without usable MR data, it requires a deleted remote branch and a HEAD already merged into the base, so a squash may need a manual removal. Stashes are shared by every worktree of the repository.
 
-## Emplacement et sessions
+## Location and sessions
 
-`WT_HOME`, variable personnelle, vaut `~/worktrees` par défaut. Chaque dossier se trouve sous `<dépôt>/<branche-normalisée>-<empreinte>`. La configuration versionnée `.worktree.conf` fixe la base, la limite et les motifs du projet. Le Makefile et ses aides sont livrés avec le dépôt ; ils ne référencent aucun cache de plugin.
+`WT_HOME`, a personal variable, defaults to `~/worktrees`. Each folder lives under `<repository>/<normalized-branch>-<digest>`. The versioned `.worktree.conf` sets the project's base, limit, and patterns. The Makefile and its helpers ship with the repository and refer to no plugin cache.
 
-Depuis un workspace sans dépôt Git, choisir le dépôt propriétaire et utiliser `make -C <dépôt> ...`. Un changement sur deux dépôts demande deux branches et deux worktrees. Depuis un worktree, les cibles retrouvent le principal pour ses recettes et sa configuration. Rendre les dossiers accessibles à l'IDE et à l'agent, et reprendre les consignes communes si les worktrees sont hors du workspace.
+From a workspace that is not a Git repository, pick the owning repository and use `make -C <repository> ...`. A change across two repositories needs two branches and two worktrees. From a worktree, the targets find the main clone for its recipes and configuration. Make the folders reachable by the IDE and the agent, and keep access to shared instructions when worktrees live outside the workspace.
 
-Avec le plugin, le hook résume les dépôts équipés au début de session et le skill guide les appels. Sans lui, suivre ce guide ; les commandes et leurs garanties restent les mêmes.
+With the plugin, the hook summarizes equipped repositories at session start and the skill guides the calls. Without it, follow this guide; commands and guarantees stay the same.

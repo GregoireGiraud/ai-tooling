@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # SessionStart: one line per repository where worktrees matter, silent otherwise.
+# Runs the repository's own `make worktree-check` (repository code) only where .worktree.conf opts in.
 # Reports only; never creates, starts or removes anything.
 set -u
 
 readonly BUDGET_SECONDS=15
+readonly MAX_REPOSITORIES=20
 
 emit() {
     if [ -z "$1" ]; then
@@ -36,32 +38,52 @@ except (ValueError, AttributeError):
 [ -n "$cwd" ] || cwd="$(pwd)"
 [ -d "$cwd" ] || { emit ""; exit 0; }
 
-# The session repository, or the repositories directly under a workspace folder.
+# The session repository, or repositories up to two levels below a workspace folder.
 candidates=()
 if git -C "$cwd" rev-parse --git-dir >/dev/null 2>&1; then
     candidates=("$cwd")
 else
     while IFS= read -r -d '' dir; do
-        [ -e "$dir/.git" ] && candidates+=("$dir")
-    done < <(timeout 1 find "$cwd" -mindepth 1 -maxdepth 1 -type d -print0 2>/dev/null | sort -z)
+        candidates+=("$(dirname "$dir")")
+    done < <(timeout 2 find "$cwd" -mindepth 2 -maxdepth 3 -name .git -not -path '*/node_modules/*' -print0 2>/dev/null | sort -z)
 fi
+
+has_compose() {
+    local dir file
+    for dir in "$1" "$1"/*/; do
+        for file in compose.yaml compose.yml docker-compose.yaml docker-compose.yml; do
+            [ -f "${dir%/}/$file" ] && return 0
+        done
+    done
+    return 1
+}
 
 declare -A seen=()
 lines=""
+repositories=0
 start="$(date +%s)"
 for dir in "${candidates[@]}"; do
     common="$(timeout 1 git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || continue
     [ -n "${seen[$common]:-}" ] && continue
     seen[$common]=1
     main="$(dirname "$common")"
-    [ -f "$main/.worktree.conf" ] || continue
+    repo="$(basename "$main")"
+    if [ ! -f "$main/.worktree.conf" ]; then
+        # Git-only warning: worktrees created by other tools may share the main clone's Docker resources.
+        linked="$(timeout 1 git -C "$main" worktree list --porcelain 2>/dev/null | grep -c '^worktree ' || true)"
+        if [ "${linked:-0}" -gt 1 ] && has_compose "$main"; then
+            lines+="[worktrees] $repo has $((linked - 1)) linked worktree(s) but no worktree contract: a Docker Compose stack started in one may collide with the main clone. Avoid docker compose there; the worktree-set-up skill adds the contract."$'\n'
+        fi
+        continue
+    fi
+    repositories=$((repositories + 1))
     remaining=$((BUDGET_SECONDS - ($(date +%s) - start)))
-    if [ "$remaining" -le 1 ]; then
-        lines+="[worktrees] Délai atteint ; appeler make worktree-check dans les dépôts restants si nécessaire."$'\n'
+    if [ "$repositories" -gt "$MAX_REPOSITORIES" ] || [ "$remaining" -le 1 ]; then
+        lines+="[worktrees] Repository or time limit reached; run make worktree-check in the remaining repositories if needed."$'\n'
         break
     fi
     if ! out="$(timeout "$remaining" make -C "$main" --silent --no-print-directory worktree-check 2>/dev/null)"; then
-        out="$(basename "$main") : cible worktree-check indisponible ou délai dépassé ; consulter les instructions du dépôt."
+        out="$repo: worktree-check target unavailable or too slow; see the repository's worktree instructions."
     fi
     [ -n "$out" ] && lines+="[worktrees] $out"$'\n'
 done

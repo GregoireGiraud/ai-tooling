@@ -35,16 +35,16 @@ The root aggregate bundle has been removed: install the plugins you need individ
 
 ## Available plugins
 
-| Plugin                                             | Description                                        |
-| -------------------------------------------------- | -------------------------------------------------- |
-| [customizations](plugins/customizations/README.md) | Promote reusable development customizations        |
-| [datadog](plugins/datadog/README.md)               | Decide and write custom Datadog spans in PHP       |
-| [documentation](plugins/documentation/README.md)   | Decide when durable documentation is needed        |
-| [git-workflow](plugins/git-workflow/README.md)     | Manage Git, GitLab, reviews, and tickets           |
-| [review](plugins/review/README.md)                 | Review maintainability and structural simplicity   |
-| [symfony](plugins/symfony/README.md)               | Design Symfony integrations, commands, and errors  |
-| [writing](plugins/writing/README.md)               | Edit English and French prose with unslop          |
-| [worktrees](plugins/worktrees/README.md)           | Worktrees Git pilotés par un contrat Make autonome |
+| Plugin                                             | Description                                       |
+| -------------------------------------------------- | ------------------------------------------------- |
+| [customizations](plugins/customizations/README.md) | Promote reusable development customizations       |
+| [datadog](plugins/datadog/README.md)               | Decide and write custom Datadog spans in PHP      |
+| [documentation](plugins/documentation/README.md)   | Decide when durable documentation is needed       |
+| [git-workflow](plugins/git-workflow/README.md)     | Manage Git, GitLab, reviews, and tickets          |
+| [review](plugins/review/README.md)                 | Review maintainability and structural simplicity  |
+| [symfony](plugins/symfony/README.md)               | Design Symfony integrations, commands, and errors |
+| [writing](plugins/writing/README.md)               | Edit English and French prose with unslop         |
+| [worktrees](plugins/worktrees/README.md)           | Run Git worktrees through a Make contract         |
 
 Upstream plugins are also available without copying their skills: [show-me and visual-pr](docs/upstream-plugins.md). Local package versions are listed in each plugin README.
 

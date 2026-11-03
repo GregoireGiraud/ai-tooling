@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "worktrees",
-  "description": "Équiper les dépôts d’un contrat Make autonome pour gérer leurs worktrees Git.",
+  "description": "Give repositories a self-contained Make contract to run parallel Git worktrees.",
   "version": "0.1.0",
   "author": {
     "name": "Gregoire Giraud"
@@ -22,15 +22,15 @@
     "com.openai": {
       "interface": {
         "displayName": "Worktrees",
-        "shortDescription": "Des worktrees Git pilotés par le Makefile du dépôt.",
-        "longDescription": "Définir et installer un contrat Make autonome, puis gérer les worktrees avec ou sans Docker. Les skills guident l’agent et le hook lit l’état du dépôt.",
+        "shortDescription": "Git worktrees driven by the repository's Makefile.",
+        "longDescription": "Define and install a self-contained Make contract, then run Git worktrees with or without Docker. The skills guide the agent and the hook reads each repository's status.",
         "developerName": "Gregoire Giraud",
         "category": "developer-tools",
         "capabilities": [
           "Interactive",
           "Write"
         ],
-        "defaultPrompt": "Vérifier s’il faut travailler dans le checkout principal ou un worktree avec les cibles Make du dépôt."
+        "defaultPrompt": "Check whether to work in the main clone or a worktree using the repository's Make targets."
       },
       "hooks": "./com.openai/hooks.json"
     }
