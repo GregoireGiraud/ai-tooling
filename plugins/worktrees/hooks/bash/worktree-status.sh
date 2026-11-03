@@ -4,7 +4,6 @@
 set -u
 
 readonly BUDGET_SECONDS=15
-script="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../skills/worktree/scripts" && pwd)/worktree.sh"
 
 emit() {
     if [ -z "$1" ]; then
@@ -24,7 +23,7 @@ print(json.dumps({
 PY
 }
 
-command -v python3 >/dev/null 2>&1 || { printf '%s\n' '{"continue":true}'; exit 0; }
+command -v python3 >/dev/null 2>&1 && command -v timeout >/dev/null 2>&1 || { printf '%s\n' '{"continue":true}'; exit 0; }
 
 input=""
 [ -t 0 ] || input="$(timeout 0.5 cat 2>/dev/null || true)"
@@ -54,12 +53,16 @@ for dir in "${candidates[@]}"; do
     common="$(timeout 1 git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || continue
     [ -n "${seen[$common]:-}" ] && continue
     seen[$common]=1
+    main="$(dirname "$common")"
+    [ -f "$main/.worktree.conf" ] || continue
     remaining=$((BUDGET_SECONDS - ($(date +%s) - start)))
     if [ "$remaining" -le 1 ]; then
-        lines+="[worktrees] Time budget reached: run worktree.sh check in the remaining repositories if needed."$'\n'
+        lines+="[worktrees] Délai atteint ; appeler make worktree-check dans les dépôts restants si nécessaire."$'\n'
         break
     fi
-    out="$(timeout "$remaining" bash "$script" -C "$dir" check 2>/dev/null)"
+    if ! out="$(timeout "$remaining" make -C "$main" --silent --no-print-directory worktree-check 2>/dev/null)"; then
+        out="$(basename "$main") : cible worktree-check indisponible ou délai dépassé ; consulter les instructions du dépôt."
+    fi
     [ -n "$out" ] && lines+="[worktrees] $out"$'\n'
 done
 

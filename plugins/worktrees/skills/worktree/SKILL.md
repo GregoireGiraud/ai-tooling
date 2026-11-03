@@ -1,57 +1,35 @@
 ---
 name: worktree
-description: Decide between the main clone and a Git worktree, then create, use, and clean worktrees that each run a private Docker stack. Use before the first edit of a task in a worktree-ready repository (one with a `.worktree.conf`), when a session hook reports worktrees, or when the user asks for a worktree.
+description: Choisir entre le checkout principal et un worktree, puis utiliser les cibles Make du dépôt pour créer, préparer, démarrer, lister et nettoyer les worktrees. À consulter avant la première modification dans un dépôt équipé de .worktree.conf, après un résumé du hook ou à la demande de l'utilisateur.
 ---
 
 # Worktree
 
-Run [`scripts/worktree.sh`](scripts/worktree.sh) by its absolute path, with `-C <any folder of the repository>`. It resolves the main clone itself and drives every worktree from there, through the project's `worktree-*` Make targets. Without a `.worktree.conf`, the repository is not worktree-ready: stop and propose the `worktree-set-up` skill.
+Utiliser les cibles `make worktree-*` du dépôt et ses instructions, normalement dans `docs/worktrees.md`. Elles fonctionnent sans ce skill et sans le plugin. Leur implémentation appartient au dépôt et peut utiliser Docker, des outils natifs ou Git seul.
 
-## Decide once per task
+## Choisir le contexte
 
-Before the first edit of a task, run `worktree.sh advise` once. Your own edits make the clone look busy afterwards, so the first verdict holds for the whole task.
+Depuis un workspace, identifier d'abord le dépôt propriétaire de la tâche. Appeler `make -C <dépôt> worktree-advise` une fois avant la première modification :
 
-- **FREE**: work in the main clone. No worktree.
-- **BUSY**: someone else's work lives there (uncommitted files, recent commits or checkouts, tests running). Unless your task _is_ that work, leave the main clone exactly as it is (no edit, stash, checkout, or reset) and create a worktree.
+- `FREE` : travailler dans le checkout principal.
+- `BUSY` : un travail y est détecté. Sauf si la tâche concerne ce travail, préserver le checkout et créer un worktree.
 
-When the user names a branch or a worktree, use it and skip the verdict.
+Le verdict est un conseil, pas une réservation. Les modifications de la tâche rendent ensuite le checkout occupé ; conserver le premier verdict. Si l'utilisateur désigne une branche ou un worktree, suivre ce choix.
 
-## Create
+Sans contrat, proposer `worktree-set-up` ou les instructions de préparation du dépôt. Ce skill ne crée pas à lui seul les cibles manquantes.
 
-`worktree.sh create <branch>`, with the branch named as the project's branching workflow would name it. The worktree is created on that branch: reuses the local branch, else tracks `origin/<branch>`, else starts from `WT_BASE`. Bootstrap copies what Git ignores and isolates the Docker stack; no container starts. When it refuses (limit reached, pattern mismatch, existing folder), report its message to the user rather than working around it.
+## Créer et travailler
 
-A worktree holds the whole repository: code, docs, and CI changes all go there.
+1. `make -C <principal> worktree-create WT_BRANCH=<branche>`, avec le nom prévu par le workflow du projet. Respecter les refus du contrat : limite, motif ou dossier déjà présent.
+2. Retrouver le chemin avec `make -C <principal> worktree-path WT_BRANCH=<branche>`. Utiliser ce dossier dans chaque commande d'édition et de vérification.
+3. Pour un worktree externe ou une préparation échouée : `make -C <principal> worktree-bootstrap WT_PATH=<chemin>`. Attendre le succès avant de démarrer son environnement.
+4. Si des services sont nécessaires, appeler `make -C <principal> worktree-up WT_BRANCH=<branche>`, puis les commandes de tests habituelles depuis le worktree. Une tâche documentaire peut ne demander aucun service.
+5. Committer, pousser et ouvrir la MR depuis le worktree. La branche existe déjà ; les stashes sont communs aux worktrees du dépôt.
 
-## Work in it
+Les cibles habituelles de tests doivent sélectionner les fichiers et ressources du worktree. Si cette condition n'est pas démontrée, suivre le guide du dépôt avant toute exécution susceptible d'utiliser le checkout principal.
 
-- Your shell starts elsewhere: use absolute paths under the worktree and `cd` into it in every command.
-- Plain `make` and `docker compose` act on the worktree's private stack. Targets that rebuild images or start the dev server are main-clone-only.
-- `worktree.sh up <branch>` before running tests or QA; documentation or Git-only tasks need no stack.
-- Commit, push, and open the MR from inside the worktree with the usual workflow. The branch already exists.
-- `git stash` is shared by every worktree of the repository: commit instead.
+## Terminer
 
-A worktree reported as **not bootstrapped** (created by another tool, or a failed bootstrap) has no isolation: run `worktree.sh bootstrap <branch>` before any Docker command there.
+Après ouverture de la MR, garder le worktree pour les ajustements de revue. Son retrait reste une décision de l'utilisateur : `make worktree-prune DRY_RUN=1` donne un aperçu, `make worktree-rm WT_BRANCH=<branche>` retire un worktree, et `make worktree-prune` nettoie les travaux terminés selon les règles du dépôt. Les appeler seulement sur demande de retrait ou de nettoyage.
 
-## Finish
-
-After the MR is open, keep the worktree: the review may ask for changes. Tell the user it stays until the MR is merged or closed. Removing is the user's call: they run `worktree.sh prune` (`--dry-run` first) or `worktree.sh rm <branch>`. Run either only when the user asks.
-
-## Commands
-
-| Command                       | Effect                                                                                  |
-| ----------------------------- | --------------------------------------------------------------------------------------- |
-| `advise`                      | FREE or BUSY verdict for the main clone                                                 |
-| `create <branch>`             | Add and bootstrap a worktree under `$WT_HOME/<repository>/`; refuses beyond `WT_MAX`    |
-| `bootstrap <branch\|path>`    | Re-run the project bootstrap: repair, or adopt a worktree created by another tool       |
-| `up` / `down <branch\|path>`  | Start the private stack / remove its containers, keeping volumes                        |
-| `rm <branch\|path> [--force]` | Remove containers, volumes, and worktree; the branch stays. Refuses uncommitted changes |
-| `list`                        | Last commit, MR state, prune verdict, and bootstrap state of every linked worktree      |
-| `prune [--dry-run]`           | Fetch, then remove managed worktrees whose work is done, and their local branches       |
-| `path <branch>`               | Print the worktree path                                                                 |
-| `check`                       | One-line summary used by the session hook                                               |
-
-A worktree is **prunable** when it sits under `$WT_HOME/<repository>/`, has no uncommitted change, and either its MR is merged or closed with `HEAD` equal to the MR's last commit (read through `glab` when available), or, without MR data, its remote branch is deleted and `HEAD` is merged into the base. Everything else is kept and listed with the reason.
-
-## Limits
-
-No dev server, browser, or end-to-end tests in a worktree: its stack has no published ports or hostname. One branch cannot be checked out in two worktrees.
+Le hook et `make worktree-check` signalent l'état ; ils ne prennent pas cette décision et ne créent pas de worktree.

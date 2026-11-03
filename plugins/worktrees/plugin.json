@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "worktrees",
-  "description": "Run parallel Git worktrees, each with a private Docker stack, from the main clone.",
+  "description": "Équiper les dépôts d’un contrat Make autonome pour gérer leurs worktrees Git.",
   "version": "0.1.0",
   "author": {
     "name": "Gregoire Giraud"
@@ -22,15 +22,15 @@
     "com.openai": {
       "interface": {
         "displayName": "Worktrees",
-        "shortDescription": "Parallel Git worktrees with private Docker stacks.",
-        "longDescription": "Make a project worktree-ready, then create, start, list, and prune Git worktrees that each run a private Docker Compose stack, driven from the main clone.",
+        "shortDescription": "Des worktrees Git pilotés par le Makefile du dépôt.",
+        "longDescription": "Définir et installer un contrat Make autonome, puis gérer les worktrees avec ou sans Docker. Les skills guident l’agent et le hook lit l’état du dépôt.",
         "developerName": "Gregoire Giraud",
         "category": "developer-tools",
         "capabilities": [
           "Interactive",
           "Write"
         ],
-        "defaultPrompt": "Check whether to work in the main clone or a worktree."
+        "defaultPrompt": "Vérifier s’il faut travailler dans le checkout principal ou un worktree avec les cibles Make du dépôt."
       },
       "hooks": "./com.openai/hooks.json"
     }

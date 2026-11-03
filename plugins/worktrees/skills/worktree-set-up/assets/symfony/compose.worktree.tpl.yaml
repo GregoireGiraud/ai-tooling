@@ -1,0 +1,23 @@
+# Adapt services and volumes to the repository before adopting this example.
+name: __PROJECT__
+services:
+  app:
+    container_name: !reset null
+    ports: !reset []
+    networks: !override [default]
+    depends_on: !reset []
+    environment:
+      DB_HOST: db
+      DD_TRACE_ENABLED: "0"
+  db:
+    container_name: !reset null
+    ports: !reset []
+    networks: !override [default]
+volumes:
+  postgres-data:
+    name: !reset null
+    external: !reset false
+networks:
+  default:
+    name: !reset null
+    external: !reset false

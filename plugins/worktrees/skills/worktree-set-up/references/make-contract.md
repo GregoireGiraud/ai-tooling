@@ -1,105 +1,50 @@
-# Make contract
+# Contrat Make
 
-`worktree.sh` runs `make -C <main clone> <target> WT_DEST=<worktree> WT_PROJECT=<name> WT_BRANCH=<branch>`.
-The recipes run in the main clone and act on `WT_DEST`. Each target must:
+Les dix cibles publiques appartiennent au dépôt. Les [instructions à copier](../assets/worktrees.md) en donnent l'usage autonome. Un projet peut remplacer l'exemple tant qu'il conserve les comportements ci-dessous.
 
-- refuse an empty `WT_DEST`, or one equal to the main clone: `cd "$(WT_DEST)" && docker compose down --volumes` with an empty path destroys the main stack's volumes;
-- be safe to rerun: `bootstrap` repairs a half-built worktree and adopts one created by another tool.
+## Interface publique
 
-## Single Compose project
+| Cible                              | Comportement attendu                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `worktree-check`                   | Résumer l'état, les travaux supprimables et les préparations absentes, sans mutation                    |
+| `worktree-advise`                  | Conseiller `FREE` ou `BUSY`, sans réserver ni modifier le checkout                                      |
+| `worktree-create WT_BRANCH=...`    | Créer puis préparer le worktree, sans démarrer ses services                                             |
+| `worktree-bootstrap WT_BRANCH=...` | Préparer ou réparer ; `WT_PATH=...` permet l'adoption d'un worktree externe                             |
+| `worktree-up WT_BRANCH=...`        | Exiger une préparation valide puis démarrer l'environnement                                             |
+| `worktree-down WT_BRANCH=...`      | Arrêter cet environnement en conservant ses données                                                     |
+| `worktree-rm WT_BRANCH=...`        | Retirer environnement et worktree, conserver la branche ; refuser les changements locaux sauf `FORCE=1` |
+| `worktree-list`                    | Lister les worktrees, leurs MR, leur préparation et le motif de conservation                            |
+| `worktree-prune DRY_RUN=1`         | Prévisualiser le nettoyage sans modifier les références, inscriptions, dossiers ou ressources           |
+| `worktree-path WT_BRANCH=...`      | Afficher le chemin existant ou prévu, sans créer de dossier                                             |
 
-Recipe lines start with a tab in the real `Makefile`; Markdown formatting shows spaces.
+Sans `DRY_RUN=1`, `worktree-prune` récupère les références puis retire les worktrees propres et gérés dont le travail est terminé, avec leur branche locale. Un échec de récupération interrompt le nettoyage. Une MR fusionnée ou fermée n'autorise le retrait que si son dernier SHA égale le HEAD local. Sans données MR utilisables, la branche distante doit être supprimée et le HEAD intégré à la base. Un squash peut donc nécessiter une décision manuelle. `rm` et `prune` restent des actions demandées par l'utilisateur.
 
-```make
-## —— Worktrees: called from the main clone by worktree.sh ————————————————
-## WT_DEST: worktree folder. WT_PROJECT: its Compose project name.
-WT_COPY := vendor node_modules .env.local
-WT_GUARD = @test -n "$(WT_DEST)" && test -n "$(WT_PROJECT)" && test "$$(cd "$(WT_DEST)" && pwd -P)" != "$$(pwd -P)" \
- || { echo "WT_DEST and WT_PROJECT are set by worktree.sh: use it."; exit 1; }
-WT_ISOLATED = @test -f "$(WT_DEST)/compose.override.yaml" || { echo "$(WT_DEST) is not bootstrapped."; exit 1; }
+## Exemple autonome
 
-.PHONY: worktree-bootstrap worktree-up worktree-down worktree-rm
-worktree-bootstrap: ## Copy git-ignored files into a worktree and isolate its Compose project
- $(WT_GUARD)
- @for f in $(WT_COPY); do \
-  if [ -e "$$f" ] && [ ! -e "$(WT_DEST)/$$f" ]; then cp -a "$$f" "$(WT_DEST)/$$f"; fi; \
- done
- sed 's#__PROJECT__#$(WT_PROJECT)#g' compose.worktree.tpl.yaml > "$(WT_DEST)/compose.override.yaml"
+Copier `assets/worktree.mk` et `assets/worktree.sh` dans `.make/`, puis inclure le premier depuis le Makefile racine. Le Makefile expose le contrat ; son aide locale porte les opérations Git communes. Elle n'est jamais appelée depuis le cache du plugin. Les dix cibles fonctionnent après copie, même sans skills ni hook.
 
-worktree-up: ## Start a worktree's private stack and prepare its test database
- $(WT_GUARD)
- $(WT_ISOLATED)
- @diff -rq docker "$(WT_DEST)/docker" >/dev/null || { echo "docker/ differs from the main clone: images cannot be rebuilt from a worktree."; exit 1; }
- cd "$(WT_DEST)" && docker compose up -d --no-build --wait app db
- $(MAKE) -C "$(WT_DEST)" db-test-reset
+Les recettes facultatives `worktree-env-bootstrap`, `worktree-env-up`, `worktree-env-down` et `worktree-env-rm` adaptent l'environnement. Vides, elles conviennent à Git seul. `worktree-env-busy` peut écrire un motif d'activité, par exemple des tests natifs en cours ; son absence d'output indique qu'elle ne détecte rien. Cette cible doit rester en lecture seule.
 
-worktree-down: ## Remove a worktree's containers, keep its volumes
- $(WT_GUARD)
- $(WT_ISOLATED)
- cd "$(WT_DEST)" && docker compose down
+Les recettes d'environnement s'exécutent depuis le checkout principal et reçoivent :
 
-worktree-rm: ## Remove a worktree's containers and volumes
- $(WT_GUARD)
- $(WT_ISOLATED)
- cd "$(WT_DEST)" && docker compose down --volumes --remove-orphans
-```
+| Paramètre   | Sens                                                                   |
+| ----------- | ---------------------------------------------------------------------- |
+| `WT_DEST`   | Chemin absolu du worktree visé                                         |
+| `WT_ID`     | Identité stable de l'environnement, distincte pour deux worktrees liés |
+| `WT_BRANCH` | Branche actuelle du worktree                                           |
 
-Adapt the service list, the build-context folder, and the test database target to the project.
-`--wait` returns once services are running or healthy; without healthchecks, poll the database
-(`pg_isready`, `mysqladmin ping`) before preparing it. Install dependencies inside the container
-when the copy is skipped (`test -d vendor || composer install`).
+Elles doivent refuser une destination vide, le checkout principal et un worktree d'un autre dépôt. Elles doivent pouvoir être relancées. La préparation invalide d'abord son marqueur et ne le réécrit qu'après succès. Les identités de l'exemple utilisent les métadonnées Git propres au worktree ; renommer sa branche ne change pas ses ressources. Les noms de dossiers incluent aussi une empreinte pour distinguer `feat/a`, `feat-a`, `a.b` et `a-b`.
 
-## Several Compose projects
+## Configuration
 
-When components have their own Compose file (`backend/`, `frontend/`), the root targets
-delegate, and each component `Makefile` holds the single-project targets above:
+`.worktree.conf` contient des lignes `KEY=value`, analysées comme des données. L'exemple ne source jamais ce fichier. L'environnement du processus prime sur la configuration, puis viennent les valeurs par défaut.
 
-```make
-WT_COMPONENTS := backend frontend
+| Clé                 | Défaut                    | Sens                                                                |
+| ------------------- | ------------------------- | ------------------------------------------------------------------- |
+| `WT_BASE`           | `origin/HEAD`             | Base des nouvelles branches                                         |
+| `WT_MAX`            | `3`                       | Nombre maximal de worktrees liés hors principal, y compris externes |
+| `WT_BRANCH_PATTERN` | `^[a-z0-9][a-z0-9._/-]*$` | Motif admis pour créer une branche                                  |
+| `WT_ACTIVE_MINUTES` | `30`                      | Activité récente de HEAD hors branche de base                       |
+| `WT_GLAB_TIMEOUT`   | `3`                       | Délai de lecture d'une MR, en secondes                              |
 
-.PHONY: worktree-bootstrap worktree-up worktree-down worktree-rm
-worktree-bootstrap worktree-up worktree-down worktree-rm: ## Delegate worktree targets to each component
- @test -n "$(WT_DEST)" || { echo "WT_DEST is set by worktree.sh: use it."; exit 1; }
- @for c in $(WT_COMPONENTS); do \
-  $(MAKE) -C $$c $@ WT_DEST="$(WT_DEST)/$$c" WT_PROJECT="$(WT_PROJECT)-$$c" || exit 1; \
- done
-```
-
-Separate project names keep `--remove-orphans` from crossing components.
-
-## Dependencies
-
-| Strategy             | Cost                                                     | Use when                                        |
-| -------------------- | -------------------------------------------------------- | ----------------------------------------------- |
-| Copy from main clone | Disk per worktree; instant on copy-on-write file systems | Installs are slow or need credentials           |
-| Install in container | Network and time at each `worktree-up`                   | Dependencies are small, or lockfiles often move |
-
-Copy-on-write: `cp -a --reflink=auto` on Linux (Btrfs, XFS), `cp -ac` on macOS (APFS); a plain
-copy elsewhere. A copied dependency folder can lag the worktree's lockfile: the test run reveals
-it, and an install inside the container fixes it.
-
-## `.worktree.conf`
-
-`KEY=value` lines, never sourced. Environment variables of the same name override it.
-
-```ini
-# Worktree-ready marker, read by the worktree skill.
-# Base of new branches (default: origin/HEAD).
-WT_BASE=origin/main
-# Worktrees at once: each holds its own dependencies, containers, and database.
-WT_MAX=3
-# Branch names accepted by `worktree.sh create`.
-WT_BRANCH_PATTERN=^[a-z0-9][a-z0-9/-]*$
-```
-
-| Key                 | Default                                   | Meaning                                                                 |
-| ------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
-| `WT_BASE`           | `origin/HEAD`                             | Start point of new branches; its branch is where pulls are not "work"   |
-| `WT_MAX`            | `3`                                       | Linked worktrees allowed, whoever created them                          |
-| `WT_BRANCH_PATTERN` | `^[a-z0-9][a-z0-9._/-]*$`                 | Extended regex for `create`                                             |
-| `WT_BUSY_PATTERN`   | Common test, lint, and type-check runners | Extended regex matched against processes of the main clone's containers |
-| `WT_ACTIVE_MINUTES` | `30`                                      | Recent `HEAD` movement off the base branch that marks the clone busy    |
-
-`WT_HOME` (default `~/worktrees`) is personal: set it in the environment, not in this file.
-Worktrees go to `$WT_HOME/<repository>/<branch>`; keep `WT_HOME` outside editor workspaces so
-searches do not index every checkout.
+`WT_HOME`, personnel, se définit dans l'environnement. Par défaut, les dossiers sont sous `~/worktrees/<dépôt>/<branche-normalisée>-<empreinte>`. Choisir un emplacement accessible à l'IDE et aux outils autorisés. Une `.worktree.conf` est un marqueur d'adoption ; sa présence ne remplace pas la vérification du contrat.

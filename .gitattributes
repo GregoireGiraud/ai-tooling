@@ -1,3 +1,4 @@
 plugins/git-workflow/hooks/bash/git-repo-status.sh text eol=lf
 plugins/worktrees/hooks/bash/worktree-status.sh text eol=lf
-plugins/worktrees/skills/worktree/scripts/worktree.sh text eol=lf
+plugins/worktrees/skills/worktree-set-up/assets/*.sh text eol=lf
+plugins/worktrees/skills/worktree-set-up/assets/symfony/*.sh text eol=lf
