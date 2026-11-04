@@ -1,6 +1,6 @@
 # Worktrees
 
-**Version: 0.1.0** | [ai-tooling marketplace](../..)
+**Version: 0.2.0** | [ai-tooling marketplace](../..)
 
 Give each repository a self-contained Make contract to run parallel Git worktrees, with or without Docker.
 
@@ -44,6 +44,13 @@ The [Symfony/Compose example](skills/worktree-set-up/references/compose-isolatio
 Compose 2.24.4+ and images built from the main clone. Docker belongs to that example, not to the contract.
 
 ## History
+
+### v0.2.0
+
+- Render the Compose overlay as the worktree's `compose.override.yaml`, so a bare `docker compose`
+  typed in a worktree reaches its private project instead of the main clone's containers.
+- Refuse to bootstrap an overlay that is tracked or not git-ignored, and document the alternative
+  name for repositories that track their own `compose.override.yaml`.
 
 ### v0.1.0
 

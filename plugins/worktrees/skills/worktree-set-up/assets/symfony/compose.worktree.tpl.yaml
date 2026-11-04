@@ -1,4 +1,4 @@
-# Rendered by `make worktree-bootstrap` into compose.worktree.yaml inside each worktree.
+# Rendered by `make worktree-bootstrap` into the worktree's compose.override.yaml (WT_COMPOSE_OVERLAY).
 # __PROJECT__ becomes the worktree's Compose project; __MAIN__ the main clone's absolute path.
 # Adapt service and volume names; check the result with `docker compose config`.
 name: __PROJECT__

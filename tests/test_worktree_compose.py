@@ -106,7 +106,7 @@ SYMFONY_FILES = ("worktree-env.mk", "worktree-compose.mk", "worktree-compose.sh"
 
 @unittest.skipUnless(DOCKER, "Docker Compose CLI unavailable; no daemon is required")
 class SymfonyMakeExampleTest(WorktreeFixture):
-    def install(self, makefile, component=".", template=None):
+    def install(self, makefile, component=".", template=None, ignore="compose.override.yaml\n"):
         """Commit the Symfony adapter with a Compose project in `component`; docker runs only `config`."""
         self.fake_tool("docker", f'case " $* " in *" config "*) exec {shlex.quote(DOCKER)} "$@" ;; esac; echo "docker $*" >> "$LOG"')
         for name in SYMFONY_FILES:
@@ -116,7 +116,7 @@ class SymfonyMakeExampleTest(WorktreeFixture):
         (folder / "compose.yaml").write_text(BASE_COMPOSE)
         (folder / "compose.worktree.tpl.yaml").write_text(template or (ASSETS / "symfony/compose.worktree.tpl.yaml").read_text())
         (self.main / "Makefile").write_text(makefile)
-        (self.main / ".gitignore").write_text("compose.worktree.yaml\ndocker/ssl/\n")
+        (self.main / ".gitignore").write_text(ignore + "docker/ssl/\n")
         git("add", "-A", cwd=self.main)
         git("commit", "-q", "-m", "compose example", cwd=self.main)
         git("push", "-q", "origin", "main", cwd=self.main)
@@ -169,6 +169,33 @@ volumes:
         self.assertEqual("main-data", main["volumes"]["postgres-data"]["name"])
         self.assertIn("web", main["services"])
 
+    def test_bare_compose_in_worktree_selects_its_project(self):
+        self.install("include .make/worktree.mk\ninclude .make/worktree-env.mk\n")
+        self.run_make("create", "bare")
+        path = self.path("bare")
+        env = {key: value for key, value in self.env().items() if not key.startswith("COMPOSE_")}
+        result = subprocess.run([DOCKER, "compose", "config", "--format", "json"], cwd=path, env=env,
+                                check=True, text=True, capture_output=True)
+        config = json.loads(result.stdout)
+        self.assertEqual(self.marker(path).read_text(), config["name"])
+        self.assertNotIn("container_name", config["services"]["app"])
+
+    def test_bootstrap_refuses_an_overlay_that_git_could_commit(self):
+        for case, ignore, tracked, message in (("tracked", "", True, "is tracked"),
+                                                ("visible", "", False, "is not git-ignored")):
+            with self.subTest(case=case):
+                self.setUp()
+                self.install("include .make/worktree.mk\ninclude .make/worktree-env.mk\n", ignore=ignore)
+                if tracked:
+                    (self.main / "compose.override.yaml").write_text("services: {}\n")
+                    git("add", "-A", cwd=self.main)
+                    git("commit", "-q", "-m", "team override", cwd=self.main)
+                    git("push", "-q", "origin", "main", cwd=self.main)
+                result = self.run_make("create", case, check=False)
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(message, result.stderr)
+                self.assertFalse(self.marker(self.path(case)).exists())
+
     def test_component_folder_gets_its_own_project_and_paths(self):
         makefile = ("include .make/worktree.mk\n"
                     "worktree-env-bootstrap worktree-env-up worktree-env-down worktree-env-rm:\n"
@@ -180,7 +207,7 @@ volumes:
         git("push", "-q", "origin", "main", cwd=self.main)
         self.run_make("create", "split")
         path = self.path("split")
-        self.assertTrue((path / "backend/compose.worktree.yaml").is_file())
+        self.assertTrue((path / "backend/compose.override.yaml").is_file())
         config = self.config(path / "backend")
         self.assertEqual(self.marker(path).read_text() + "-backend", config["name"])
         self.assertEqual(str(path / "backend"), config["services"]["app"]["volumes"][0]["source"])

@@ -20,7 +20,7 @@ dst="$dest/$dir"
 project="$WT_ID"
 [ "$dir" = "." ] || project="$WT_ID-$(printf '%s' "${dir##*/}" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_-' '-')"
 base="${WT_COMPOSE_BASE:-compose.yaml}"
-overlay="${WT_COMPOSE_OVERLAY:-compose.worktree.yaml}"
+overlay="${WT_COMPOSE_OVERLAY:-compose.override.yaml}"
 validator="$(dirname "${BASH_SOURCE[0]}")/worktree-compose-check.py"
 compose=(docker compose --project-directory "$dst" -f "$dst/$base" -f "$dst/$overlay")
 # Resolve this repository-owned service list without evaluating shell code.
@@ -48,6 +48,13 @@ check_image_contexts() {
 
 case "${1:-}" in
     bootstrap)
+        # The rendered overlay replaces any compose.override.yaml of the worktree: never a tracked
+        # one, and never a file that could be committed by mistake.
+        path="$dir/$overlay"
+        path="${path#./}"
+        ! git -C "$dest" ls-files --error-unmatch -- "$path" >/dev/null 2>&1 ||
+            fail "$path is tracked: set WT_COMPOSE_OVERLAY to another file name (see compose-isolation.md)."
+        git -C "$dest" check-ignore -q -- "$path" || fail "$path is not git-ignored: ignore it before bootstrapping."
         for item in ${WT_COPY:-}; do
             if [ -e "$src/$item" ] && [ ! -e "$dst/$item" ]; then
                 mkdir -p "$(dirname "$dst/$item")"
