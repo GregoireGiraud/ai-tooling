@@ -1,6 +1,6 @@
 # Worktrees
 
-**Version: 0.2.0** | [ai-tooling marketplace](../..)
+**Version: 0.3.0** | [ai-tooling marketplace](../..)
 
 Give each repository a self-contained Make contract to run parallel Git worktrees, with or without Docker.
 
@@ -28,11 +28,19 @@ without the plugin; no copied file refers to the plugin cache.
 ## Session hook
 
 The hook looks at the session repository, or at repositories up to two levels below a workspace folder
-(at most 20, within a 15-second budget). For a repository with `.worktree.conf`, it runs
-`make worktree-check` in the main clone: **this executes the repository's own Makefile at session
+(at most 20, within a 500 ms budget). For a repository with `.worktree.conf`, it runs
+`make worktree-check` followed by `make worktree-advise` in the main clone: **this executes the repository's own Makefile at session
 start, without user action**, so install the plugin only where you trust the repositories you open.
+The supplied `worktree-check` helper uses only local Git references; it does not call GitLab or fetch.
+It suggests cleanup only when the tracked remote branch is absent locally and HEAD is included in
+the base. Squash merges or stale references can leave the result uncertain; explicit `worktree-list`
+and `worktree-prune` still consult GitLab. Already equipped repositories must update their copied
+helper to adopt this behavior.
 For a repository without the contract that has linked worktrees and a Compose file, it warns from Git
-data alone. It never creates, bootstraps, starts, or removes anything.
+data alone. Discovery, Git inspection, status and advice share the same 500 ms budget. If the global limit is
+reached, the hook returns a timeout diagnostic rather than a partial result. A failed target is reported without
+discarding the other target's output. Checkout advice is a snapshot, not a reservation: rerun
+`worktree-advise` before starting a new task. It never creates, bootstraps, starts, or removes anything.
 
 ## Requirements
 
@@ -44,6 +52,13 @@ The [Symfony/Compose example](skills/worktree-set-up/references/compose-isolatio
 Compose 2.24.4+ and images built from the main clone. Docker belongs to that example, not to the contract.
 
 ## History
+
+### v0.3.0
+
+- Show repository status followed by checkout advice at session start, within a 500 ms global time budget.
+- Keep the status output when advice is unavailable and report each target failure independently.
+- Keep session status local to Git; reserve GitLab lookups for explicit list and prune commands.
+- Reduce the default recent Git activity window to 30 seconds; keep legacy minute-based configurations supported.
 
 ### v0.2.0
 

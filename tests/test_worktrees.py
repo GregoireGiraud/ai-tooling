@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -201,6 +202,16 @@ class WorktreeMakeTest(WorktreeFixture):
         self.assertIn("native-tests-running", self.run_make("advise").stdout)
         self.assertFalse(self.log.exists())
 
+    def test_recent_head_activity_expires_after_thirty_seconds(self):
+        git("switch", "-q", "-c", "recent", cwd=self.main)
+        stamp = git("log", "-g", "-1", "--date=unix", "--format=%gd", "HEAD", cwd=self.main).split("@{")[1].rstrip("}")
+        self.fake_tool("date", f"echo {int(stamp) + 29}")
+        self.assertIn("BUSY:", self.run_make("advise").stdout)
+        self.fake_tool("date", f"echo {int(stamp) + 30}")
+        self.assertIn("FREE:", self.run_make("advise").stdout)
+        self.assertIn("BUSY:", self.run_make("advise", WT_ACTIVE_MINUTES=1).stdout)
+        self.assertIn("FREE:", self.run_make("advise", WT_ACTIVE_SECONDS=30, WT_ACTIVE_MINUTES=1).stdout)
+
     def test_git_only_prune_keeps_dirty_unpushed_and_unmerged_work(self):
         for branch in ("merged", "unpushed", "squashed", "dirty"):
             self.run_make("create", branch)
@@ -212,6 +223,8 @@ class WorktreeMakeTest(WorktreeFixture):
         git("push", "-q", "origin", "--delete", "merged", "squashed", "dirty", cwd=self.main)
         (self.path("dirty") / "wip.txt").write_text("wip")
         git("fetch", "-q", "--prune", "origin", cwd=self.main)
+        self.assertIn("merged (local Git, PRUNABLE)", self.run_make("check").stdout)
+        self.assertIn("squashed (remote branch deleted but not merged", self.run_make("check").stdout)
         dry = self.run_make("prune", WT_DRY_RUN=1).stdout
         self.assertIn("would rm  merged", dry)
         self.assertTrue(self.path("merged").exists())
@@ -263,8 +276,9 @@ class WorktreeMakeTest(WorktreeFixture):
         excludes = self.root / "xdg/git/ignore"
         excludes.parent.mkdir(parents=True)
         excludes.write_text("**/.make/worktree*\n")
-        user = dict(os.environ, XDG_CONFIG_HOME=str(self.root / "xdg"))
-        user.pop("GIT_CONFIG_GLOBAL", None)
+        config = self.root / "xdg/git/config"
+        config.write_text(f"[core]\n\texcludesFile = {excludes}\n")
+        user = dict(CLEAN_ENV, GIT_CONFIG_GLOBAL=str(config), XDG_CONFIG_HOME=str(self.root / "xdg"))
         ignored = subprocess.run(["git", "check-ignore", "-q", "--no-index", ".make/worktree.mk"], cwd=self.main, env=user)
         self.assertEqual(0, ignored.returncode)
         self.assertEqual(".make/worktree.mk", git("ls-files", "--error-unmatch", ".make/worktree.mk", cwd=self.main))
@@ -285,9 +299,45 @@ class WorktreeHookTest(WorktreeFixture):
         return json.loads(result.stdout)
 
     def test_hook_calls_repository_make_contract_instead_of_plugin_helper(self):
-        (self.main / "Makefile").write_text('worktree-check:\n\t@echo custom-project-status\n')
+        (self.main / "Makefile").write_text('worktree-check:\n\t@echo custom-project-status\nworktree-advise:\n\t@echo custom-project-advice\n')
         context = self.run_hook(self.main)["hookSpecificOutput"]["additionalContext"]
-        self.assertEqual("[worktrees] custom-project-status", context)
+        self.assertEqual("[worktrees] custom-project-status\n[worktrees] custom-project-advice", context)
+
+    def test_hook_preserves_status_when_advice_target_is_missing(self):
+        (self.main / "Makefile").write_text('worktree-check:\n\t@echo existing-status\n')
+        context = self.run_hook(self.main)["additionalContext"]
+        self.assertIn("existing-status", context)
+        self.assertIn("worktree-advise target unavailable", context)
+
+    def test_hook_still_advises_when_status_target_fails(self):
+        (self.main / "Makefile").write_text('worktree-check:\n\t@false\nworktree-advise:\n\t@echo FREE: custom advice\n')
+        context = self.run_hook(self.main)["additionalContext"]
+        self.assertIn("worktree-check target unavailable", context)
+        self.assertIn("FREE: custom advice", context)
+
+    def test_hook_does_not_give_advice_a_fresh_timeout_budget(self):
+        (self.main / "Makefile").write_text('worktree-check:\n\t@sleep 0.3\nworktree-advise:\n\t@sleep 0.3; echo unexpected-advice\n')
+        started = time.monotonic()
+        context = self.run_hook(self.main)["additionalContext"]
+        self.assertLess(time.monotonic() - started, 1)
+        self.assertIn("time limit reached (0.5s)", context)
+        self.assertNotIn("unexpected-advice", context)
+
+    def test_hook_bounds_discovery_before_running_repository_targets(self):
+        self.fake_tool("git", "sleep 10")
+        started = time.monotonic()
+        context = self.run_hook(self.main)["additionalContext"]
+        self.assertLess(time.monotonic() - started, 1)
+        self.assertIn("time limit reached (0.5s)", context)
+
+    def test_hook_reports_current_advice_without_changing_the_checkout(self):
+        before = git("status", "--porcelain", cwd=self.main)
+        self.assertIn("FREE:", self.run_hook(self.main)["additionalContext"])
+        self.assertEqual(before, git("status", "--porcelain", cwd=self.main))
+        (self.main / "dirty.txt").write_text("ongoing work")
+        before = git("status", "--porcelain", cwd=self.main)
+        self.assertIn("BUSY:", self.run_hook(self.main)["additionalContext"])
+        self.assertEqual(before, git("status", "--porcelain", cwd=self.main))
 
     def test_workspace_and_linked_worktree_resolve_main_repository(self):
         self.run_make("create", "linked")
@@ -324,11 +374,14 @@ class WorktreeHookTest(WorktreeFixture):
 
     def test_hook_flags_unprepared_and_prunable_worktrees_without_mutation(self):
         self.run_make("create", "done")
-        head = git("rev-parse", "HEAD", cwd=self.path("done"))
-        self.fake_tool("glab", f"printf '[{{\"state\":\"merged\",\"sha\":\"{head}\"}}]'")
+        git("push", "-q", "-u", "origin", "done", cwd=self.path("done"))
+        git("push", "-q", "origin", "--delete", "done", cwd=self.main)
+        git("fetch", "-q", "--prune", "origin", cwd=self.main)
+        self.fake_tool("glab", 'echo unexpected-glab >> "$LOG"; exit 99')
         git("worktree", "add", "-q", "-b", "ext", str(self.root / "external"), cwd=self.main)
         context = self.run_hook(self.main)["additionalContext"]
-        self.assertIn("done (merged, PRUNABLE)", context)
+        self.assertIn("done (local Git, PRUNABLE)", context)
+        self.assertNotIn("unexpected-glab", self.log.read_text())
         self.assertIn("Not bootstrapped (environment not isolated): ext", context)
         self.assertTrue(self.path("done").exists())
 

@@ -6,7 +6,7 @@ The ten public targets belong to the repository. The [copied instructions](../as
 
 | Target                             | Expected behaviour                                                                         |
 | ---------------------------------- | ------------------------------------------------------------------------------------------ |
-| `worktree-check`                   | Summarize state, prunable work, and missing bootstraps, read-only                          |
+| `worktree-check`                   | Summarize local Git state, prunable work, and missing bootstraps, without GitLab or fetch  |
 | `worktree-advise`                  | Advise `FREE` or `BUSY`, without reserving or modifying the checkout                       |
 | `worktree-create WT_BRANCH=...`    | Create then bootstrap the worktree, without starting its services                          |
 | `worktree-bootstrap WT_BRANCH=...` | Bootstrap or repair; `WT_PATH=...` adopts a worktree created by another tool               |
@@ -62,12 +62,17 @@ A repository whose components each have a `compose.yaml` and a `Makefile` (`back
 
 `.worktree.conf` holds `KEY=value` lines, parsed as data and never sourced. Process environment wins over the file, then defaults apply.
 
-| Key                 | Default                   | Meaning                                                               |
-| ------------------- | ------------------------- | --------------------------------------------------------------------- |
-| `WT_BASE`           | `origin/HEAD`             | Base of new branches                                                  |
-| `WT_MAX`            | `3`                       | Maximum linked worktrees besides the main one, external ones included |
-| `WT_BRANCH_PATTERN` | `^[a-z0-9][a-z0-9._/-]*$` | Branch names accepted by `worktree-create`                            |
-| `WT_ACTIVE_MINUTES` | `30`                      | Recent HEAD activity off the base branch that marks the clone busy    |
-| `WT_GLAB_TIMEOUT`   | `3`                       | MR lookup timeout, in seconds                                         |
+| Key                 | Default                   | Meaning                                                                       |
+| ------------------- | ------------------------- | ----------------------------------------------------------------------------- |
+| `WT_BASE`           | `origin/HEAD`             | Base of new branches                                                          |
+| `WT_MAX`            | `3`                       | Maximum linked worktrees besides the main one, external ones included         |
+| `WT_BRANCH_PATTERN` | `^[a-z0-9][a-z0-9._/-]*$` | Branch names accepted by `worktree-create`                                    |
+| `WT_ACTIVE_SECONDS` | `30`                      | Recent HEAD activity in seconds off the base branch that marks the clone busy |
+| `WT_GLAB_TIMEOUT`   | `3`                       | MR lookup timeout, in seconds                                                 |
 
 `WT_HOME` is personal and set in the environment. By default, folders live under `~/worktrees/<repository>/<normalized-branch>-<digest>`. Choose a location the IDE and allowed tools can reach. `.worktree.conf` marks adoption; its presence does not replace verifying the contract.
+
+`WT_ACTIVE_SECONDS` takes precedence over the legacy `WT_ACTIVE_MINUTES` key. Existing minute-based
+configurations remain supported when the seconds key is absent. To adopt the 30-second default in an
+already equipped repository, update its copied helper and replace `WT_ACTIVE_MINUTES=30` with
+`WT_ACTIVE_SECONDS=30` in its configuration.

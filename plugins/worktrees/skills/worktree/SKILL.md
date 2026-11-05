@@ -32,4 +32,6 @@ The usual test targets must select the worktree's files and resources. When that
 
 After the MR is open, keep the worktree for review changes. Removal is the user's decision: `make worktree-prune WT_DRY_RUN=1` previews, `make worktree-rm WT_BRANCH=<branch>` removes one worktree, and `make worktree-prune` cleans finished work by the repository's rules. Run them only when the user asks for removal or cleanup.
 
-The hook and `make worktree-check` report state; they make no decision and create nothing.
+The hook runs `make worktree-check` then `make worktree-advise` to report state and checkout advice.
+Its advice is a snapshot: rerun `worktree-advise` before starting a new task. Neither command reserves
+a checkout or creates anything.

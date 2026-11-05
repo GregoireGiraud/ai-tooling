@@ -44,6 +44,6 @@ In a temporary clone of the repository with the candidate files committed, witho
 3. For Compose, compare the main project's container IDs before and after, check the resolved resources, and keep its data. Observe through the project's Make targets, then show that a bare `docker compose ps` in the worktree lists only its own project.
 4. Force a failed repair: the marker disappears and `worktree-up` refuses. Repair, then check a new successful bootstrap.
 5. Remove the verification worktree and its resources. Removal is allowed in this verification cycle only; no other worktree is removed.
-6. Check the hook from the repository, a worktree, and the workspace: it only calls the status target. Its absence changes none of the commands above.
+6. Check the hook from the repository, a worktree, and the workspace: it only calls the read-only status and advice targets. Its absence changes none of the commands above.
 
 Done when the applicable steps pass with no dependency on the installed plugin. A Compose configuration alone does not prove that tests or real isolation work; report these validations separately.

@@ -4,7 +4,7 @@
 set -uo pipefail
 
 MARKER='worktree-bootstrapped'
-CONF_KEYS=' WT_BASE WT_MAX WT_BRANCH_PATTERN WT_ACTIVE_MINUTES WT_GLAB_TIMEOUT '
+CONF_KEYS=' WT_BASE WT_MAX WT_BRANCH_PATTERN WT_ACTIVE_SECONDS WT_ACTIVE_MINUTES WT_GLAB_TIMEOUT '
 
 usage() {
     echo "Use make worktree-{check,advise,create,bootstrap,up,down,rm,list,prune,path}."
@@ -67,7 +67,12 @@ WT_HOME="$(setting WT_HOME "$HOME/worktrees")"
 root="$WT_HOME/$repo"
 max="$(setting WT_MAX 3)"
 branch_pattern="$(setting WT_BRANCH_PATTERN '^[a-z0-9][a-z0-9._/-]*$')"
-active_minutes="$(setting WT_ACTIVE_MINUTES 30)"
+active_seconds="$(setting WT_ACTIVE_SECONDS '')"
+if [ -z "$active_seconds" ]; then
+    legacy_minutes="$(setting WT_ACTIVE_MINUTES '')"
+    active_seconds=30
+    [ -z "$legacy_minutes" ] || active_seconds=$((legacy_minutes * 60))
+fi
 glab_timeout="$(setting WT_GLAB_TIMEOUT 3)"
 
 base_ref() {
@@ -271,7 +276,12 @@ evaluate() {
             printf 'keep\t%s\t%s\t-\tfolder missing (git worktree prune cleans the record)\n' "$branch" "$path"
             continue
         fi
-        read -r state sha < <(mr_info "$branch")
+        if [ "${1:-}" = local ]; then
+            state="local Git"
+            sha=-
+        else
+            read -r state sha < <(mr_info "$branch")
+        fi
         head="$(git -C "$path" rev-parse HEAD 2>/dev/null)"
         reason=""
         if ! managed "$path"; then reason="created outside $root, not managed"
@@ -334,8 +344,8 @@ cmd_advise() {
     # Commits, checkouts and rebases count off the base branch; a pull on the base is not work.
     ts="$(git -C "$main" log -g -1 --date=unix --format=%gd HEAD 2>/dev/null | tr -cd '0-9')"
     if [ -n "$ts" ] && [ "$branch" != "$base_branch" ]; then
-        idle=$((($(date +%s) - ts) / 60))
-        [ "$idle" -lt "$active_minutes" ] && reasons+=("HEAD moved $idle min ago")
+        idle=$(($(date +%s) - ts))
+        [ "$idle" -lt "$active_seconds" ] && reasons+=("HEAD moved $idle seconds ago")
     fi
     activity="$(make -C "$main" --silent --no-print-directory worktree-env-busy)" || die "cannot read environment activity (worktree-env-busy failed)"
     [ -n "$activity" ] && reasons+=("$activity")
@@ -358,7 +368,7 @@ cmd_check() {
         if [ "$verdict" = PRUNABLE ]; then items+=("$branch ($state, PRUNABLE)"); prunable=$((prunable + 1))
         else items+=("$branch ($detail)"); fi
         [ -d "$path" ] && ! bootstrapped "$path" && unbooted+=("$branch")
-    done < <(evaluate)
+    done < <(evaluate local)
     msg="$repo is worktree-ready ($count/$max worktrees"
     [ "$count" -gt 0 ] && msg+=": $(printf '%s; ' "${items[@]}" | sed 's/; $//')"
     msg+="). Before the first edit of a task in $repo, run: $make_command worktree-advise."

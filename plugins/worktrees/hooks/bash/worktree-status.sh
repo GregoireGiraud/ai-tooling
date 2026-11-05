@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# SessionStart: one line per repository where worktrees matter, silent otherwise.
-# Runs the repository's own `make worktree-check` (repository code) only where .worktree.conf opts in.
+# SessionStart: status and checkout advice for opted-in repositories, silent otherwise.
+# Runs repository-owned worktree-check then worktree-advise only where .worktree.conf opts in.
 # Reports only; never creates, starts or removes anything.
 set -u
 
-readonly BUDGET_SECONDS=15
+readonly BUDGET_SECONDS=0.5
 readonly MAX_REPOSITORIES=20
 
 emit() {
@@ -26,6 +26,17 @@ PY
 }
 
 command -v python3 >/dev/null 2>&1 && command -v timeout >/dev/null 2>&1 || { printf '%s\n' '{"continue":true}'; exit 0; }
+
+# Bound discovery, Git inspection and repository targets together. GNU timeout kills the
+# process group, so a slow repository recipe cannot keep the session hook waiting.
+if [ "${1:-}" != "--bounded" ]; then
+    if output="$(timeout --kill-after=0.1 "$BUDGET_SECONDS" bash "$0" --bounded)"; then
+        printf '%s\n' "$output"
+    else
+        emit "[worktrees] Session hook time limit reached (${BUDGET_SECONDS}s); run make worktree-check and make worktree-advise in the task repository."
+    fi
+    exit 0
+fi
 
 input=""
 [ -t 0 ] || input="$(timeout 0.5 cat 2>/dev/null || true)"
@@ -61,7 +72,6 @@ has_compose() {
 declare -A seen=()
 lines=""
 repositories=0
-start="$(date +%s)"
 for dir in "${candidates[@]}"; do
     common="$(timeout 1 git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || continue
     [ -n "${seen[$common]:-}" ] && continue
@@ -77,15 +87,16 @@ for dir in "${candidates[@]}"; do
         continue
     fi
     repositories=$((repositories + 1))
-    remaining=$((BUDGET_SECONDS - ($(date +%s) - start)))
-    if [ "$repositories" -gt "$MAX_REPOSITORIES" ] || [ "$remaining" -le 1 ]; then
-        lines+="[worktrees] Repository or time limit reached; run make worktree-check in the remaining repositories if needed."$'\n'
+    if [ "$repositories" -gt "$MAX_REPOSITORIES" ]; then
+        lines+="[worktrees] Repository limit reached; run make worktree-check in the remaining repositories if needed."$'\n'
         break
     fi
-    if ! out="$(timeout "$remaining" make -C "$main" --silent --no-print-directory worktree-check 2>/dev/null)"; then
-        out="$repo: worktree-check target unavailable or too slow; see the repository's worktree instructions."
-    fi
-    [ -n "$out" ] && lines+="[worktrees] $out"$'\n'
+    for target in worktree-check worktree-advise; do
+        if ! out="$(make -C "$main" --silent --no-print-directory "$target" 2>/dev/null)"; then
+            out="$repo: $target target unavailable or too slow; see the repository's worktree instructions."
+        fi
+        [ -n "$out" ] && lines+="[worktrees] $out"$'\n'
+    done
 done
 
 emit "${lines%$'\n'}"
