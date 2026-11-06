@@ -11,7 +11,12 @@ For command syntax, check the relevant `glab <command> --help`. The installed CL
 
 ## Repository-scoped scripts
 
-Each script accepts an absolute repository directory, derives its GitLab project from `origin`, and checks the installed CLI version. Use these before assembling equivalent API calls:
+Set `glab_skill_dir` to the absolute directory containing this loaded skill's `SKILL.md`.
+Call bundled scripts as `bash "$glab_skill_dir/scripts/<script>.sh" ...`. Callers in another
+plugin resolve this loaded skill rather than walking between package directories or selecting
+a cache version. Each script accepts an absolute repository directory, derives its GitLab
+project from `origin`, and checks the installed CLI version. Use these before assembling
+equivalent API calls:
 
 | Need                                            | Command                                                                                         |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------- |

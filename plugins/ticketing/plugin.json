@@ -1,0 +1,34 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ticketing",
+  "description": "Clarify, create, and revise tickets through the available issue tracker.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Gregoire Giraud"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "ticket",
+    "issue",
+    "feature",
+    "bug"
+  ],
+  "homepage": "https://gitlab.com/GregoireGiraud/ai-tooling",
+  "repository": "https://gitlab.com/GregoireGiraud/ai-tooling",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Ticketing",
+        "shortDescription": "Clarify, create, and revise tickets through the available issue tracker.",
+        "longDescription": "Clarify, create, and revise tickets through the available issue tracker.",
+        "developerName": "Gregoire Giraud",
+        "category": "developer-tools",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "defaultPrompt": "Clarify this request and create or revise its ticket."
+      }
+    }
+  }
+}

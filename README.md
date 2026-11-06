@@ -35,16 +35,18 @@ The root aggregate bundle has been removed: install the plugins you need individ
 
 ## Available plugins
 
-| Plugin                                             | Description                                       |
-| -------------------------------------------------- | ------------------------------------------------- |
-| [customizations](plugins/customizations/README.md) | Promote reusable development customizations       |
-| [datadog](plugins/datadog/README.md)               | Decide and write custom Datadog spans in PHP      |
-| [documentation](plugins/documentation/README.md)   | Decide when durable documentation is needed       |
-| [git-workflow](plugins/git-workflow/README.md)     | Manage Git, GitLab, reviews, and tickets          |
-| [review](plugins/review/README.md)                 | Review maintainability and structural simplicity  |
-| [symfony](plugins/symfony/README.md)               | Design Symfony integrations, commands, and errors |
-| [writing](plugins/writing/README.md)               | Edit English and French prose with unslop         |
-| [worktrees](plugins/worktrees/README.md)           | Run Git worktrees through a Make contract         |
+| Plugin                                             | Description                                            |
+| -------------------------------------------------- | ------------------------------------------------------ |
+| [customizations](plugins/customizations/README.md) | Promote reusable development customizations            |
+| [datadog](plugins/datadog/README.md)               | Decide and write custom Datadog spans in PHP           |
+| [documentation](plugins/documentation/README.md)   | Decide when durable documentation is needed            |
+| [feedback](plugins/feedback/README.md)             | Address review feedback and retain validated practices |
+| [git-workflow](plugins/git-workflow/README.md)     | Implement changes and manage Git delivery              |
+| [review](plugins/review/README.md)                 | Review maintainability and structural simplicity       |
+| [symfony](plugins/symfony/README.md)               | Design Symfony integrations, commands, and errors      |
+| [ticketing](plugins/ticketing/README.md)           | Clarify, create, and revise issue tickets              |
+| [writing](plugins/writing/README.md)               | Edit English and French prose with unslop              |
+| [worktrees](plugins/worktrees/README.md)           | Run Git worktrees through a Make contract              |
 
 Upstream plugins are also available without copying their skills: [show-me and visual-pr](docs/upstream-plugins.md). Local package versions are listed in each plugin README.
 
@@ -65,9 +67,11 @@ installer directement un plugin. VS Code demande confirmation avant de poursuivr
 - [customizations](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=customizations)
 - [datadog](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=datadog)
 - [documentation](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=documentation)
+- [feedback](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=feedback)
 - [git-workflow](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=git-workflow)
 - [review](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=review)
 - [symfony](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=symfony)
+- [ticketing](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=ticketing)
 - [writing](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=writing)
 - [worktrees](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=worktrees)
 - [show-me](vscode://chat-plugin/install?source=https%3A%2F%2Fgitlab.com%2FGregoireGiraud%2Fai-tooling.git&plugin=show-me)
@@ -93,9 +97,11 @@ copilot plugin marketplace add https://gitlab.com/GregoireGiraud/ai-tooling.git
 copilot plugin install customizations@ai-tooling
 copilot plugin install datadog@ai-tooling
 copilot plugin install documentation@ai-tooling
+copilot plugin install feedback@ai-tooling
 copilot plugin install git-workflow@ai-tooling
 copilot plugin install review@ai-tooling
 copilot plugin install symfony@ai-tooling
+copilot plugin install ticketing@ai-tooling
 copilot plugin install writing@ai-tooling
 copilot plugin install worktrees@ai-tooling
 copilot plugin install show-me@ai-tooling
@@ -114,9 +120,11 @@ codex plugin marketplace add https://gitlab.com/GregoireGiraud/ai-tooling.git
 codex plugin add customizations@ai-tooling
 codex plugin add datadog@ai-tooling
 codex plugin add documentation@ai-tooling
+codex plugin add feedback@ai-tooling
 codex plugin add git-workflow@ai-tooling
 codex plugin add review@ai-tooling
 codex plugin add symfony@ai-tooling
+codex plugin add ticketing@ai-tooling
 codex plugin add writing@ai-tooling
 codex plugin add worktrees@ai-tooling
 codex plugin add show-me@ai-tooling
@@ -135,9 +143,11 @@ claude plugin marketplace add https://gitlab.com/GregoireGiraud/ai-tooling.git
 claude plugin install customizations@ai-tooling
 claude plugin install datadog@ai-tooling
 claude plugin install documentation@ai-tooling
+claude plugin install feedback@ai-tooling
 claude plugin install git-workflow@ai-tooling
 claude plugin install review@ai-tooling
 claude plugin install symfony@ai-tooling
+claude plugin install ticketing@ai-tooling
 claude plugin install writing@ai-tooling
 claude plugin install worktrees@ai-tooling
 claude plugin install show-me@ai-tooling
@@ -146,6 +156,38 @@ claude plugin install visual-pr@ai-tooling
 
 Local plugins expose their skills to Claude Code. The Git hook uses a shared script and
 client-specific configuration formats.
+
+### Git Workflow migration
+
+Git Workflow 0.15.0 keeps implementation, private implementation notes, Git operations, `glab`,
+and the shared session hook with its Codex, Copilot, and Claude adapters. Install the extracted
+plugins for the capabilities you use:
+
+| Previous invocation              | Current invocation           |
+| -------------------------------- | ---------------------------- |
+| `git-workflow:get-mr-comments`   | `feedback:get-mr-comments`   |
+| `git-workflow:address-mr-review` | `feedback:address-mr-review` |
+| `git-workflow:feedback-*`        | `feedback:feedback-*`        |
+| `git-workflow:create-ticket`     | `ticketing:create-ticket`    |
+| `git-workflow:merge-ready-prs`   | Removed                      |
+
+There are no compatibility alias skills. Refresh the marketplace, install the extracted plugins,
+and start a new conversation to expose their new namespaces. Existing `.git-workflow-feedback/`
+data, rule IDs, and evidence links keep their locations and format.
+
+| Operation                                                      | Required capability                                                                       |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Implement and deliver a change                                 | `git-workflow`, plus `mattpocock-skills:code-review` and subagents for independent review |
+| Read MR feedback or collect GitLab history                     | `feedback` and `git-workflow:glab`                                                        |
+| Address feedback with code changes                             | Also `git-workflow:amend-and-force-push`                                                  |
+| Triage captured feedback, record rules, or run local preflight | `feedback` only                                                                           |
+| Create or revise a ticket                                      | `ticketing` and an available tool for the chosen tracker                                  |
+
+Checks happen before the operation that needs a capability. Missing skills produce an installation
+instruction rather than partial code changes. The install commands above are per client; install
+both `git-workflow` and `feedback` for remote review workflows. No automatic cross-plugin installer
+is provided. `visual-pr` and `show-me` remain optional for the workflows that use their guidance.
+See the [boundary decision](docs/adr/0001-plugin-boundaries-and-dependencies.md).
 
 ### Use a local clone
 

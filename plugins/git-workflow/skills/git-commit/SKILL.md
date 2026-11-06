@@ -1,6 +1,6 @@
 ---
 name: git-commit
-description: 'Execute git commit with conventional commit message analysis, intelligent staging, and message generation. Use when user asks to commit changes, create a git commit, or mentions "/commit". Supports: (1) Auto-detecting type and scope from changes, (2) Generating conventional commit messages from diff, (3) Interactive commit with optional type/scope/description overrides, (4) Intelligent file staging for logical grouping'
+description: "Create a conventional commit from selected task changes. Use for commit requests or as the commit step of a delivery workflow."
 license: MIT
 ---
 
@@ -34,6 +34,10 @@ Create standardized, semantic git commits using the Conventional Commits specifi
 
 ## Workflow
 
+Inspect the requested paths, including untracked task files. Set aside unrelated staged entries
+before staging and restore them after the commit, preserving unrelated checkout changes too.
+For mixed files, stage only relevant hunks using a prepared patch.
+
 ### 1. Analyze Diff
 
 ```bash
@@ -59,8 +63,6 @@ git add path/to/file1 path/to/file2
 git add *.test.*
 git add src/components/*
 
-# Interactive staging
-git add -p
 ```
 
 **Never commit secrets** (.env, credentials.json, private keys).
@@ -95,10 +97,9 @@ git commit -m "<type>(<scope>): #PROJ-123 <description>"
 - Reference issues: `Closes #123`, `Refs #456`
 - Keep description under 72 characters
 
-## Git Safety Protocol
+## Completion
 
-- NEVER update git config
-- NEVER run destructive commands (--force, hard reset) without explicit request
-- NEVER skip hooks (--no-verify) unless user asks
-- NEVER force push to main/master
-- If commit fails due to hooks, fix and create NEW commit (don't amend)
+Follow repository commit conventions and hook policy. If a hook fails, fix the demonstrated issue and retry the new
+commit. An amendment request belongs to `git-workflow:amend-and-force-push`.
+
+Verify the resulting commit's paths and diff against the selected scope. Report its SHA and subject.

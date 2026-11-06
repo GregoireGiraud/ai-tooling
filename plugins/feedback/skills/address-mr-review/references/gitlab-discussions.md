@@ -6,7 +6,8 @@ Use stable GitLab discussion IDs for replies, resolution, and verification. Neve
 
 - Preserve the discussion ID returned by `get-mr-comments`.
 - Use a discussion ID, not a note ID, in discussion mutation endpoints.
-- Post replies only after approved code changes pass validation and are pushed.
+- Post replies claiming a code correction only after the authorized changes pass validation and
+  are pushed. An answer-only reply requires no code change or push.
 - Resolve only when the discussion is resolvable and resolution was explicitly authorized.
 - Never resolve standalone `individual_note` discussions.
 - Perform one mutation at a time and verify it before continuing.
@@ -14,19 +15,20 @@ Use stable GitLab discussion IDs for replies, resolution, and verification. Neve
 
 ## API Mechanics
 
-Use the `glab` skill's scripts (`../glab/scripts/` from this skill's directory) with the absolute repository directory;
-they never depend on the current directory.
+Load the installed `git-workflow:glab` skill and set `glab_skill_dir` to the absolute directory
+containing its `SKILL.md`. Use its scripts with the absolute repository directory. The packages
+can be installed in unrelated locations; no path between their directories is assumed.
 
 Reply to one discussion, writing the approved reply to a file first:
 
 ```bash
-../glab/scripts/mr-reply.sh "$repo_dir" "$mr_iid" "$discussion_id" "$reply_file"
+bash "$glab_skill_dir/scripts/mr-reply.sh" "$repo_dir" "$mr_iid" "$discussion_id" "$reply_file"
 ```
 
 Reply and resolve one explicitly authorized discussion:
 
 ```bash
-../glab/scripts/mr-reply.sh "$repo_dir" "$mr_iid" "$discussion_id" "$reply_file" --resolve
+bash "$glab_skill_dir/scripts/mr-reply.sh" "$repo_dir" "$mr_iid" "$discussion_id" "$reply_file" --resolve
 ```
 
 The script refetches the discussion and prints `reply_present` and `resolved`; use that output

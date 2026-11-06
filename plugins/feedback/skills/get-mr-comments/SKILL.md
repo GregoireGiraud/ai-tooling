@@ -10,12 +10,16 @@ disable-model-invocation: false
 
 Retrieve merge request review state from GitLab without analyzing, answering, resolving, amending, or pushing anything. Preserve stable identifiers so another workflow can safely act on the result.
 
-## When to Use
+## Required capability
 
-- The user asks to list PR or MR comments.
-- You need unresolved review discussions before addressing feedback.
-- You need inline or general feedback, including standalone notes.
-- Another skill needs exact review content and stable GitLab identifiers.
+Before any GitLab lookup, require and load `git-workflow:glab`. If that skill is unavailable,
+report how to install and enable `git-workflow@ai-tooling` through the current client and stop
+the remote read. Give the current client's command: `codex plugin add git-workflow@ai-tooling`,
+`copilot plugin install git-workflow@ai-tooling`, or `claude plugin install git-workflow@ai-tooling`.
+Local evidence triage remains available through `feedback:feedback-chronicle`.
+Set `glab_skill_dir` to the absolute directory containing the loaded glab skill's `SKILL.md`.
+Use its scripts from that directory, not a relative path between installed plugins or a guessed
+cache version. The glab skill owns CLI prerequisites and authentication guidance.
 
 ## Target Resolution
 
@@ -37,7 +41,7 @@ context does not give the current branch's IID, run
 Run the `glab` skill's snapshot script, then read its `review.json` file:
 
 ```bash
-../glab/scripts/mr-snapshot.sh <repo-dir> <mr-iid>
+bash "$glab_skill_dir/scripts/mr-snapshot.sh" "$repo_dir" "$mr_iid"
 jq . <files.review path printed by the script>
 ```
 
@@ -107,7 +111,8 @@ hide whether a note is an explanation or a review reply.
 
 1. Resolve the repository and merge request using the target precedence.
 2. Run `mr-snapshot.sh` once, then read the requested list from its cached files.
-3. Return unresolved discussions in MR order, followed by non-threaded notes.
+3. Return the requested scope in MR order: by default unresolved discussions, resolved agent-note
+   discussions with human replies, and non-threaded notes, retaining the complete threads.
 4. Include file and line when available; label missing locations as `General`.
 
 ## Quality Checks

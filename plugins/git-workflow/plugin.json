@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "git-workflow",
-  "description": "Manage Git, GitLab, reviews, and ticket creation.",
-  "version": "0.14.0",
+  "description": "Implement changes and manage Git, GitLab delivery, and session context.",
+  "version": "0.15.0",
   "author": {
     "name": "Gregoire Giraud"
   },
@@ -15,12 +15,8 @@
     "merge-request",
     "gitlab",
     "glab",
-    "feedback",
-    "chronicle",
-    "ticket",
-    "issue",
-    "feature",
-    "bug"
+    "implementation",
+    "hooks"
   ],
   "homepage": "https://gitlab.com/GregoireGiraud/ai-tooling",
   "repository": "https://gitlab.com/GregoireGiraud/ai-tooling",
@@ -28,15 +24,15 @@
     "com.openai": {
       "interface": {
         "displayName": "Git Workflow",
-        "shortDescription": "Manage Git, GitLab, reviews, and ticket creation.",
-        "longDescription": "Manage Git, GitLab, reviews, and ticket creation.",
+        "shortDescription": "Implement changes and manage Git, GitLab delivery, and session context.",
+        "longDescription": "Implement changes and manage Git, GitLab delivery, and session context.",
         "developerName": "Gregoire Giraud",
         "category": "developer-tools",
         "capabilities": [
           "Interactive",
           "Write"
         ],
-        "defaultPrompt": "Use the appropriate Git or ticket workflow."
+        "defaultPrompt": "Implement a change or use the appropriate Git delivery workflow."
       },
       "hooks": "./com.openai/hooks.json"
     }

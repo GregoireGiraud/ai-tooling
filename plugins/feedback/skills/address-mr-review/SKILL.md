@@ -10,6 +10,15 @@ disable-model-invocation: false
 
 Orchestrate one GitLab merge request review round from analysis through verified replies. Use `get-mr-comments` for retrieval; this skill owns reasoning and mutations.
 
+## Required capabilities
+
+Before any GitLab lookup, require and load `git-workflow:glab`. Before changing code,
+also require `git-workflow:amend-and-force-push`. If a required skill is missing, stop the
+dependent operation before modifying code and give the current client's installation command:
+`codex plugin add git-workflow@ai-tooling`, `copilot plugin install git-workflow@ai-tooling`,
+or `claude plugin install git-workflow@ai-tooling`. Enable it and start a new session.
+Local triage remains available through `feedback:feedback-chronicle` without Git Workflow.
+
 ## Target Resolution
 
 1. Explicit merge request and repository input wins.
@@ -90,8 +99,11 @@ to `feedback-chronicle`, which may intentionally populate an `untriaged` inbox f
 
 ## Execution Boundary
 
+An analysis-only request finishes after assessments, proposals, and local capture.
+A request to address feedback authorizes the actions below; an answer-only request changes no code.
+
 After reporting every comment, automatically address clear and obvious accepted findings: make the
-code change, run focused validation and formatting, amend the ticket-owned commit, force-push with
+code change, run focused validation and formatting, amend the latest task-branch commit, force-push with
 lease, and post the proposed replies. Do not wait for another confirmation for these points.
 
 If a finding is uncertain, address only the clear points, then report the uncertain point and the
@@ -108,7 +120,10 @@ Resolution is never included implicitly. It requires a separate explicit instruc
 1. Address clear accepted items and explicit user decisions; leave uncertain items unchanged.
 2. Run focused behavioral checks and the repository-required formatter.
 3. Run full QA only for broad or high-risk changes, or when explicitly requested.
-4. Invoke `amend-and-force-push` to amend changes into the commit owned by the relevant ticket and handle the safe force-push. Never create a generic review-fix commit.
+4. Invoke `git-workflow:amend-and-force-push` to amend the latest commit of the task branch,
+   including branches containing several commits, and handle the safe force-push. Supply the exact
+   task paths and MR target. Preserve earlier commits and unrelated work; changing an older commit
+   requires a separate request. Never create a generic review-fix commit.
 5. Do not poll CI unless explicitly requested.
 6. Post replies only after validation and push succeed.
 7. Match each comment's language and reply to every actionable item, including comments authored by the user.
@@ -149,12 +164,12 @@ GitLab:
 - [ ] Every review feedback note classified; agent explanations used only as context
 - [ ] Classified feedback persisted in `feedback-inbox`, or the capture was explicitly skipped
 - [ ] Decision blockers and disagreements presented first
-- [ ] Exact actions and replies explicitly approved
+- [ ] Actions and replies authorized by the request; uncertain decisions explicitly settled
 - [ ] Resolution separately authorized for each intended discussion
 - [ ] Focused validation and formatting passed
-- [ ] Changes amended into the correct ticket commit
+- [ ] Code corrections amended into the latest task-branch commit when needed
 - [ ] Force-push completed with lease
-- [ ] Replies posted only after successful validation and push
+- [ ] Replies claiming a code correction posted only after successful validation and push
 - [ ] Successful replies or actions updated the corresponding inbox entries with their outcomes
 - [ ] Mutations verified by stable discussion ID
 - [ ] Final report distinguishes replies from resolutions

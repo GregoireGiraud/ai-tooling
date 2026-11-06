@@ -17,8 +17,11 @@ tracker tools and state its title. Clarify only unresolved decisions or material
 with the current implementation. Record the starting branch, review base, and pre-existing
 changes; preserve unrelated work. Confirm the review dependency is available before editing.
 
-Invoke `git-workflow:feedback-preflight` when active feedback rules apply. Reuse a planning
-preflight while its rules and target remain applicable.
+When active feedback rules apply and `feedback:feedback-preflight` is available, invoke it.
+Reuse a planning preflight while its rules and target remain applicable. The `feedback` plugin
+is optional: if its absence prevents an expected check, report that check as not performed.
+An explicitly requested preflight requires the skill before implementation begins; report how
+to install `feedback@ai-tooling` through the current client when it is missing.
 
 ## 2. Implement and validate
 

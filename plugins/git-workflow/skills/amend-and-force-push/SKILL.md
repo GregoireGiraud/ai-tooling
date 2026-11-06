@@ -1,6 +1,6 @@
 ---
 name: amend-and-force-push
-description: "Amend a pushed single-commit branch, rebase it onto its base when needed, and force-push with lease. Use when updating an existing MR after local changes or review."
+description: "Amend the latest commit of a pushed topic branch, rebase onto its base when needed, and force-push with lease. Use for amendment requests and authorized review corrections."
 argument-hint: "Optional file paths; defaults to relevant changes in the current repository"
 ---
 
@@ -19,9 +19,11 @@ absolute `repo_dir`, upstream `remote`, pushed `branch`, and staged, unstaged, a
 Select only the requested changes and preserve unrelated work, including its index state.
 Ask only when inspection cannot resolve a material ambiguity about the target or changes.
 
-This workflow requires a pushed branch with one branch-owned commit relative to its base.
-Report an inapplicable state, such as detached HEAD, an unpublished branch, or multiple branch
-commits, without rewriting history. Use `branch-commit-and-create-pr` for a first push.
+Require a pushed topic branch with at least one branch-owned commit relative to its base,
+permitted by the repository's history-rewrite policy. Amend its latest commit even when the
+branch contains several commits; leave earlier commits intact, apart from a necessary rebase.
+An older commit amendment or squash requires a separate request. Report detached HEAD, a base
+branch, or an unpublished branch as inapplicable. Use `branch-commit-and-create-pr` for a first push.
 
 ## 2. Fetch and plan the update
 
@@ -54,20 +56,16 @@ git -C "$repo_dir" commit --amend --no-edit --no-verify
 `--no-verify` skips pre-commit hooks after validation; retain pre-push hooks. Preserve the commit
 message with `--no-edit`, or supply `-m` or `-F` when the requested change needs a revised message.
 If there are no relevant local changes, skip amendment without creating an empty commit.
-Continue with a pending rebase; otherwise restore preserved work and finish without pushing.
+Continue with a pending rebase or push of an already authorized local rewrite. Finish without
+pushing only when the resulting HEAD already matches the verified remote tip.
 
 ## 4. Rebase when needed
 
-If a rebase was scheduled, the invocation already authorizes it. Once the selected changes are
-committed and the checkout is clean, run:
-
-```bash
-git -C "$repo_dir" rebase "$base_ref"
-```
-
-Resolve conflicts when the intended result is clear. Otherwise abort with
-`git -C "$repo_dir" rebase --abort`, restore preserved work, and report the conflict.
-After a successful rebase, rerun checks affected by the new base.
+If a rebase was scheduled, invoke `git-workflow:rebase` with the detected `base_ref` and
+**local-only** publication mode. The invocation already authorizes that rebase; this workflow
+keeps ownership of preservation and the final push with the original `remote_sha`.
+After a successful rebase, rerun checks affected by the new base. On failure, restore preserved
+work when safe and report the blocker.
 
 ## 5. Push and verify
 

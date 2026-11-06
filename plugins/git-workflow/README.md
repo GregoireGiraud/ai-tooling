@@ -1,27 +1,19 @@
 # Git Workflow
 
-**Version: 0.14.0** | [ai-tooling marketplace](../..)
+**Version: 0.15.0** | [ai-tooling marketplace](../..)
 
-Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and Claude Code.
+Implement changes and manage Git delivery and session context in Codex, Copilot, and Claude Code.
 
 ## Components
 
 | Name                                                                       | Type  | Description                                               |
 | -------------------------------------------------------------------------- | ----- | --------------------------------------------------------- |
-| [create-ticket](skills/create-ticket/SKILL.md)                             | Skill | Clarify, create, or revise tickets with useful visuals    |
 | [implement](skills/implement/SKILL.md)                                     | Skill | Implement a plan or ticket through review and MR delivery |
-| [amend-and-force-push](skills/amend-and-force-push/SKILL.md)               | Skill | Update a published commit                                 |
+| [amend-and-force-push](skills/amend-and-force-push/SKILL.md)               | Skill | Update the latest published commit                        |
 | [branch-commit-and-create-pr](skills/branch-commit-and-create-pr/SKILL.md) | Skill | Create a branch, commit, and visual MR                    |
 | [git-commit](skills/git-commit/SKILL.md)                                   | Skill | Create a conventional commit                              |
 | [rebase](skills/rebase/SKILL.md)                                           | Skill | Synchronize a branch with its base                        |
-| [merge-ready-prs](skills/merge-ready-prs/SKILL.md)                         | Skill | Merge MRs that are actually ready                         |
-| [get-mr-comments](skills/get-mr-comments/SKILL.md)                         | Skill | Retrieve exact GitLab discussions                         |
-| [address-mr-review](skills/address-mr-review/SKILL.md)                     | Skill | Address authorized review feedback                        |
 | [mr-implementation-notes](skills/mr-implementation-notes/SKILL.md)         | Skill | Manage private implementation notes on an MR              |
-| [feedback-inbox](skills/feedback-inbox/SKILL.md)                           | Skill | Capture human feedback                                    |
-| [feedback-chronicle](skills/feedback-chronicle/SKILL.md)                   | Skill | Analyze feedback and propose rules                        |
-| [feedback-record](skills/feedback-record/SKILL.md)                         | Skill | Record validated rules                                    |
-| [feedback-preflight](skills/feedback-preflight/SKILL.md)                   | Skill | Check applicable feedback rules                           |
 | [glab](skills/glab/SKILL.md)                                               | Skill | Use the GitLab CLI with tested MR and CI scripts          |
 | [Codex hook](com.openai/hooks.json)                                        | Hook  | Declare Git context for a compatible Codex client         |
 | [Copilot hook](com.github.copilot/hooks/hooks.json)                        | Hook  | Load Git context at Copilot session start                 |
@@ -38,7 +30,7 @@ context is not injected. Keeping a legacy manifest alongside the portable one do
 loading. The declaration is retained for future support, with no confirmed date.
 See [verified compatibility](../../README.md#verified-compatibility-and-codex-limitation).
 
-The branch and MR workflow uses the optional upstream [visual-pr plugin](../../docs/upstream-plugins.md) to compose a concise review description. It creates the GitLab MR directly and prints its URL. The ticket workflow selects useful inline views and may use the optional `show-me` plugin for representation guidance; it also works without that plugin.
+The branch and MR workflow uses the optional upstream [visual-pr plugin](../../docs/upstream-plugins.md) to compose a concise review description. It creates the GitLab MR directly and prints its URL. Ticket creation is provided by the separate [ticketing plugin](../ticketing/README.md).
 
 The `implement` workflow is selected for implementation requests, including after plan mode.
 It requires the separately installed `mattpocock-skills:code-review` skill and subagent support
@@ -47,7 +39,23 @@ validation before delivery, reuses an existing MR with an additional commit, and
 MR creation or update after preparing any useful private implementation notes; CI monitoring
 is left to human review. Explicit local-only requests keep delivery local.
 
+Review retrieval, corrections, and retained practices are provided by the separate
+[feedback plugin](../feedback/README.md). Its remote operations use this plugin's `glab` and
+amendment workflows; local triage and rules work independently. `implement` uses
+`feedback:feedback-preflight` when available and relevant. An explicitly requested preflight
+requires that optional plugin before implementation begins.
+
+See [migration and dependencies](../../README.md#git-workflow-migration) and the
+[boundary decision](../../docs/adr/0001-plugin-boundaries-and-dependencies.md).
+
 ## History
+
+### v0.15.0
+
+- Move review handling and retained practices to `feedback`, and ticket creation to `ticketing`.
+- Keep implementation, private notes, GitLab scripts, and all session-hook adapters together.
+- Remove `merge-ready-prs`; amend the latest commit on branches containing one or more commits.
+- Clarify rebase publication ownership and remove repeated workflow instructions.
 
 ### v0.14.0
 

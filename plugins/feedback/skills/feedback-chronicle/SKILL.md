@@ -87,6 +87,15 @@ its terminal outcome, and any linked rule. Keep it compact: GitLab remains the s
 the raw review history. Archive only after every captured item for that MR has a terminal outcome
 such as `recorded`, `answered`, `skipped`, or `no-action`.
 
+## Harvest dependencies
+
+Before GitLab discovery, require and load `git-workflow:glab`. If unavailable, stop collection
+before changing the inbox and report the current client's installation command:
+`codex plugin add git-workflow@ai-tooling`, `copilot plugin install git-workflow@ai-tooling`,
+or `claude plugin install git-workflow@ai-tooling`. Enable it and start a new session.
+Triage of captured local evidence requires neither Git Workflow nor GitLab. If missing evidence
+requires a remote read, check its dependency before that read and report what remains unverified.
+
 ## Harvest Procedure
 
 1. Resolve the GitLab projects and merge requests. For a personal history request, list merge
@@ -94,7 +103,7 @@ such as `recorded`, `answered`, `skipped`, or `no-action`.
    for discovery, with `--author=@me`, `--all`, explicit `--repo` when needed, and pagination until
    the requested range is exhausted.
 2. Retrieve complete human discussion threads, including replies and stable source identifiers.
-   For every selected MR, invoke `$git-workflow:get-mr-comments` with an explicit repository and
+   For every selected MR, invoke `$feedback:get-mr-comments` with an explicit repository and
    the `all human comments` scope. This is important for Chronicle: resolved discussions and old
    replies are evidence too. Agent implementation notes are context when a person replies, not
    separate feedback evidence. Reuse that skill's parsing, stable IDs, chronology, and pagination
@@ -153,7 +162,7 @@ These are example requests and the expected routing, not additional commands or 
 - `/feedback-chronicle harvest all GitLab MRs authored by me in the current repository; include open, closed, and merged MRs, and capture every human discussion and reply`
 
   Discover the authored MRs with `glab mr list --author=@me --all --output=json`, then call
-  `$git-workflow:get-mr-comments` for each IID with `all human comments` before sending unseen
+  `$feedback:get-mr-comments` for each IID with `all human comments` before sending unseen
   discussions to `feedback-inbox`.
 
 - `/feedback-chronicle harvest my MRs in repertorium and budgetorium since 2026-01-01; keep each repository's inbox separate`
@@ -182,7 +191,7 @@ For a manual smoke check of the provider boundary, the underlying discovery shap
 glab mr list --repo group/project --author=@me --all --output=json --per-page=100 --page=1
 ```
 
-The detailed comment retrieval still belongs to `$git-workflow:get-mr-comments` (for example,
+The detailed comment retrieval still belongs to `$feedback:get-mr-comments` (for example,
 `all human comments` on MR `!123`), not to a second Chronicle-specific parser. If a provider call
 cannot retrieve a complete page or thread, report the bounded result and do not present the
 harvest as complete.
