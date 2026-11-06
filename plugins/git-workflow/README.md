@@ -1,6 +1,6 @@
 # Git Workflow
 
-**Version: 0.13.0** | [ai-tooling marketplace](../..)
+**Version: 0.14.0** | [ai-tooling marketplace](../..)
 
 Manage Git, GitLab, and tickets with reusable workflows in Codex, Copilot, and Claude Code.
 
@@ -48,6 +48,13 @@ MR creation or update after preparing any useful private implementation notes; C
 is left to human review. Explicit local-only requests keep delivery local.
 
 ## History
+
+### v0.14.0
+
+- Treat a standalone `amend-and-force-push` invocation as authorization to amend, rebase when
+  necessary, and push with lease. Preserve plan-only requests and clarify material scope ambiguities.
+- Use one workflow with scoped staging, detected base, preservation of unrelated changes,
+  and a push lease pinned to the original remote commit.
 
 ### v0.13.0
 
