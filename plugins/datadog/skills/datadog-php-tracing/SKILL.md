@@ -6,6 +6,8 @@ argument-hint: "Feature, hook file, or target ddtrace version"
 
 # Datadog PHP Tracing
 
+The examples and bootstrap assets target ddtrace 2.x. For a project running 1.x, use the [ddtrace 1.x examples and bootstrap instructions](references/ddtrace-1.md).
+
 Decide which operations deserve a custom span, then write the hook in the project's `datadog/`
 directory. **No span** is a valid outcome, and often the right one.
 

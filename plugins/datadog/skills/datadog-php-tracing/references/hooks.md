@@ -2,7 +2,7 @@
 
 ## Bootstrap
 
-Copy the assets, then adapt them to the project:
+Copy the ddtrace 2.x assets, then adapt them to the project. For ddtrace 1.x, apply the [1.x bootstrap changes](ddtrace-1.md#bootstrap-on-1x) before loading the files.
 
 | Asset                                                                               | Target                        | Adaptation                                                                                        |
 | ----------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -36,8 +36,6 @@ Span hooks go through `traceMethod()` or `datadogTraceMethod()` for consistent n
 
 ## Examples
 
-These examples use ddtrace 2.x. On 1.x use `$span->metrics` for numeric measurements.
-
 ```php
 traceMethod(App\Rehearsal\RehearsalManager::class, 'generate', 'rehearsal');
 
@@ -48,13 +46,12 @@ traceMethod(App\Media\Generator\MediaGeneratorInterface::class, 'create', 'media
 traceMethod(App\Rehearsal\RehearsalManager::class, 'generate', 'rehearsal', whenLimited: true);
 
 traceMethod(
-    App\PieceRating\PieceRecommendationManager::class,
-    'recommendPieces',
-    'pieceRating',
-    static function (DDTrace\SpanData $span, array $args, mixed $retval): void {
-        if (\is_array($retval)) {
-            $span->attributes['recommendation.resultCount'] = \count($retval);
-        }
+    App\Media\ImportManager::class,
+    'plan',
+    'mediaImport',
+    static function (DDTrace\SpanData $span, array $args): void {
+        $span->attributes['mediaImport.source'] = $args[0]->source->value;
+        $span->attributes['mediaImport.itemCount'] = count($args[0]->items);
     },
 );
 

@@ -41,7 +41,6 @@ the need for a span often reveals a missing method.
 Direct spans in application code are reserved for chunked batches where extraction would hurt readability:
 
 ```php
-// On ddtrace 1.x, write the count to metrics.
 $span = \function_exists('DDTrace\start_span') ? \DDTrace\start_span() : null;
 try {
     if (null !== $span) {

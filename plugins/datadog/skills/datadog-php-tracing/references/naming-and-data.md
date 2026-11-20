@@ -32,7 +32,7 @@
 Default: none. Name, duration, and error status usually answer the question. Add a field only when you can state the
 question it answers, such as "which liturgical function makes recommendations slow?".
 
-- In ddtrace 2.x, use `$span->attributes`. In 1.x, use `$span->meta` for tags and `$span->metrics` for measurements. Keep counts numeric and IDs as strings. Preserve the types used by existing queries.
+- Write attributes directly to `$span->attributes`. Keep counts numeric and IDs as strings. Preserve the types used by existing queries.
 - Use application-specific keys for business data. Keys such as `operation.name`, `resource.name` and `service.name` represent span properties in 2.x.
 - Keys are camelCase `<entity>.<field>` and reuse the project's field names: `piece.title`, `piece.id`.
 - Counts end with `Count` and sizes carry their unit: `recommendation.resultCount`, `file.sizeBytes`.

@@ -56,28 +56,10 @@ function setDatadogResource(DDTrace\SpanData $span, string $class, string $opera
     $span->resource = $class.'::'.$method;
 }
 
-function getDatadogSpanTag(DDTrace\SpanData $span, string $key): ?string
-{
-    $value = property_exists($span, 'attributes') ? ($span->attributes[$key] ?? null) : ($span->meta[$key] ?? null);
-
-    return is_string($value) ? $value : null;
-}
-
-function setDatadogSpanTag(DDTrace\SpanData $span, string $key, string $value): void
-{
-    if (property_exists($span, 'attributes')) {
-        $span->attributes[$key] = $value;
-
-        return;
-    }
-
-    $span->meta[$key] = $value;
-}
-
 function setDatadogError(DDTrace\SpanData $span, string $type, string $message): void
 {
-    setDatadogSpanTag($span, 'error.type', $type);
-    setDatadogSpanTag($span, 'error.message', $message);
+    $span->attributes['error.type'] = $type;
+    $span->attributes['error.message'] = $message;
 }
 
 /** @param array<string, string> $metadata */
@@ -89,7 +71,7 @@ function setDatadogRootContext(array $metadata): void
     }
 
     foreach ($metadata as $key => $value) {
-        setDatadogSpanTag($rootSpan, $key, $value);
+        $rootSpan->attributes[$key] = $value;
     }
 }
 
