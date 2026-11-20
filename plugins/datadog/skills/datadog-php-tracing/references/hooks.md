@@ -21,20 +21,22 @@ The bootstrap returns before loading hook files when the `ddtrace` extension is 
 
 ## Helpers
 
-| Helper                                                                             | Use                                                                                                      |
-| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `traceMethod($class, $method, $operationPrefix, ?$enrich, $recurse, $whenLimited)` | Default. Name `app.<prefix>.<method>`; concrete `Class::method` resource when the instance is a subtype. |
-| `datadogTraceMethod($class, $method, $posthook, $recurse, $whenLimited)`           | Custom names (framework roots) or full control.                                                          |
-| `setDatadogOperation($span, $prefix, $method)`                                     | Name only.                                                                                               |
-| `setDatadogResource($span, $class, $prefix, $method)`                              | Name and `Class::method` resource.                                                                       |
-| `setDatadogError($span, $type, $message)`                                          | Flag a swallowed failure.                                                                                |
-| `setDatadogRootContext($meta)`, `setDatadogRootError($type, $message)`             | Request-level context on the root span.                                                                  |
-| `boundedDatadogValue($value, $maxLength)`                                          | Cap a string before attaching it.                                                                        |
+| Helper                                                                              | Use                                                                                                      |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `traceMethod($class, $method, $operationPrefix, ?$enrich, $recurse, $whenLimited)`  | Default. Name `app.<prefix>.<method>`; concrete `Class::method` resource when the instance is a subtype. |
+| `datadogTraceMethod($class, $method, $posthook, $recurse, $whenLimited, ?$prehook)` | Custom names (framework roots) or full control.                                                          |
+| `setDatadogOperation($span, $prefix, $method)`                                      | Name only.                                                                                               |
+| `setDatadogResource($span, $class, $prefix, $method)`                               | Name and `Class::method` resource.                                                                       |
+| `setDatadogError($span, $type, $message)`                                           | Flag a swallowed failure.                                                                                |
+| `setDatadogRootContext($meta)`, `setDatadogRootError($type, $message)`              | Request-level context on the root span.                                                                  |
+| `boundedDatadogValue($value, $maxLength)`                                           | Cap a string before attaching it.                                                                        |
 
 Span hooks go through `traceMethod()` or `datadogTraceMethod()` for consistent naming and resource assignment. An existing
 `traceManagerMethod()` is `traceMethod()` without enrichment; replace it when touching the file.
 
 ## Examples
+
+These examples use ddtrace 2.x. On 1.x use `$span->metrics` for numeric measurements.
 
 ```php
 traceMethod(App\Rehearsal\RehearsalManager::class, 'generate', 'rehearsal');
@@ -51,7 +53,7 @@ traceMethod(
     'pieceRating',
     static function (DDTrace\SpanData $span, array $args, mixed $retval): void {
         if (\is_array($retval)) {
-            $span->metrics['recommendation.resultCount'] = \count($retval);
+            $span->attributes['recommendation.resultCount'] = \count($retval);
         }
     },
 );

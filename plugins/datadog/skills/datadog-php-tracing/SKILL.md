@@ -1,7 +1,7 @@
 ---
 name: datadog-php-tracing
-description: "Add, audit, or prune custom Datadog APM spans in PHP and Symfony projects that use ddtrace hooks in a datadog/ directory. Use when: deciding whether an operation deserves a span, tracing a feature, naming spans or tags, choosing span metadata or metrics, attaching the user or root-span context, or reviewing existing hooks for noise and duplicates."
-argument-hint: "Feature, operation, or hook file to trace or audit"
+description: "Add, audit, or prune custom Datadog APM spans in PHP and Symfony projects that use ddtrace hooks in a datadog/ directory. Use when: deciding whether an operation deserves a span, tracing a feature, naming spans or tags, choosing span metadata or metrics, attaching the user or root-span context, reviewing existing hooks for noise and duplicates, or upgrading the PHP tracer."
+argument-hint: "Feature, hook file, or target ddtrace version"
 ---
 
 # Datadog PHP Tracing
@@ -14,6 +14,8 @@ Personal conventions this skill enforces:
 - Hooks live in `datadog/`, loaded through Composer `autoload.files`. Application services stay free of tracing code.
 - Every span hook goes through `traceMethod()` or `datadogTraceMethod()` for consistent naming and resource assignment.
 - A span carries no metadata until a field answers a concrete investigation question.
+
+For tracer upgrades, follow [Upgrading ddtrace](references/upgrading.md). Use the procedure below for changes to instrumentation.
 
 ## Procedure
 

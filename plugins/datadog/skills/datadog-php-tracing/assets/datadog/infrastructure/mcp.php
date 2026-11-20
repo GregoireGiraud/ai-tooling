@@ -9,7 +9,7 @@ function setDatadogMcpRootResource(): void
         return;
     }
 
-    $toolName = $rootSpan->meta['mcp.tool.name'] ?? null;
+    $toolName = getDatadogSpanTag($rootSpan, 'mcp.tool.name');
     if (\is_string($toolName)) {
         $safeToolName = preg_replace('/[^A-Za-z0-9_.-]+/', '_', $toolName) ?: 'unknown';
         $rootSpan->resource = 'mcp_tool_'.boundedDatadogValue($safeToolName, 100);
@@ -17,7 +17,7 @@ function setDatadogMcpRootResource(): void
         return;
     }
 
-    $requestType = $rootSpan->meta['mcp.request.type'] ?? null;
+    $requestType = getDatadogSpanTag($rootSpan, 'mcp.request.type');
     if (\is_string($requestType)) {
         $rootSpan->resource = 'mcp_'.str_replace('/', '_', $requestType);
     }
@@ -28,7 +28,7 @@ function setDatadogMcpError(DDTrace\SpanData $span, string $type, string $messag
 {
     $context['mcp.outcome'] = 'error';
     foreach ($context as $key => $value) {
-        $span->meta[$key] = $value;
+        setDatadogSpanTag($span, $key, $value);
     }
     setDatadogRootContext($context);
     setDatadogError($span, $type, $message);
@@ -61,7 +61,7 @@ datadogTraceMethod(
         }
 
         foreach ($context as $key => $value) {
-            $span->meta[$key] = $value;
+            setDatadogSpanTag($span, $key, $value);
         }
         setDatadogRootContext($context);
         setDatadogMcpRootResource();
@@ -89,7 +89,7 @@ datadogTraceMethod(
             return;
         }
 
-        $span->meta['mcp.outcome'] = 'success';
+        setDatadogSpanTag($span, 'mcp.outcome', 'success');
         setDatadogRootContext(['mcp.outcome' => 'success']);
     },
 );

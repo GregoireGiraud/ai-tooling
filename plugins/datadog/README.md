@@ -1,15 +1,15 @@
 # Datadog
 
-**Version: 0.2.0** | [ai-tooling marketplace](../..)
+**Version: 0.3.0** | [ai-tooling marketplace](../..)
 
-Decide, name, and write custom Datadog APM spans in PHP projects.
+Decide, name, and write custom Datadog APM spans in PHP projects. Prepare PHP tracer upgrades.
 
 ## Components
 
-| Name                                                       | Type  | Description                                                                   |
-| ---------------------------------------------------------- | ----- | ----------------------------------------------------------------------------- |
-| [datadog-php-tracing](skills/datadog-php-tracing/SKILL.md) | Skill | Decide what to span, then name, enrich, and write ddtrace hooks in `datadog/` |
-| [datadog](mcp.json)                                        | MCP   | Datadog MCP server for the EU site (`app.datadoghq.eu`), OAuth login          |
+| Name                                                       | Type  | Description                                                                      |
+| ---------------------------------------------------------- | ----- | -------------------------------------------------------------------------------- |
+| [datadog-php-tracing](skills/datadog-php-tracing/SKILL.md) | Skill | Decide what to span, write ddtrace hooks in `datadog/`, and plan tracer upgrades |
+| [datadog](mcp.json)                                        | MCP   | Datadog MCP server for the EU site (`app.datadoghq.eu`), OAuth login             |
 
 The skill is opinionated: hooks stay out of application code and spans carry no metadata by default. Its assets include
 helpers, Doctrine, Symfony, API Platform, and MCP hooks, and user context.

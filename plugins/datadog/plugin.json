@@ -2,7 +2,7 @@
     "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     "name": "datadog",
     "description": "Decide, name, and write custom Datadog APM spans in PHP projects.",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "author": {
         "name": "Gregoire Giraud"
     },

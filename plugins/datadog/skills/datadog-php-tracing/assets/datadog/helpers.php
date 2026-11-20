@@ -1,16 +1,21 @@
 <?php
 
-function datadogTraceMethod(string $class, string $method, Closure $posthook, bool $recurse = false, bool $whenLimited = false): void
+function datadogTraceMethod(string $class, string $method, Closure $posthook, bool $recurse = false, bool $whenLimited = false, ?Closure $prehook = null): void
 {
     if (!extension_loaded('ddtrace')) {
         return;
     }
 
-    \DDTrace\trace_method($class, $method, [
+    $hook = [
         'posthook' => $posthook,
         'recurse' => $recurse,
         'instrument_when_limited' => $whenLimited ? 1 : 0,
-    ]);
+    ];
+    if (null !== $prehook) {
+        $hook['prehook'] = $prehook;
+    }
+
+    \DDTrace\trace_method($class, $method, $hook);
 }
 
 /**
@@ -51,10 +56,28 @@ function setDatadogResource(DDTrace\SpanData $span, string $class, string $opera
     $span->resource = $class.'::'.$method;
 }
 
+function getDatadogSpanTag(DDTrace\SpanData $span, string $key): ?string
+{
+    $value = property_exists($span, 'attributes') ? ($span->attributes[$key] ?? null) : ($span->meta[$key] ?? null);
+
+    return is_string($value) ? $value : null;
+}
+
+function setDatadogSpanTag(DDTrace\SpanData $span, string $key, string $value): void
+{
+    if (property_exists($span, 'attributes')) {
+        $span->attributes[$key] = $value;
+
+        return;
+    }
+
+    $span->meta[$key] = $value;
+}
+
 function setDatadogError(DDTrace\SpanData $span, string $type, string $message): void
 {
-    $span->meta['error.type'] = $type;
-    $span->meta['error.message'] = $message;
+    setDatadogSpanTag($span, 'error.type', $type);
+    setDatadogSpanTag($span, 'error.message', $message);
 }
 
 /** @param array<string, string> $metadata */
@@ -66,7 +89,7 @@ function setDatadogRootContext(array $metadata): void
     }
 
     foreach ($metadata as $key => $value) {
-        $rootSpan->meta[$key] = $value;
+        setDatadogSpanTag($rootSpan, $key, $value);
     }
 }
 
